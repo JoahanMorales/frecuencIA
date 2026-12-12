@@ -50,7 +50,8 @@ export function Mapa3D({
           style: estiloCiudad(paletaDeTokens()),
           center: ZOCALO,
           ...CAMARA,
-          maxPitch: 70,
+          maxPitch: 60,
+          canvasContextAttributes: { antialias: true },
           attributionControl: false,
         });
         mapa.addControl(new gl.NavigationControl({ visualizePitch: true }), "top-left");
@@ -70,7 +71,14 @@ export function Mapa3D({
           clearTimeout(reloj);
           // La atribución se lee sobre los edificios: fondo sólido, como la leyenda.
           const atribucion = caja.current?.querySelector<HTMLElement>(".maplibregl-ctrl-attrib");
-          if (atribucion) Object.assign(atribucion.style, { background: "var(--surface)", color: "var(--text-2)", fontSize: "14px" });
+          if (atribucion) {
+            Object.assign(atribucion.style, { background: "var(--surface)", color: "var(--text-2)", fontSize: "14px", fontFamily: "var(--body)" });
+            // Plegada (pantalla angosta) empieza cerrada: abierta taparía un tercio del mapa.
+            if (atribucion.classList.contains("maplibregl-compact")) {
+              atribucion.classList.remove("maplibregl-compact-show");
+              atribucion.removeAttribute("open");
+            }
+          }
           if (vivo) setListo({ gl, mapa: m });
         });
       })

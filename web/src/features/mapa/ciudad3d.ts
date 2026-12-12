@@ -11,7 +11,8 @@ export const TESELAS_VECTORIALES = "https://tiles.openfreemap.org/planet";
 export const ESPERA_CARGA_MS = 10_000;
 
 export const ZOCALO: [number, number] = [-99.1332, 19.4326];
-export const CAMARA = { zoom: 16.2, pitch: 60, bearing: -30 } as const;
+// Inclinación moderada: el horizonte queda fuera del cuadro, donde los edificios lejanos se verían como ruido.
+export const CAMARA = { zoom: 16.4, pitch: 50, bearing: -30 } as const;
 export const ATRIBUCION_3D = "Alturas de edificios aproximadas";
 
 // Lo mínimo de MapLibre GL que usa la vista: así las pruebas pueden dar un doble.
@@ -126,7 +127,7 @@ export function paletaDeTokens(): Paleta {
 // Las teselas dan `render_height` en metros; sin dato real traen un valor por omisión muy bajo.
 // A esos se les pone la altura de un edificio de cuatro niveles: por eso la atribución dice «aproximadas».
 const ALTURA = ["case", [">", ["coalesce", ["get", "render_height"], 0], 6], ["get", "render_height"], 14];
-const GROSOR_TECHO_M = 0.5;
+const GROSOR_TECHO_M = 1.2;
 
 /** Estilo de MapLibre: suelo claro, muros en el color de la marca y una tapa clara como techo. */
 export function estiloCiudad(p: Paleta) {
@@ -134,7 +135,7 @@ export function estiloCiudad(p: Paleta) {
   return {
     version: 8,
     // Luz suave: los muros conservan el color de la marca en vez de irse a negro en las caras en sombra.
-    light: { anchor: "viewport", intensity: 0.2 },
+    light: { anchor: "viewport", intensity: 0.45 },
     sources: { ciudad: { type: "vector", url: TESELAS_VECTORIALES } },
     layers: [
       { id: "fondo", type: "background", paint: { "background-color": mezclar(p.fondo, p.superficie, 0.5) } },
