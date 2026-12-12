@@ -31,7 +31,8 @@
   "creativity": 3,
   "composition": "number grid",
   "motif": {
-    "family": "signage"
+    "family": "signage",
+    "text": "letrero esmaltado de pared (placa de enlozado con borde y tornillos): cada pieza de la página es una placa atornillada a un muro morado oscuro, y el número 5 pintado a mano manda en la retícula."
   },
   "fonts": {
     "display": "Bricolage Grotesque",

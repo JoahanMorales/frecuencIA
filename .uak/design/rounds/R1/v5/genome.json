@@ -31,7 +31,8 @@
   "creativity": 3,
   "composition": "poster",
   "motif": {
-    "family": "cartography"
+    "family": "cartography",
+    "text": "un mapa de la CDMX tratado como cartografía de trabajo: retícula de coordenadas y curvas de nivel en las que un solo punto, la maqueta, cambia de color cuando la torre de palitos pierde frecuencia."
   },
   "fonts": {
     "display": "DM Mono",

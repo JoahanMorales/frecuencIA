@@ -3,11 +3,11 @@
   "family": "light",
   "started": 1797064383,
   "first_page": 1797064926,
-  "done": 1797065143,
-  "wall_seconds": 760,
-  "passes": 2,
+  "done": 1797066403,
+  "wall_seconds": 2020,
+  "passes": 3,
   "load_start": 1.58,
-  "load_end": 6.56,
+  "load_end": 5.18,
   "tokens": {
     "value": 153158,
     "source": "reported by the builder (design done --tokens)",
@@ -18,8 +18,8 @@
     "webgl": false,
     "heavy": false,
     "frame_ms": {
-      "1920": 20,
-      "1280": 17,
+      "1920": 18,
+      "1280": 16,
       "390": 16
     },
     "long_tasks": {

@@ -31,7 +31,8 @@
   "creativity": 3,
   "composition": "frame",
   "motif": {
-    "family": "specimen sheet"
+    "family": "specimen sheet",
+    "text": "una lámina de espécimen de museo: la torre de palitos de paleta, rotulada y numerada, con sus cuatro estados como piezas del mismo catálogo."
   },
   "fonts": {
     "display": "Nunito",

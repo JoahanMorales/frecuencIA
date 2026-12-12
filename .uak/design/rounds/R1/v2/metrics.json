@@ -3,11 +3,11 @@
   "family": "three.js",
   "started": 1797064383,
   "first_page": 1797065085,
-  "done": 1797065170,
-  "wall_seconds": 787,
-  "passes": 2,
+  "done": 1797066375,
+  "wall_seconds": 1992,
+  "passes": 3,
   "load_start": 1.58,
-  "load_end": 5.69,
+  "load_end": 5.08,
   "tokens": {
     "value": 159846,
     "source": "reported by the builder (design done --tokens)",
@@ -18,9 +18,9 @@
     "webgl": true,
     "heavy": false,
     "frame_ms": {
-      "1920": 30,
+      "1920": 32,
       "1280": 16,
-      "390": 19
+      "390": 22
     },
     "long_tasks": {
       "1920": 0,
