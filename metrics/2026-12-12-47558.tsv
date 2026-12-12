@@ -1,4 +1,5 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797078817	board	-	0	-	1000	-	claude-code
 1797078717	digest	-	0	-	1000	-	other
 1797078817	graph	-	0	-	1000	-	claude-code
@@ -6,3 +7,22 @@
 1797078817
 1797078764	status	PU-010	1	-	1000	-	claude-code
 1797078796	status	PU-001	0	-	2000	-	claude-code
+1797078940	hook-digest	-	0	-	1000	-	other
+1797079089	whoami	-	2	unknown-command	0	-	other
+1797078987	allow	-	0	-	2000	cris	other
+1797078989	plan	-	0	-	3000	cris	other
+1797078994	status	-	0	-	1000	-	other
+1797079089	graph	-	0	-	0	-	other
+1797079005	integrate	PU-001	0	-	4000	cris-1	claude-code
+1797079013	merge	PU-008	3	-	3000	cris-1	claude-code
+1797079016	merge	PU-002	3	-	3000	cris-1	claude-code
+1797079019	merge	PU-007	3	-	2000	cris-1	claude-code
+1797079022	merge	PU-004	3	-	3000	cris-1	claude-code
+1797079024	merge	PU-005	3	-	3000	cris-1	claude-code
+1797079027	merge	PU-006	3	-	3000	cris-1	claude-code
+1797079030	merge	PU-003	3	-	5000	cris-1	claude-code
+1797079053	next	-	0	-	2000	cris-1	claude-code
+1797079062	status	PU-009	0	-	1000	cris-1	claude-code
+1797079064	claim	PU-009	0	-	3000	cris-1	claude-code
+1797079067	inbox	-	0	-	1000	cris-1	claude-code
+1797079083	next	-	0	-	1000	cris-devin	devin
