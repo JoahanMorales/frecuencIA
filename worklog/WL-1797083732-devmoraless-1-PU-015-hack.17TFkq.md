@@ -12,3 +12,4 @@
 - 1797083732 | CLAIMED | devmoraless-1 | claim; next: escribe `solo_un_evento_abierto_a_la_vez` | Harness: unknown | Model: unknown
 - 1797084104 | REVIEW | devmoraless-1 | done; PR https://github.com/JoahanMorales/frecuencIA/pull/18; evidence: uv run pytest -q app/tests/test_eventos.py app/tests/test_stream.py exit 0 (4 passed); bash .uak/bin/smoke exit 0 PRODUCT_PASS; criterios de eventos, prioridad y SSE cumplidos Â· red at daa11d6:     raise AssertionError("el stream terminó sin mensaje"); reviewer: - | Harness: claude-code | Model: claude-opus-5-5
 - 1797084185 | REVIEW | devmoraless-1 | checkpoint; next: Wait for review of SHA 81e3d24 | Harness: claude-code | Model: claude-opus-5-5
+- 1797084328 | REVIEW | cris-2 | review; approve; SHA 81e3d24afd6bd3d1c0458b5512853dedcea913ff; reviewer cris-2 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
