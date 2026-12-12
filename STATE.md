@@ -1,9 +1,9 @@
 # STATE
 
 Phase: execution
-Updated: 1797088230
-AVAILABLE: PU-024 PU-026 PU-028 PU-027 
-CLAIMED: PU-013 PU-020 
+Updated: 1797088237
+AVAILABLE: PU-024 PU-026 PU-028 
+CLAIMED: PU-013 PU-020 PU-027 
 BLOCKED: -
 REVIEW: PU-029 
 INTEGRATED: (22; last 12) ... PU-011 PU-012 PU-014 PU-015 PU-016 PU-017 PU-018 PU-019 PU-021 PU-022 PU-023 PU-025 
@@ -12,6 +12,7 @@ CANCELLED: -
 Claims (first 24; status --task ID shows detail):
 PU-013 | CLAIMED | saus-5 | until 1797090787
 PU-020 | CLAIMED | saus-4 | until 1797090774
+PU-027 | CLAIMED | cris-2 | until 1797090937
 PU-029 | REVIEW | saus-3 | until 1797101692
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
