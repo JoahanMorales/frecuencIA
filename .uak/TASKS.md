@@ -183,12 +183,15 @@ Format rules (the CLI parses them):
 - **Priority:** P0
 - **Estimate:** 60 min
 - **Rubric / Spec:** C2 · `/uak-design-lock` pasos 5 y 6
-- **Depends on:** PU-001, PU-003
+- **Depends on:** PU-001
+- **Uses contract:** PU-003
 - **Related:** PU-020, PU-021, PU-022, PU-023, PU-024
-- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/screens/, web/package.json, web/package-lock.json
+- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/screens/, web/public/fuentes/
 - **Freeze-Allowed:** no
 - **Test-First:** no (design lock: se verifica con capturas y `design-critic`)
 - **Acceptance:**
+  - Las tipografías van como archivos locales (woff2 con licencia abierta, citada en `web/DESIGN.md`) en `web/public/fuentes/` y `@font-face` en `web/src/index.css`: la demo corre sin internet y `web/package.json` es de PU-001, no se toca.
+  - No se empieza hasta que PU-003 haya entregado y registrado su decisión; sus rondas se leen de su rama (`git show origin/feat/pu-003:…`) si aún no está integrada.
   - Parte de la variante que eligió PU-003 (su genoma llena `web/DESIGN.md`, todos los campos). No se elige otra dirección aquí.
   - `web/DESIGN.md` trae la tabla pantalla → receta → héroe para: mapa (map + panel), ficha (detail), medición (flow), informe (detail), landing; y los colores del semáforo como tokens propios (`--estado-gris`, `--estado-verde`, `--estado-amarillo`, `--estado-rojo`) con contraste AA y un segundo canal además del color (texto o forma), para daltonismo y proyector.
   - Kit en `web/src/lib/ui/`: AppShell, NavBar, PageHeader, PageLayout por receta, botón, superficie, chip de estado (con texto), stat con origen del número, leyenda, envoltura de gráfica y un componente fijo `AvisoTamizaje` que el armazón muestra en todas las pantallas.
@@ -204,7 +207,7 @@ Format rules (the CLI parses them):
 - **Priority:** P0
 - **Estimate:** 60 min
 - **Rubric / Spec:** C3 · `IDEA.md` §5 pasos 1 y 3
-- **Depends on:** PU-001, PU-004
+- **Depends on:** PU-004
 - **Related:** PU-011
 - **Paths:** pulso/seguimiento.py, pulso/compensacion.py, pulso/tests/test_seguimiento.py, pulso/tests/test_compensacion.py
 - **Reads:** pulso/sintetico.py, pulso/espectro.py
@@ -215,7 +218,7 @@ Format rules (the CLI parses them):
   - Con el video sintético de PU-004 (edificio a 4.2 Hz con golpes, cámara senoidal a 1.3 Hz con mayor amplitud): la señal cruda del último piso da su pico en 1.3 ± 0.1 Hz y la compensada en 4.2 ± 0.05 Hz. Con cámara de movimiento aleatorio de baja frecuencia y con una rotación pura, la compensada conserva 4.2 ± 0.05 Hz.
   - Con menos de tres zonas de referencia la compensación se niega con un mensaje claro; no devuelve la señal cruda como si fuera compensada.
 - **Tests:** la_senal_cruda_marca_la_frecuencia_de_la_camara, la_compensada_recupera_4_2_hz, la_compensada_aguanta_movimiento_aleatorio_de_camara, una_rotacion_de_camara_no_deja_residuo_en_el_movimiento_relativo, zona_sin_textura_se_marca_perdida, sin_tres_referencias_no_compensa
-- **Verify:** `uv run pytest -q pulso/tests/test_seguimiento.py pulso/tests/test_compensacion.py`
+- **Verify:** `uv run --no-project --with numpy --with scipy --with opencv-python-headless --with pytest python -m pytest -q pulso/tests/test_seguimiento.py pulso/tests/test_compensacion.py`
 - **Next step:** genera el video sintético y escribe `la_senal_cruda_marca_la_frecuencia_de_la_camara`
 
 ## PU-011 · Motor: de un video a una medición completa con calidad y motivo de rechazo
@@ -393,8 +396,8 @@ Format rules (the CLI parses them):
 - **Priority:** P0
 - **Estimate:** 40 min
 - **Rubric / Spec:** C1 · `docs/CONTRATO.md`
-- **Depends on:** PU-001, PU-002
-- **Uses contract:** PU-014, PU-015, PU-013, PU-016
+- **Depends on:** PU-001
+- **Uses contract:** PU-002, PU-014, PU-015, PU-013, PU-016
 - **Related:** PU-020, PU-021, PU-022, PU-023
 - **Paths:** web/src/lib/datos/, web/vitest.config.ts
 - **Reads:** docs/CONTRATO.md, web/src/lib/api.ts
@@ -603,3 +606,24 @@ Format rules (the CLI parses them):
 - **Tests:** el_recorrido_completo_termina_en_rojo_con_informe, el_aviso_de_tamizaje_esta_visible_en_cada_paso
 - **Verify:** `uv run pytest -q e2e/test_demo_navegador.py`
 - **Next step:** `uv run playwright install chromium` y escribe el recorrido hasta el verde
+
+## PU-029 · El motor acepta torres con amortiguamiento alto (hasta 8 %) sin perder honestidad
+
+- **Type:** bug
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C1, C3 · hallazgo de la revisión de PU-004: con amortiguamiento de 6 % se acepta 9 de 20 mediciones y con 7 % o más ninguna
+- **Depends on:** PU-004
+- **Related:** PU-010, PU-011, PU-026
+- **Paths:** pulso/config.py, pulso/espectro.py, pulso/tests/test_amortiguamiento.py
+- **Freeze-Allowed:** yes
+- **Acceptance:**
+  - Causa: el tramo del 80 % al 20 % del pico dura 0.22/ζ ciclos, así que exigir 4 ciclos útiles rechaza toda torre con ζ mayor de 5.5 %. Una torre de palitos con pegamento a medio curar puede amortiguar más, y entonces la demo en vivo rechazaría todas las mediciones.
+  - Cambio: el tramo de análisis pasa a ser del 90 % al 10 % del pico (0.35/ζ ciclos) y el mínimo de ciclos útiles por golpe pasa a 3, ambos como constantes con nombre en `pulso/config.py`. El tramo sigue siendo el mismo en la línea base y en las mediciones posteriores. Esta tarea sustituye en esos dos números a `IDEA.md` §5 pasos 4 y 6 (un humano actualizará el documento).
+  - Con 20 semillas, 4.2 Hz, 5 golpes, ruido de 0.02 px: se aceptan al menos 19 de 20 mediciones con ζ de 0.02, 0.05, 0.06 y 0.08, todas con error ≤ 0.05 Hz, salvo que a ζ = 0.08 el error puede llegar a 0.08 Hz si la incertidumbre reportada lo cubre (error ≤ 2·incertidumbre).
+  - No se relaja la honestidad: ruido blanco, caminata aleatoria y una senoide estable de cámara (1.3 Hz) siguen sin dar ninguna medición aceptada en 200 series por tipo, con y sin `f_base_hz=4.2`. El caso que la revisión encontró (2 de 200 senoides de 1.3 Hz dan una frecuencia falsa con `suficiente=True` y calidad menor de 0.5) queda cubierto: `estimar_f0` devuelve `suficiente=False` cuando la calidad es menor que `CALIDAD_MINIMA`.
+  - Las 48 pruebas existentes de PU-004 siguen pasando sin tocar sus aserciones. Si alguna depende del tramo anterior, se reporta con `uak msg human`, no se edita.
+  - La incertidumbre no puede salir menor al ensanchar el tramo de lo que la dispersión entre golpes justifica: una prueba compara la incertidumbre reportada con el error real sobre las 20 semillas.
+- **Tests:** amortiguamiento_de_8_por_ciento_se_acepta_en_19_de_20, amortiguamiento_de_2_por_ciento_sigue_dando_error_menor_a_0_05, senoide_estable_de_camara_nunca_se_acepta, ruido_y_caminata_aleatoria_nunca_se_aceptan, la_incertidumbre_cubre_el_error_real
+- **Verify:** `uv run --no-project --with numpy --with scipy --with opencv-python-headless --with pytest python -m pytest -q pulso/tests/`
+- **Next step:** reproduce la tabla de la revisión con ζ = 0.06 y 0.08 antes de cambiar nada (scripts de referencia fuera del repo; escribe la prueba `amortiguamiento_de_8_por_ciento_se_acepta_en_19_de_20`)

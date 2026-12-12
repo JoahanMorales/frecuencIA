@@ -1,0 +1,323 @@
+<!-- motif: cartography: el contorno de la CDMX, trazado a escala de latitud y longitud con su retícula, es la pieza grande del cartel y el punto «Torre A · maqueta» es lo único que cambia de color sobre él; los pasos son estaciones de una ruta. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso Urbano · Qué edificio revisar primero después de un sismo</title>
+<meta name="description" content="Pulso Urbano le dice a Protección Civil de la CDMX qué edificios revisar primero después de un sismo, midiendo con una cámara cuánto bajó la frecuencia natural de cada edificio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Newsreader:wght@400;600&display=swap">
+<!--
+MUNDO DEL TEMA (cosas que tocan las personas de IDEA.md):
+ 1. La torre a escala de palitos de paleta, 3 pisos, uniones de pegamento blanco que se aflojan; aquí con un palito de la cruz ya partido.
+ 2. Los cinco golpecitos con que se toma el pulso, contados como rayitas de conteo (cuatro y la tachadura), y la oscilación que se amortigua.
+ 3. Las zonas sobre el cuadro de la cámara (una por piso, tres o más de referencia) y la cámara en su tripié con su cono de visión.
+ 4. El pico del espectro en hertz (banda de 0.5 a 12 Hz) que se corre a la izquierda.
+ 5. El contorno de la CDMX con su retícula de latitud y longitud, el punto «Torre A · maqueta», las líneas del Metro (los pasos son estaciones).
+
+GENES ADAPTADOS (reglas-ronda manda sobre el genoma):
+ - layout «product screen first»: el producto aún no existe y no hay captura real. Se conserva el espíritu (el mapa de mando como pieza grande del héroe)
+   como CARTOGRAFÍA dibujada en vectores, sin marco ni tarjetas que finjan ser la pantalla.
+ - stage «real video with a live overlay»: no hay video. El dibujo vectorial de la torre lleva encima la capa de seguimiento (zonas, puntos rastreados, conteo).
+ - motion «still»: solo se mueve el héroe, en un ciclo de 12 s; el estado final (pico corrido, punto amarillo con su texto, conteo de cinco) está a la vista
+   en cualquier instante: lo que se mueve es la torre, el martillo, el conteo y una onda que viaja de la torre al punto.
+ - ground «light»: papel lila muy claro (no crema). Morado de marca como banda oscura en la sección de alcance y el pie.
+ - composición «poster»: el titular manda (tamaño máximo permitido, 3 líneas); el contorno de la CDMX queda detrás de su borde derecho.
+-->
+<style>
+:root{
+  --papel:#F1F0F6;    /* fondo */
+  --tinta:#1B0A3A;    /* texto */
+  --morado:#3E108A;   /* marca */
+  --coral:#F2685A;    /* acento de marca, nunca como texto */
+  --lila:#E2DAF3;     /* relleno del mapa y franjas */
+  --apagado:#54487A;  /* texto secundario */
+  --d:'Bricolage Grotesque','Arial Narrow',sans-serif;
+  --b:'Newsreader',Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--papel);scroll-behavior:smooth}
+body{background:var(--papel);color:var(--tinta);font-family:var(--b);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{display:block}
+svg text{font-family:var(--b)}
+svg text.d,svg .d text{font-family:var(--d);font-weight:700}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--morado);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1.04;letter-spacing:-.012em}
+.wrap{width:min(1280px,100% - 96px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:12px;background:var(--coral);color:var(--tinta);font-family:var(--d);font-weight:700;font-size:19px;text-decoration:none;border:2.5px solid var(--tinta)}
+.btn:hover{background:var(--tinta);color:var(--papel)}
+.lnk{font-size:19px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;display:inline-flex;min-height:44px;align-items:center}
+
+/* ============ HÉROE ============ */
+.hero{position:relative;min-height:100svh;max-height:1100px;overflow:hidden;display:flex;align-items:center}
+.scene-d{position:absolute;right:0;top:0;height:100%;width:56.25vw}
+.scene-m{display:none}
+.hcol{position:relative;z-index:2;padding:0 0 0 clamp(40px,4.4vw,96px);width:100%;display:flex;flex-direction:column;gap:clamp(16px,2.1vh,26px);margin-top:36px}
+.mark{position:absolute;left:clamp(40px,4.4vw,96px);top:-72px;display:flex;align-items:center;gap:12px;font-family:var(--d);font-weight:700;font-size:25px;letter-spacing:-.005em}
+.mark svg{width:44px;height:36px}
+h1{font-size:min(5.55vw,96px);line-height:.98;letter-spacing:-.02em}
+h1 span{display:block}
+.hcol .sub{font-size:clamp(19px,1.55vw,28px);line-height:1.4;max-width:21em}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px}
+.aviso{font-size:clamp(17px,1.32vw,23px);line-height:1.42;max-width:25em;border-left:5px solid var(--morado);padding-left:16px;font-weight:600}
+
+/* ============ SECCIONES ============ */
+section{padding:104px 0;position:relative}
+h2{font-size:clamp(34px,3.6vw,54px);max-width:15em}
+.lead{color:var(--apagado)}
+
+/* ruta de pasos (estaciones) */
+.ruta{display:grid;grid-template-columns:minmax(300px,.8fr) 1.4fr;gap:72px;align-items:start}
+.ruta h2{position:sticky;top:48px}
+.ruta .nota{margin-top:20px;color:var(--apagado);max-width:21em}
+.estaciones{list-style:none;padding:0;position:relative;margin-left:8px}
+.estaciones::before{content:"";position:absolute;left:33px;top:30px;bottom:30px;width:10px;background:var(--morado);border-radius:5px}
+.est{position:relative;display:grid;grid-template-columns:76px 1fr;gap:26px;padding:0 0 46px}
+.est:last-child{padding-bottom:0}
+.est .n{width:76px;height:76px;border-radius:50%;background:var(--papel);border:10px solid var(--morado);display:grid;place-items:center;font-family:var(--d);font-weight:700;font-size:30px;position:relative;z-index:1;color:var(--tinta)}
+.est h3{font-size:clamp(26px,2.3vw,34px);margin:6px 0 10px}
+.est p{max-width:30em}
+
+/* semáforo: leyenda de mapa */
+.sem{background:var(--lila);border-block:3px solid var(--tinta)}
+.semg{display:grid;grid-template-columns:minmax(0,600px) 1fr;gap:80px;align-items:start}
+.sem h2{margin-bottom:44px}
+.leyenda{list-style:none;padding:0}
+.leyenda li{display:grid;grid-template-columns:64px 1fr;gap:22px;align-items:center;padding:18px 0;border-top:2px solid var(--tinta)}
+.leyenda li:last-child{border-bottom:2px solid var(--tinta)}
+.leyenda svg{width:52px;height:52px}
+.leyenda b{font-family:var(--d);font-size:27px;line-height:1.1;display:block}
+.leyenda small{font-size:18px;line-height:1.4;color:var(--apagado);display:block;margin-top:3px}
+.reglas{display:flex;flex-direction:column;gap:22px;padding-top:22px}
+.reglas p{max-width:24em}
+.reglas .pie{border-left:5px solid var(--coral);padding-left:16px;color:var(--apagado)}
+
+/* alcance */
+.alc{background:var(--morado);color:var(--papel)}
+.alcg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:80px;align-items:center}
+.alc h2{margin-bottom:34px}
+.alc .grande{font-family:var(--d);font-weight:700;font-size:clamp(28px,2.9vw,46px);line-height:1.12;letter-spacing:-.01em;max-width:20em}
+.alc .txt{display:flex;flex-direction:column;gap:22px}
+.alc .txt p{max-width:24em}
+
+/* para quién */
+.quien .fila{display:grid;grid-template-columns:minmax(260px,.8fr) 1.5fr;gap:48px;padding:30px 0;border-top:2px solid var(--tinta);align-items:baseline}
+.quien .fila:last-child{border-bottom:2px solid var(--tinta)}
+.quien h2{margin-bottom:48px}
+.quien h3{font-size:clamp(24px,2.1vw,32px);display:flex;gap:14px;align-items:center}
+.quien h3 svg{width:22px;height:22px;flex:none}
+.quien p{max-width:34em}
+
+/* cierre */
+.cierre{padding-bottom:96px}
+.cg{display:grid;grid-template-columns:1fr minmax(200px,340px);gap:64px;align-items:center}
+.cierre h2{font-size:clamp(38px,4.6vw,74px);max-width:11em;margin-bottom:36px}
+.cg svg{width:100%;height:auto}
+footer{background:var(--tinta);color:var(--papel);padding:36px 0 44px}
+footer .wrap{display:grid;grid-template-columns:auto 1fr;gap:20px 80px;align-items:start}
+footer .mark{position:static;font-size:23px}
+footer .lema{font-family:var(--d);font-weight:700;font-size:26px;margin-top:10px}
+footer p{max-width:42em;font-size:18px}
+
+/* ============ PANTALLA ANGOSTA ============ */
+@media (max-width:900px){
+  body{font-size:16px;line-height:1.4}
+  .wrap{width:calc(100% - 40px)}
+  .hero{display:block;min-height:0;max-height:none}
+  .scene-d{display:none}
+  .scene-m{display:block;width:100%;height:auto;margin-top:8px}
+  .hcol{padding:70px 20px 0;margin-top:0;gap:14px}
+  .mark{left:20px;top:22px;font-size:22px}
+  h1{font-size:min(8.8vw,44px)}
+  .hcol .sub{font-size:17px}
+  .aviso{font-size:16px}
+  section{padding:30px 0}
+  .mas{display:none}
+  .ruta .nota{display:none}
+  h2{font-size:29px}
+  .ruta{grid-template-columns:1fr;gap:26px}
+  .ruta h2{position:static}
+  .est{grid-template-columns:58px 1fr;gap:16px;padding-bottom:10px}
+  .est .n{width:58px;height:58px;border-width:8px;font-size:22px}
+  .estaciones::before{left:24px;width:9px}
+  .est h3{font-size:22px;margin:2px 0 6px}
+  .est p{font-size:16px;line-height:1.38}
+  .semg,.alcg,.cg{grid-template-columns:1fr;gap:18px}
+  .sem h2{margin-bottom:12px}
+  .leyenda li{grid-template-columns:44px 1fr;gap:16px;padding:8px 0}
+  .leyenda svg{width:40px;height:40px}
+  .leyenda b{font-size:21px}
+  .leyenda small{font-size:15px;line-height:1.3}
+  .reglas{padding-top:0;gap:12px}
+  .alc h2{margin-bottom:20px}
+  .alc .grande{font-size:23px}
+  .alc .txt{gap:10px}
+  .quien h2{margin-bottom:12px}
+  .quien .fila{grid-template-columns:1fr;gap:2px;padding:9px 0}
+  .quien h3{font-size:21px}
+  .cierre{padding-bottom:26px}
+  .cierre h2{font-size:32px;margin-bottom:20px}
+  .cg>div+div{display:none}
+  footer{padding:24px 0 28px}
+  footer .wrap{grid-template-columns:1fr;gap:10px}
+  footer .lema{font-size:21px;margin-top:6px}
+  footer p{font-size:15px}
+}
+@media (min-width:901px) and (max-width:1100px){
+  .ruta,.semg,.alcg{grid-template-columns:1fr;gap:36px}
+  .reglas{padding-top:0}
+  .ruta h2{position:static}
+}
+.tl,.ring{transform-box:fill-box;transform-origin:center}
+</style>
+</head>
+<body>
+
+<header class="hero" id="inicio">
+  <div class="hcol">
+    <div class="mark"><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 19H11L17 6L24 31L30 13L33 19H42" fill="none" stroke="#3E108A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pulso Urbano</span></div>
+    <h1><span>Qué edificio</span><span>revisar primero</span><span>después de un sismo</span></h1>
+    <p class="sub">Una cámara mide cuánto bajó la frecuencia natural de cada edificio.</p>
+    <div class="acts">
+      <a class="btn" href="#/mapa">Abrir el centro de mando</a>
+      <a class="lnk" href="#pasos">Ver cómo se toma el pulso</a>
+    </div>
+    <p class="aviso">Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+  </div>
+  <svg class="scene scene-d" viewBox="0 0 720 720" preserveAspectRatio="xMaxYMid meet" role="img" aria-label="Escena que se repite: una torre a escala de palitos de paleta, de tres pisos, recibe cinco golpecitos y oscila; su espectro muestra el pico de antes y el de después, corrido a la izquierda; sobre el contorno de la CDMX el punto Torre A, maqueta, ya cambió de color y dice Revisar pronto. Ilustración del método, no una medición."><defs><clipPath id="cpd"><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z"/></clipPath></defs><g transform="translate(6 60) scale(0.9)"><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z" transform="translate(9 9)" fill="none" stroke="#3E108A" stroke-width="2" opacity=".45"/><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z" fill="#E2DAF3"/><g clip-path="url(#cpd)"><path d="M67.1 0V640M179 0V640M290.9 0V640M402.8 0V640M0 109H470M0 227.5H470M0 346H470M0 464.5H470M0 583H470" stroke="#fff" stroke-width="1.6" opacity=".9" fill="none"/></g><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z" fill="none" stroke="#3E108A" stroke-width="4" stroke-linejoin="round"/><circle cx="190.2" cy="120.9" r="8" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="324.5" cy="85.3" r="8" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="318.9" cy="263.1" r="8" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="268.6" cy="346" r="8" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="346.9" cy="369.7" r="8" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="235" cy="488.2" r="8" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="358.1" cy="535.6" r="8" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/></g><g class="dotg" transform="translate(227.6 230.6)"><circle class="ring" r="20" fill="none" stroke="#1B0A3A" stroke-width="3" opacity="0"/><path d="M0 -17L17 12H-17Z" fill="#F4C430" stroke="#1B0A3A" stroke-width="3.4" stroke-linejoin="round"/></g><g class="halo d"><text x="253.6" y="222.6" font-size="19" fill="#1B0A3A" stroke="#E2DAF3" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Torre A · maqueta</text><rect x="253.6" y="232.6" width="146" height="30" rx="8" fill="#F4C430" stroke="#1B0A3A" stroke-width="2.4"/><text x="264.6" y="253.6" font-size="17" fill="#1B0A3A">Revisar pronto</text></g><g transform="translate(402 118)" fill="none" stroke="#1B0A3A" stroke-width="2.6" stroke-linejoin="round"><path d="M0 26V-14M-9 -4L0 -16L9 -4"/><text x="0" y="46" font-size="17" text-anchor="middle" fill="#1B0A3A" stroke="none" class="d">N</text></g><g font-size="15" fill="#54487A"><text x="40" y="676">Contorno esquemático de la CDMX</text><circle cx="49" cy="696" r="6" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2"/><text x="64" y="701">Edificio simulado, sin línea base</text></g><path class="route" d="M508 310 C438 320 357.6 350.6 241.6 244.6" fill="none" stroke="#3E108A" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle class="trav" r="7" cx="0" cy="0" fill="#3E108A" opacity="0" data-p="M508 310 C438 320 357.6 350.6 241.6 244.6"/><g transform="translate(486 46)"><g fill="none" stroke="#F2685A" stroke-width="7.5" stroke-linecap="round"><path class="tl" d="M0 0V46"/><path class="tl" d="M17 0V46"/><path class="tl" d="M34 0V46"/><path class="tl" d="M51 0V46"/><path class="tl" d="M-9 38L58 8"/></g><text x="86" y="34" font-size="20" fill="#1B0A3A" class="d">golpecitos</text><text x="86" y="14" font-size="20" fill="#1B0A3A" class="d">Cinco</text></g><g transform="translate(578 340) scale(1.0)"><g class="shake"><g class="tw"><line x1="-46" y1="-4" x2="46" y2="-62" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="-46" y1="-4" x2="46" y2="-62" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="46" y1="-4" x2="3" y2="-24" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="46" y1="-4" x2="3" y2="-24" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="-7" y1="-40" x2="-46" y2="-62" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="-7" y1="-40" x2="-46" y2="-62" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="-46" y1="-70" x2="46" y2="-128" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="-46" y1="-70" x2="46" y2="-128" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="46" y1="-70" x2="-46" y2="-128" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="46" y1="-70" x2="-46" y2="-128" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="-46" y1="-136" x2="46" y2="-194" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="-46" y1="-136" x2="46" y2="-194" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="46" y1="-136" x2="-46" y2="-194" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="46" y1="-136" x2="-46" y2="-194" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><rect x="-54.5" y="-202" width="9" height="202" rx="3" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="45.5" y="-202" width="9" height="202" rx="3" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="-58" y="-70" width="116" height="9" rx="4" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="-58" y="-136" width="116" height="9" rx="4" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="-58" y="-202" width="116" height="9" rx="4" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="-70" y="-1" width="140" height="10" rx="4" fill="#CFA468" stroke="#A97F4B" stroke-width="1.3"/><circle cx="-50" cy="-66" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="50" cy="-66" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="-50" cy="-132" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="50" cy="-132" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="-50" cy="-198" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="50" cy="-198" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><rect x="-54" y="-67" width="9" height="3" fill="#F1F0F6"/><rect x="45" y="-67" width="9" height="3" fill="#F1F0F6"/><rect x="-60" y="-72" width="120" height="70" rx="5" fill="#F2685A" fill-opacity=".09" stroke="#F2685A" stroke-width="2.4"/><rect x="-60" y="-138" width="120" height="70" rx="5" fill="#F2685A" fill-opacity=".09" stroke="#F2685A" stroke-width="2.4"/><rect x="-60" y="-204" width="120" height="70" rx="5" fill="#F2685A" fill-opacity=".09" stroke="#F2685A" stroke-width="2.4"/><rect x="-124" y="-30" width="26" height="30" rx="4" fill="none" stroke="#54487A" stroke-width="2" stroke-dasharray="4 3"/></g><circle cx="-50" cy="-36" r="3.6" fill="#F2685A"/><circle cx="-50" cy="-102" r="3.6" fill="#F2685A"/><circle cx="-50" cy="-168" r="3.6" fill="#F2685A"/></g><g class="mallet" transform="translate(-34 0)"><g transform="translate(-60 -96)"><line x1="-44" y1="-17" x2="-8" y2="-3" stroke="#1B0A3A" stroke-width="5" stroke-linecap="round"/><rect x="-14" y="-13" width="13" height="22" rx="4" fill="#F2685A" stroke="#1B0A3A" stroke-width="2"/></g></g><path d="M-110 8H110" stroke="#1B0A3A" stroke-width="3.5" stroke-linecap="round"/><text x="-24" y="34" font-size="16" fill="#54487A" text-anchor="middle">Torre de palitos, tres pisos</text></g><g transform="translate(676 346)"><g fill="none" stroke="#1B0A3A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -6L-14 28M0 -6L14 28M0 -6V30"/><rect x="-17" y="-34" width="34" height="28" rx="5" fill="#F1F0F6"/><circle cx="-17" cy="-20" r="7" fill="#1B0A3A"/></g></g><path d="M658 320 L640 150 M658 332 L640 314" stroke="#54487A" stroke-width="1.6" stroke-dasharray="3 5" fill="none"/><g transform="translate(450 408)"><text x="0" y="0" font-size="23" fill="#1B0A3A" class="d">La frecuencia bajó</text><text x="0" y="22" font-size="15" fill="#54487A">vibración de los pisos</text><g transform="translate(0 62)"><path d="M0 0H250" stroke="#B9ADD9" stroke-width="1.5"/><path d="M0 0 L1 0 L2 0 L3 0 L4 0 L5 0 L6 0 L7 0 L8 0 L9 0 L10 -0 L11 -10.7 L12 -14.5 L13 -10.3 L14 -1.5 L15 6.7 L16 10.3 L17 8.2 L18 2.2 L19 -4 L20 -7.3 L21 -6.4 L22 -2.4 L23 2.2 L24 5 L25 4.9 L26 2.3 L27 -1.1 L28 -3.4 L29 -3.7 L30 -2 L31 0.4 L32 2.3 L33 2.7 L34 1.7 L35 0 L36 -1.5 L37 -2 L38 -1.4 L39 -0.2 L40 0.9 L41 1.4 L42 1.1 L43 0.3 L44 -0.5 L45 -1 L46 -0.9 L47 -0.3 L48 0.3 L49 0.7 L50 0.7 L51 0.3 L52 -0.1 L53 -0.5 L54 -0.5 L55 -0.3 L56 0.1 L57 0.3 L58 0.4 L59 0.2 L60 0 L61 -10.9 L62 -14.7 L63 -10.5 L64 -1.6 L65 6.8 L66 10.5 L67 8.3 L68 2.3 L69 -4.1 L70 -7.4 L71 -6.5 L72 -2.4 L73 2.3 L74 5.1 L75 5 L76 2.3 L77 -1.1 L78 -3.5 L79 -3.7 L80 -2.1 L81 0.4 L82 2.3 L83 2.7 L84 1.7 L85 -0 L86 -1.5 L87 -2 L88 -1.4 L89 -0.2 L90 0.9 L91 1.4 L92 1.1 L93 0.3 L94 -0.5 L95 -1 L96 -0.9 L97 -0.3 L98 0.3 L99 0.7 L100 0.7 L101 0.3 L102 -0.1 L103 -0.5 L104 -0.5 L105 -0.3 L106 0.1 L107 0.3 L108 0.4 L109 0.2 L110 0 L111 -10.9 L112 -14.7 L113 -10.5 L114 -1.6 L115 6.8 L116 10.5 L117 8.4 L118 2.3 L119 -4.1 L120 -7.4 L121 -6.5 L122 -2.4 L123 2.3 L124 5.1 L125 5 L126 2.3 L127 -1.1 L128 -3.5 L129 -3.7 L130 -2.1 L131 0.4 L132 2.3 L133 2.7 L134 1.7 L135 -0 L136 -1.5 L137 -2 L138 -1.4 L139 -0.2 L140 0.9 L141 1.4 L142 1.1 L143 0.3 L144 -0.5 L145 -1 L146 -0.9 L147 -0.3 L148 0.3 L149 0.7 L150 0.7 L151 0.3 L152 -0.1 L153 -0.5 L154 -0.5 L155 -0.3 L156 0.1 L157 0.3 L158 0.4 L159 0.2 L160 0 L161 -10.9 L162 -14.7 L163 -10.5 L164 -1.6 L165 6.8 L166 10.5 L167 8.4 L168 2.3 L169 -4.1 L170 -7.4 L171 -6.5 L172 -2.4 L173 2.3 L174 5.1 L175 5 L176 2.3 L177 -1.1 L178 -3.5 L179 -3.7 L180 -2.1 L181 0.4 L182 2.3 L183 2.7 L184 1.7 L185 0 L186 -1.5 L187 -2 L188 -1.4 L189 -0.2 L190 0.9 L191 1.4 L192 1.1 L193 0.3 L194 -0.5 L195 -1 L196 -0.9 L197 -0.3 L198 0.3 L199 0.7 L200 0.7 L201 0.3 L202 -0.1 L203 -0.5 L204 -0.5 L205 -0.3 L206 0.1 L207 0.3 L208 0.4 L209 0.2 L210 0 L211 -10.9 L212 -14.7 L213 -10.5 L214 -1.6 L215 6.8 L216 10.5 L217 8.4 L218 2.3 L219 -4.1 L220 -7.4 L221 -6.5 L222 -2.4 L223 2.3 L224 5.1 L225 5 L226 2.3 L227 -1.1 L228 -3.5 L229 -3.7 L230 -2.1 L231 0.4 L232 2.3 L233 2.7 L234 1.7 L235 0 L236 -1.5 L237 -2 L238 -1.4 L239 -0.2 L240 0.9 L241 1.4 L242 1.1 L243 0.3 L244 -0.5 L245 -1 L246 -0.9 L247 -0.3 L248 0.3 L249 0.7 L250 0.7" fill="none" stroke="#1B0A3A" stroke-width="2.4" stroke-linejoin="round"/></g><g transform="translate(0 230)"><path d="M0 -0.5 L2 -0.5 L4 -0.5 L6 -0.5 L8 -0.5 L10 -0.6 L12 -0.6 L14 -0.6 L16 -0.6 L18 -0.6 L20 -0.6 L22 -0.7 L24 -0.7 L26 -0.7 L28 -0.7 L30 -0.7 L32 -0.7 L34 -0.8 L36 -0.8 L38 -0.8 L40 -0.8 L42 -0.9 L44 -0.9 L46 -0.9 L48 -0.9 L50 -1 L52 -1 L54 -1 L56 -1.1 L58 -1.1 L60 -1.1 L62 -1.2 L64 -1.2 L66 -1.3 L68 -1.3 L70 -1.4 L72 -1.4 L74 -1.5 L76 -1.5 L78 -1.6 L80 -1.7 L82 -1.7 L84 -1.8 L86 -1.9 L88 -2 L90 -2.1 L92 -2.2 L94 -2.3 L96 -2.4 L98 -2.5 L100 -2.6 L102 -2.8 L104 -2.9 L106 -3.1 L108 -3.2 L110 -3.4 L112 -3.6 L114 -3.9 L116 -4.1 L118 -4.4 L120 -4.7 L122 -5 L124 -5.4 L126 -5.8 L128 -6.3 L130 -6.8 L132 -7.4 L134 -8 L136 -8.8 L138 -9.6 L140 -10.6 L142 -11.7 L144 -13 L146 -14.5 L148 -16.3 L150 -18.4 L152 -20.9 L154 -23.8 L156 -27.3 L158 -31.5 L160 -36.6 L162 -42.6 L164 -49.7 L166 -57.8 L168 -66.7 L170 -75.8 L172 -84 L174 -89.9 L176 -92 L178 -89.9 L180 -84 L182 -75.8 L184 -66.7 L186 -57.8 L188 -49.7 L190 -42.6 L192 -36.6 L194 -31.5 L196 -27.3 L198 -23.8 L200 -20.9 L202 -18.4 L204 -16.3 L206 -14.5 L208 -13 L210 -11.7 L212 -10.6 L214 -9.6 L216 -8.8 L218 -8 L220 -7.4 L222 -6.8 L224 -6.3 L226 -5.8 L228 -5.4 L230 -5 L232 -4.7 L234 -4.4 L236 -4.1 L238 -3.9 L240 -3.6 L242 -3.4 L244 -3.2 L246 -3.1 L248 -2.9 L250 -2.8" fill="#54487A" fill-opacity=".14" stroke="#54487A" stroke-width="2.6"/><g class="peakB"><path d="M0 -0.9 L2 -0.9 L4 -0.9 L6 -1 L8 -1 L10 -1 L12 -1.1 L14 -1.1 L16 -1.1 L18 -1.2 L20 -1.2 L22 -1.3 L24 -1.3 L26 -1.4 L28 -1.4 L30 -1.5 L32 -1.5 L34 -1.6 L36 -1.7 L38 -1.7 L40 -1.8 L42 -1.9 L44 -2 L46 -2.1 L48 -2.2 L50 -2.3 L52 -2.4 L54 -2.5 L56 -2.6 L58 -2.8 L60 -2.9 L62 -3.1 L64 -3.2 L66 -3.4 L68 -3.6 L70 -3.9 L72 -4.1 L74 -4.4 L76 -4.7 L78 -5 L80 -5.4 L82 -5.8 L84 -6.3 L86 -6.8 L88 -7.4 L90 -8 L92 -8.8 L94 -9.6 L96 -10.6 L98 -11.7 L100 -13 L102 -14.5 L104 -16.3 L106 -18.4 L108 -20.9 L110 -23.8 L112 -27.3 L114 -31.5 L116 -36.6 L118 -42.6 L120 -49.7 L122 -57.8 L124 -66.7 L126 -75.8 L128 -84 L130 -89.9 L132 -92 L134 -89.9 L136 -84 L138 -75.8 L140 -66.7 L142 -57.8 L144 -49.7 L146 -42.6 L148 -36.6 L150 -31.5 L152 -27.3 L154 -23.8 L156 -20.9 L158 -18.4 L160 -16.3 L162 -14.5 L164 -13 L166 -11.7 L168 -10.6 L170 -9.6 L172 -8.8 L174 -8 L176 -7.4 L178 -6.8 L180 -6.3 L182 -5.8 L184 -5.4 L186 -5 L188 -4.7 L190 -4.4 L192 -4.1 L194 -3.9 L196 -3.6 L198 -3.4 L200 -3.2 L202 -3.1 L204 -2.9 L206 -2.8 L208 -2.6 L210 -2.5 L212 -2.4 L214 -2.3 L216 -2.2 L218 -2.1 L220 -2 L222 -1.9 L224 -1.8 L226 -1.7 L228 -1.7 L230 -1.6 L232 -1.5 L234 -1.5 L236 -1.4 L238 -1.4 L240 -1.3 L242 -1.3 L244 -1.2 L246 -1.2 L248 -1.1 L250 -1.1" fill="#F2685A" fill-opacity=".22" stroke="#F2685A" stroke-width="3.6"/></g><path d="M0 0H250" stroke="#1B0A3A" stroke-width="2.6"/><g class="shift"><path d="M170 -112H142" stroke="#1B0A3A" stroke-width="2.6" stroke-linecap="round"/><path d="M149 -118L141 -112L149 -106" fill="none" stroke="#1B0A3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g class="d" font-size="19" fill="#1B0A3A"><text x="186" y="-84">antes</text><text x="124" y="-84" text-anchor="end">después</text></g><g font-size="15" fill="#54487A"><text x="0" y="22">0.5 Hz</text><text x="125" y="22" text-anchor="middle">frecuencia</text><text x="250" y="22" text-anchor="end">12 Hz</text></g><text x="0" y="46" font-size="15" fill="#54487A" font-style="italic">Ilustración del método, no una medición</text></g></g></svg>
+  <svg class="scene scene-m" viewBox="0 0 390 772" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Escena que se repite: una torre a escala de palitos de paleta, de tres pisos, recibe cinco golpecitos y oscila; su espectro muestra el pico de antes y el de después, corrido a la izquierda; sobre el contorno de la CDMX el punto Torre A, maqueta, ya cambió de color y dice Revisar pronto. Ilustración del método, no una medición."><defs><clipPath id="cpm"><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z"/></clipPath></defs><g transform="translate(62 336) scale(0.57)"><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z" transform="translate(9 9)" fill="none" stroke="#3E108A" stroke-width="2" opacity=".45"/><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z" fill="#E2DAF3"/><g clip-path="url(#cpm)"><path d="M67.1 0V640M179 0V640M290.9 0V640M402.8 0V640M0 109H470M0 227.5H470M0 346H470M0 464.5H470M0 583H470" stroke="#fff" stroke-width="1.6" opacity=".9" fill="none"/></g><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z" fill="none" stroke="#3E108A" stroke-width="5" stroke-linejoin="round"/><circle cx="190.2" cy="120.9" r="10" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="324.5" cy="85.3" r="10" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="318.9" cy="263.1" r="10" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="268.6" cy="346" r="10" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="346.9" cy="369.7" r="10" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="235" cy="488.2" r="10" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/><circle cx="358.1" cy="535.6" r="10" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2.4"/></g><g class="dotg" transform="translate(202.3 444.1)"><circle class="ring" r="20" fill="none" stroke="#1B0A3A" stroke-width="3" opacity="0"/><path d="M0 -17L17 12H-17Z" fill="#F4C430" stroke="#1B0A3A" stroke-width="3.4" stroke-linejoin="round"/></g><g class="halo d"><text x="228.3" y="436.1" font-size="17" fill="#1B0A3A" stroke="#E2DAF3" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Torre A · maqueta</text><rect x="228.3" y="446.1" width="134" height="30" rx="8" fill="#F4C430" stroke="#1B0A3A" stroke-width="2.4"/><text x="239.3" y="467.1" font-size="16" fill="#1B0A3A">Revisar pronto</text></g><g transform="translate(352 350)" fill="none" stroke="#1B0A3A" stroke-width="2.6" stroke-linejoin="round"><path d="M0 24V-12M-8 -3L0 -14L8 -3"/><text x="0" y="44" font-size="16" text-anchor="middle" fill="#1B0A3A" stroke="none" class="d">N</text></g><g font-size="15" fill="#54487A"><text x="20" y="734">Contorno esquemático de la CDMX</text><circle cx="28" cy="754" r="6" fill="#9D95B3" stroke="#F1F0F6" stroke-width="2"/><text x="42" y="759">Edificio simulado, sin línea base</text></g><path class="route" d="M120 282 C120 372 162.3 354.1 192.3 422.1" fill="none" stroke="#3E108A" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><circle class="trav" r="7" cx="0" cy="0" fill="#3E108A" opacity="0" data-p="M120 282 C120 372 162.3 354.1 192.3 422.1"/><g transform="translate(22 16)"><g fill="none" stroke="#F2685A" stroke-width="7.5" stroke-linecap="round"><path class="tl" d="M0 0V46"/><path class="tl" d="M17 0V46"/><path class="tl" d="M34 0V46"/><path class="tl" d="M51 0V46"/><path class="tl" d="M-9 38L58 8"/></g><text x="0" y="86" font-size="19" fill="#1B0A3A" class="d">Cinco golpecitos</text></g><g transform="translate(120 262) scale(0.7)"><g class="shake"><g class="tw"><line x1="-46" y1="-4" x2="46" y2="-62" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="-46" y1="-4" x2="46" y2="-62" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="46" y1="-4" x2="3" y2="-24" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="46" y1="-4" x2="3" y2="-24" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="-7" y1="-40" x2="-46" y2="-62" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="-7" y1="-40" x2="-46" y2="-62" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="-46" y1="-70" x2="46" y2="-128" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="-46" y1="-70" x2="46" y2="-128" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="46" y1="-70" x2="-46" y2="-128" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="46" y1="-70" x2="-46" y2="-128" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="-46" y1="-136" x2="46" y2="-194" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="-46" y1="-136" x2="46" y2="-194" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><line x1="46" y1="-136" x2="-46" y2="-194" stroke="#A97F4B" stroke-width="10.4" stroke-linecap="round"/><line x1="46" y1="-136" x2="-46" y2="-194" stroke="#DDB578" stroke-width="8" stroke-linecap="round"/><rect x="-54.5" y="-202" width="9" height="202" rx="3" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="45.5" y="-202" width="9" height="202" rx="3" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="-58" y="-70" width="116" height="9" rx="4" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="-58" y="-136" width="116" height="9" rx="4" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="-58" y="-202" width="116" height="9" rx="4" fill="#DDB578" stroke="#A97F4B" stroke-width="1.3"/><rect x="-70" y="-1" width="140" height="10" rx="4" fill="#CFA468" stroke="#A97F4B" stroke-width="1.3"/><circle cx="-50" cy="-66" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="50" cy="-66" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="-50" cy="-132" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="50" cy="-132" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="-50" cy="-198" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><circle cx="50" cy="-198" r="3.6" fill="#fff" stroke="#A97F4B" stroke-width=".8"/><rect x="-54" y="-67" width="9" height="3" fill="#F1F0F6"/><rect x="45" y="-67" width="9" height="3" fill="#F1F0F6"/><rect x="-60" y="-72" width="120" height="70" rx="5" fill="#F2685A" fill-opacity=".09" stroke="#F2685A" stroke-width="2.4"/><rect x="-60" y="-138" width="120" height="70" rx="5" fill="#F2685A" fill-opacity=".09" stroke="#F2685A" stroke-width="2.4"/><rect x="-60" y="-204" width="120" height="70" rx="5" fill="#F2685A" fill-opacity=".09" stroke="#F2685A" stroke-width="2.4"/><rect x="-124" y="-30" width="26" height="30" rx="4" fill="none" stroke="#54487A" stroke-width="2" stroke-dasharray="4 3"/></g><circle cx="-50" cy="-36" r="3.6" fill="#F2685A"/><circle cx="-50" cy="-102" r="3.6" fill="#F2685A"/><circle cx="-50" cy="-168" r="3.6" fill="#F2685A"/></g><g class="mallet" transform="translate(-34 0)"><g transform="translate(-60 -96)"><line x1="-44" y1="-17" x2="-8" y2="-3" stroke="#1B0A3A" stroke-width="5" stroke-linecap="round"/><rect x="-14" y="-13" width="13" height="22" rx="4" fill="#F2685A" stroke="#1B0A3A" stroke-width="2"/></g></g><path d="M-110 8H110" stroke="#1B0A3A" stroke-width="3.5" stroke-linecap="round"/></g><g transform="translate(196 48)"><text x="0" y="0" font-size="20" fill="#1B0A3A" class="d">La frecuencia bajó</text><text x="0" y="22" font-size="15" fill="#54487A">vibración de los pisos</text><g transform="translate(0 62)"><path d="M0 0H185" stroke="#B9ADD9" stroke-width="1.5"/><path d="M0 0 L0.7 0 L1.5 0 L2.2 0 L3 0 L3.7 0 L4.4 0 L5.2 0 L5.9 0 L6.7 0 L7.4 -0 L8.1 -10.7 L8.9 -14.5 L9.6 -10.3 L10.4 -1.5 L11.1 6.7 L11.8 10.3 L12.6 8.2 L13.3 2.2 L14.1 -4 L14.8 -7.3 L15.5 -6.4 L16.3 -2.4 L17 2.2 L17.8 5 L18.5 4.9 L19.2 2.3 L20 -1.1 L20.7 -3.4 L21.5 -3.7 L22.2 -2 L22.9 0.4 L23.7 2.3 L24.4 2.7 L25.2 1.7 L25.9 0 L26.6 -1.5 L27.4 -2 L28.1 -1.4 L28.9 -0.2 L29.6 0.9 L30.3 1.4 L31.1 1.1 L31.8 0.3 L32.6 -0.5 L33.3 -1 L34 -0.9 L34.8 -0.3 L35.5 0.3 L36.3 0.7 L37 0.7 L37.7 0.3 L38.5 -0.1 L39.2 -0.5 L40 -0.5 L40.7 -0.3 L41.4 0.1 L42.2 0.3 L42.9 0.4 L43.7 0.2 L44.4 0 L45.1 -10.9 L45.9 -14.7 L46.6 -10.5 L47.4 -1.6 L48.1 6.8 L48.8 10.5 L49.6 8.3 L50.3 2.3 L51.1 -4.1 L51.8 -7.4 L52.5 -6.5 L53.3 -2.4 L54 2.3 L54.8 5.1 L55.5 5 L56.2 2.3 L57 -1.1 L57.7 -3.5 L58.5 -3.7 L59.2 -2.1 L59.9 0.4 L60.7 2.3 L61.4 2.7 L62.2 1.7 L62.9 -0 L63.6 -1.5 L64.4 -2 L65.1 -1.4 L65.9 -0.2 L66.6 0.9 L67.3 1.4 L68.1 1.1 L68.8 0.3 L69.6 -0.5 L70.3 -1 L71 -0.9 L71.8 -0.3 L72.5 0.3 L73.3 0.7 L74 0.7 L74.7 0.3 L75.5 -0.1 L76.2 -0.5 L77 -0.5 L77.7 -0.3 L78.4 0.1 L79.2 0.3 L79.9 0.4 L80.7 0.2 L81.4 0 L82.1 -10.9 L82.9 -14.7 L83.6 -10.5 L84.4 -1.6 L85.1 6.8 L85.8 10.5 L86.6 8.4 L87.3 2.3 L88.1 -4.1 L88.8 -7.4 L89.5 -6.5 L90.3 -2.4 L91 2.3 L91.8 5.1 L92.5 5 L93.2 2.3 L94 -1.1 L94.7 -3.5 L95.5 -3.7 L96.2 -2.1 L96.9 0.4 L97.7 2.3 L98.4 2.7 L99.2 1.7 L99.9 -0 L100.6 -1.5 L101.4 -2 L102.1 -1.4 L102.9 -0.2 L103.6 0.9 L104.3 1.4 L105.1 1.1 L105.8 0.3 L106.6 -0.5 L107.3 -1 L108 -0.9 L108.8 -0.3 L109.5 0.3 L110.3 0.7 L111 0.7 L111.7 0.3 L112.5 -0.1 L113.2 -0.5 L114 -0.5 L114.7 -0.3 L115.4 0.1 L116.2 0.3 L116.9 0.4 L117.7 0.2 L118.4 0 L119.1 -10.9 L119.9 -14.7 L120.6 -10.5 L121.4 -1.6 L122.1 6.8 L122.8 10.5 L123.6 8.4 L124.3 2.3 L125.1 -4.1 L125.8 -7.4 L126.5 -6.5 L127.3 -2.4 L128 2.3 L128.8 5.1 L129.5 5 L130.2 2.3 L131 -1.1 L131.7 -3.5 L132.5 -3.7 L133.2 -2.1 L133.9 0.4 L134.7 2.3 L135.4 2.7 L136.2 1.7 L136.9 0 L137.6 -1.5 L138.4 -2 L139.1 -1.4 L139.9 -0.2 L140.6 0.9 L141.3 1.4 L142.1 1.1 L142.8 0.3 L143.6 -0.5 L144.3 -1 L145 -0.9 L145.8 -0.3 L146.5 0.3 L147.3 0.7 L148 0.7 L148.7 0.3 L149.5 -0.1 L150.2 -0.5 L151 -0.5 L151.7 -0.3 L152.4 0.1 L153.2 0.3 L153.9 0.4 L154.7 0.2 L155.4 0 L156.1 -10.9 L156.9 -14.7 L157.6 -10.5 L158.4 -1.6 L159.1 6.8 L159.8 10.5 L160.6 8.4 L161.3 2.3 L162.1 -4.1 L162.8 -7.4 L163.5 -6.5 L164.3 -2.4 L165 2.3 L165.8 5.1 L166.5 5 L167.2 2.3 L168 -1.1 L168.7 -3.5 L169.5 -3.7 L170.2 -2.1 L170.9 0.4 L171.7 2.3 L172.4 2.7 L173.2 1.7 L173.9 0 L174.6 -1.5 L175.4 -2 L176.1 -1.4 L176.9 -0.2 L177.6 0.9 L178.3 1.4 L179.1 1.1 L179.8 0.3 L180.6 -0.5 L181.3 -1 L182 -0.9 L182.8 -0.3 L183.5 0.3 L184.3 0.7 L185 0.7" fill="none" stroke="#1B0A3A" stroke-width="2.4" stroke-linejoin="round"/></g><g transform="translate(0 230)"><path d="M0 -0.5 L1.5 -0.5 L3 -0.5 L4.4 -0.5 L5.9 -0.5 L7.4 -0.6 L8.9 -0.6 L10.4 -0.6 L11.8 -0.6 L13.3 -0.6 L14.8 -0.6 L16.3 -0.7 L17.8 -0.7 L19.2 -0.7 L20.7 -0.7 L22.2 -0.7 L23.7 -0.7 L25.2 -0.8 L26.6 -0.8 L28.1 -0.8 L29.6 -0.8 L31.1 -0.9 L32.6 -0.9 L34 -0.9 L35.5 -0.9 L37 -1 L38.5 -1 L40 -1 L41.4 -1.1 L42.9 -1.1 L44.4 -1.1 L45.9 -1.2 L47.4 -1.2 L48.8 -1.3 L50.3 -1.3 L51.8 -1.4 L53.3 -1.4 L54.8 -1.5 L56.2 -1.5 L57.7 -1.6 L59.2 -1.7 L60.7 -1.7 L62.2 -1.8 L63.6 -1.9 L65.1 -2 L66.6 -2.1 L68.1 -2.2 L69.6 -2.3 L71 -2.4 L72.5 -2.5 L74 -2.6 L75.5 -2.8 L77 -2.9 L78.4 -3.1 L79.9 -3.2 L81.4 -3.4 L82.9 -3.6 L84.4 -3.9 L85.8 -4.1 L87.3 -4.4 L88.8 -4.7 L90.3 -5 L91.8 -5.4 L93.2 -5.8 L94.7 -6.3 L96.2 -6.8 L97.7 -7.4 L99.2 -8 L100.6 -8.8 L102.1 -9.6 L103.6 -10.6 L105.1 -11.7 L106.6 -13 L108 -14.5 L109.5 -16.3 L111 -18.4 L112.5 -20.9 L114 -23.8 L115.4 -27.3 L116.9 -31.5 L118.4 -36.6 L119.9 -42.6 L121.4 -49.7 L122.8 -57.8 L124.3 -66.7 L125.8 -75.8 L127.3 -84 L128.8 -89.9 L130.2 -92 L131.7 -89.9 L133.2 -84 L134.7 -75.8 L136.2 -66.7 L137.6 -57.8 L139.1 -49.7 L140.6 -42.6 L142.1 -36.6 L143.6 -31.5 L145 -27.3 L146.5 -23.8 L148 -20.9 L149.5 -18.4 L151 -16.3 L152.4 -14.5 L153.9 -13 L155.4 -11.7 L156.9 -10.6 L158.4 -9.6 L159.8 -8.8 L161.3 -8 L162.8 -7.4 L164.3 -6.8 L165.8 -6.3 L167.2 -5.8 L168.7 -5.4 L170.2 -5 L171.7 -4.7 L173.2 -4.4 L174.6 -4.1 L176.1 -3.9 L177.6 -3.6 L179.1 -3.4 L180.6 -3.2 L182 -3.1 L183.5 -2.9 L185 -2.8" fill="#54487A" fill-opacity=".14" stroke="#54487A" stroke-width="2.6"/><g class="peakB"><path d="M0 -0.9 L1.5 -0.9 L3 -0.9 L4.4 -1 L5.9 -1 L7.4 -1 L8.9 -1.1 L10.4 -1.1 L11.8 -1.1 L13.3 -1.2 L14.8 -1.2 L16.3 -1.3 L17.8 -1.3 L19.2 -1.4 L20.7 -1.4 L22.2 -1.5 L23.7 -1.5 L25.2 -1.6 L26.6 -1.7 L28.1 -1.7 L29.6 -1.8 L31.1 -1.9 L32.6 -2 L34 -2.1 L35.5 -2.2 L37 -2.3 L38.5 -2.4 L40 -2.5 L41.4 -2.6 L42.9 -2.8 L44.4 -2.9 L45.9 -3.1 L47.4 -3.2 L48.8 -3.4 L50.3 -3.6 L51.8 -3.9 L53.3 -4.1 L54.8 -4.4 L56.2 -4.7 L57.7 -5 L59.2 -5.4 L60.7 -5.8 L62.2 -6.3 L63.6 -6.8 L65.1 -7.4 L66.6 -8 L68.1 -8.8 L69.6 -9.6 L71 -10.6 L72.5 -11.7 L74 -13 L75.5 -14.5 L77 -16.3 L78.4 -18.4 L79.9 -20.9 L81.4 -23.8 L82.9 -27.3 L84.4 -31.5 L85.8 -36.6 L87.3 -42.6 L88.8 -49.7 L90.3 -57.8 L91.8 -66.7 L93.2 -75.8 L94.7 -84 L96.2 -89.9 L97.7 -92 L99.2 -89.9 L100.6 -84 L102.1 -75.8 L103.6 -66.7 L105.1 -57.8 L106.6 -49.7 L108 -42.6 L109.5 -36.6 L111 -31.5 L112.5 -27.3 L114 -23.8 L115.4 -20.9 L116.9 -18.4 L118.4 -16.3 L119.9 -14.5 L121.4 -13 L122.8 -11.7 L124.3 -10.6 L125.8 -9.6 L127.3 -8.8 L128.8 -8 L130.2 -7.4 L131.7 -6.8 L133.2 -6.3 L134.7 -5.8 L136.2 -5.4 L137.6 -5 L139.1 -4.7 L140.6 -4.4 L142.1 -4.1 L143.6 -3.9 L145 -3.6 L146.5 -3.4 L148 -3.2 L149.5 -3.1 L151 -2.9 L152.4 -2.8 L153.9 -2.6 L155.4 -2.5 L156.9 -2.4 L158.4 -2.3 L159.8 -2.2 L161.3 -2.1 L162.8 -2 L164.3 -1.9 L165.8 -1.8 L167.2 -1.7 L168.7 -1.7 L170.2 -1.6 L171.7 -1.5 L173.2 -1.5 L174.6 -1.4 L176.1 -1.4 L177.6 -1.3 L179.1 -1.3 L180.6 -1.2 L182 -1.2 L183.5 -1.1 L185 -1.1" fill="#F2685A" fill-opacity=".22" stroke="#F2685A" stroke-width="3.6"/></g><path d="M0 0H185" stroke="#1B0A3A" stroke-width="2.6"/><g class="shift"><path d="M125.8 -112H105.1" stroke="#1B0A3A" stroke-width="2.6" stroke-linecap="round"/><path d="M110.3 -118L104.3 -112L110.3 -106" fill="none" stroke="#1B0A3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g class="d" font-size="17" fill="#1B0A3A"><text x="137.6" y="-84">antes</text><text x="91.8" y="-84" text-anchor="end">después</text></g><g font-size="15" fill="#54487A"><text x="0" y="22">0.5 Hz</text><text x="92.5" y="22" text-anchor="middle">frecuencia</text><text x="185" y="22" text-anchor="end">12 Hz</text></g><text x="0" y="48" font-size="14" fill="#54487A" font-style="italic">Ilustración del método,</text><text x="0" y="66" font-size="14" fill="#54487A" font-style="italic">no una medición</text></g></g></svg>
+</header>
+
+<main>
+<section id="pasos">
+  <div class="wrap ruta">
+    <div>
+      <h2>Cuatro pasos, de la cámara al informe</h2>
+      <p class="nota">Cada paso es una parada de la misma ruta: de la torre al mapa, y del mapa al papel.</p>
+    </div>
+    <ol class="estaciones">
+      <li class="est"><div class="n">1</div><div><h3>Apunta la cámara y marca las zonas</h3><p>Antes de subir al escenario: un rectángulo por piso y tres o más de referencia. <span class="mas"> El nodo avisa si la cámara, la luz y los cuadros por segundo alcanzan.</span></p></div></li>
+      <li class="est"><div class="n">2</div><div><h3>Abre el centro de mando y toma el pulso</h3><p>Pulsa «Tomar pulso» y golpea la torre cinco veces, dejándola oscilar sola entre uno y otro. El resultado queda como línea base en el mapa.</p></div></li>
+      <li class="est"><div class="n">3</div><div><h3>Registra el sismo y mide otra vez</h3><p>Todos pasan a «Pendiente de medir tras el sismo». Sacude la torre y toma el pulso de nuevo: si la frecuencia bajó, el punto cambia de color en el mapa sin recargar.</p></div></li>
+      <li class="est"><div class="n">4</div><div><h3>Imprime el informe para Protección Civil</h3><p>Cada edificio, en lenguaje llano, con el origen de sus cifras y el aviso de tamizaje. <span class="mas"> Si el tripié se mueve, la curva compensada conserva el pico del edificio.</span></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="semaforo" class="sem">
+  <div class="wrap">
+    <h2>Un color por edificio, siempre con su texto</h2>
+    <div class="semg">
+      <ul class="leyenda">
+        <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="20" fill="none" stroke="#7A7390" stroke-width="7"/></svg><div><b>Gris</b><small>«Sin línea base»<br>«Pendiente de medir tras el sismo»<br>«Medición no concluyente»</small></div></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" fill="#2FB26E" stroke="#1B0A3A" stroke-width="3"/></svg><div><b>Sin cambio medible</b><small>Verde, círculo lleno</small></div></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 5L52 49H4Z" fill="#F4C430" stroke="#1B0A3A" stroke-width="3.4" stroke-linejoin="round"/></svg><div><b>Revisar pronto</b><small>Amarillo, triángulo</small></div></li><li><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="5" y="5" width="46" height="46" rx="6" fill="#D6192F" stroke="#1B0A3A" stroke-width="3"/></svg><div><b>Revisar primero</b><small>Rojo, cuadrado</small></div></li>
+      </ul>
+      <div class="reglas">
+        <p>El color sale de comparar cuánto bajó la frecuencia con la incertidumbre de la medición. Un cambio menor que el error no cuenta como cambio.</p>
+        <p>Pasa a amarillo desde 5 % de caída y a rojo desde 15 %. Un edificio sin línea base nunca aparece en verde.</p>
+        <p class="pie">Umbrales de demostración, sin calibrar. El color que sale es el medido; no se fuerza.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="alcance" class="alc">
+  <div class="wrap">
+    <h2>Prioriza inspecciones, no certifica edificios</h2>
+    <div class="alcg">
+      <p class="grande">Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+      <div class="txt">
+        <p>El prototipo demuestra el principio en una torre a escala. Medir edificios reales con cámaras existentes es lo que validaría un piloto.</p>
+        <p>Del nodo solo salen números. No se guarda ni se sube video.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="para-quien" class="quien">
+  <div class="wrap">
+    <h2>Para quien decide, mide y revisa</h2>
+    <div class="filas">
+      <div class="fila"><h3><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#3E108A" stroke-width="3"/><path d="M11 0V6M11 16V22M0 11H6M16 11H22" stroke="#3E108A" stroke-width="3"/></svg>Coordinadora de Protección Civil</h3><p>Saber a dónde mandar primero a los pocos ingenieros que tiene.</p></div>
+      <div class="fila"><h3><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#3E108A" stroke-width="3"/><path d="M11 0V6M11 16V22M0 11H6M16 11H22" stroke="#3E108A" stroke-width="3"/></svg>Operador del nodo</h3><p>Tomar el pulso de un edificio sin instalar nada y saber si la medición fue buena.</p></div>
+      <div class="fila"><h3><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#3E108A" stroke-width="3"/><path d="M11 0V6M11 16V22M0 11H6M16 11H22" stroke="#3E108A" stroke-width="3"/></svg>Ingeniero estructural</h3><p>Ver qué cambió, cuánto y con qué confianza, sin que el sistema finja un diagnóstico.</p></div>
+      <div class="fila"><h3><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#3E108A" stroke-width="3"/><path d="M11 0V6M11 16V22M0 11H6M16 11H22" stroke="#3E108A" stroke-width="3"/></svg>Jefa de Gobierno y su equipo</h3><p>Entender la idea sin tecnicismos, verla funcionar y saber qué se pide.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="cierre" class="cierre">
+  <div class="wrap cg">
+    <div>
+      <h2>Mira cómo cambia el punto de la torre</h2>
+      <a class="btn" href="#/mapa">Abrir el centro de mando</a>
+    </div>
+    <div aria-hidden="true"><svg viewBox="-12 -12 494 664" aria-hidden="true"><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z" transform="translate(9 9)" fill="none" stroke="#3E108A" stroke-width="2" opacity=".45"/><path d="M257.4 0 C266.3 -0.4 280.1 1.2 290.9 4.7 C301.8 8.3 312 14.4 322.3 21.3 C332.5 28.2 345 35.9 352.5 46.2 C359.9 56.5 366.1 70.9 367 83 C368 95 356.2 108.2 358.1 118.5 C359.9 128.8 370.8 134.7 378.2 144.6 C385.7 154.4 400.2 165.5 402.8 177.7 C405.5 190 399.5 207 393.9 218 C388.3 229.1 371.9 235 369.3 244.1 C366.7 253.2 371.1 265.8 378.2 272.6 C385.3 279.3 400.6 282 411.8 284.4 C423 286.8 435.7 282 445.4 286.8 C455.1 291.5 467.7 303 470 312.8 C472.2 322.7 466.2 336.9 458.8 346 C451.3 355.1 432.7 359.1 425.2 367.3 C417.8 375.6 410.7 387.1 414 395.8 C417.4 404.5 436 408 445.4 419.5 C454.7 430.9 471.1 449.5 470 464.5 C468.9 479.5 448 494.1 438.6 509.5 C429.3 525 420 542.7 414 556.9 C408.1 571.2 413.7 583 402.8 594.9 C392 606.7 367.8 620.1 349.1 628 C330.5 635.9 308.1 642.3 290.9 642.3 C273.8 642.3 261.1 637.9 246.2 628 C231.3 618.2 216.7 596.4 201.4 583 C186.1 569.6 169.7 557.7 154.4 547.5 C139.1 537.2 120.9 535.2 109.7 521.4 C98.5 507.6 87.3 481.9 87.3 464.5 C87.3 447.1 113 431.3 109.7 417.1 C106.3 402.9 80.2 391.4 67.1 379.2 C54.1 367 42.5 355.9 31.3 343.6 C20.1 331.4 1.5 319.6 0 305.7 C-1.5 291.9 9.7 272.2 22.4 260.7 C35.1 249.2 59.7 246.9 76.1 237 C92.5 227.1 107.8 215.3 120.9 201.4 C133.9 187.6 143.2 169.8 154.4 154 C165.6 138.2 180.2 120.5 188 106.6 C195.8 92.8 195.5 82.9 201.4 71.1 C207.4 59.2 217.8 46.2 223.8 35.5 C229.8 24.9 231.6 13 237.2 7.1 C242.8 1.2 248.4 0.4 257.4 0Z" fill="#E2DAF3" stroke="#3E108A" stroke-width="5" stroke-linejoin="round"/><path d="M0 0" fill="none"/><g transform="translate(246.2 189.6)"><path d="M0 -26L26 18H-26Z" fill="#F4C430" stroke="#1B0A3A" stroke-width="5" stroke-linejoin="round"/></g></svg></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><div class="mark"><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 19H11L17 6L24 31L30 13L33 19H42" fill="none" stroke="#F2685A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pulso Urbano</span></div><div class="lema">Le tomamos el pulso a los edificios.</div></div>
+    <p>Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var C=12,START=2.2;
+  var T1=[.5,1.3,2.1,2.9,3.7],T2=[7.0,7.8,8.6,9.4,10.2],ALL=T1.concat(T2);
+  var clamp=function(x,a,b){a=a===undefined?0:a;b=b===undefined?1:b;return Math.min(b,Math.max(a,x))};
+  var ease=function(x){return 1-Math.pow(1-clamp(x),3)};
+  function prep(sc){
+    var o={sc:sc,tw:sc.querySelector('.tw'),shake:sc.querySelector('.shake'),mal:sc.querySelector('.mallet'),
+      tl:[].slice.call(sc.querySelectorAll('.tl')),ring:sc.querySelector('.ring'),trav:sc.querySelector('.trav'),shift:sc.querySelector('.shift')};
+    var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',o.trav.getAttribute('data-p'));
+    o.path=p;o.len=p.getTotalLength();return o}
+  var S=scenes.map(prep);
+  function osc(t){var s=0,sets=[[T1,2.3,1],[T2,1.8,.85]];
+    for(var k=0;k<2;k++){var a=sets[k][0],f=sets[k][1];
+      for(var i=0;i<a.length;i++){if(t>=a[i]){var d=t-a[i];s+=sets[k][2]*Math.exp(-d/.5)*Math.sin(6.2832*f*d)}}}
+    return s*.55}
+  function render(t,still){
+    S.forEach(function(o){
+      if(!o.sc.getClientRects().length)return;
+      var a=still?0:osc(t);
+      o.tw.setAttribute('transform','skewX('+(-a).toFixed(2)+')');
+      var sh=0;if(!still&&t>5.2&&t<6.8){var d=t-5.2;sh=5*Math.exp(-d/.7)*Math.sin(6.2832*8*d)}
+      o.shake.setAttribute('transform','translate('+sh.toFixed(1)+' 0)');
+      var off=-34,pul=[0,0,0,0,0],ring=0,rp=0;
+      if(!still){
+        for(var i=0;i<ALL.length;i++){var ti=ALL[i];
+          if(t>=ti-.16&&t<ti)off=Math.min(off,-34*(1-ease((t-(ti-.16))/.16)));
+          else if(t>=ti&&t<ti+.24)off=Math.min(off,-34*ease((t-ti)/.24));
+          if(t>=ti&&t<ti+.35){pul[i%5]=Math.max(pul[i%5],1-(t-ti)/.35)}}
+        var tv=clamp((t-10.6)/1.0);
+        if(tv>0&&tv<1){var pt=o.path.getPointAtLength(o.len*ease(tv));o.trav.setAttribute('transform','translate('+pt.x.toFixed(1)+' '+pt.y.toFixed(1)+')');o.trav.setAttribute('opacity',1)}else o.trav.setAttribute('opacity',0);
+        rp=clamp((t-11.55)/.45);
+      }
+      o.mal.setAttribute('transform','translate('+off.toFixed(1)+' 0)');
+      o.tl.forEach(function(e,i){var q=pul[Math.min(i,4)];e.style.transform='scale('+(1+.22*q).toFixed(3)+')'});
+      if(rp>0&&rp<1){o.ring.style.transform='scale('+(1+1.3*rp).toFixed(2)+')';o.ring.setAttribute('opacity',(1-rp).toFixed(2))}else o.ring.setAttribute('opacity',0);
+      var sx=0;if(!still){sx=-5*Math.sin(clamp((t-9)/3)*3.1416)}
+      o.shift.setAttribute('transform','translate('+sx.toFixed(1)+' 0)');
+    });
+  }
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){render(0,true);return}
+  var t0=performance.now(),last=0,vis=true,run=true;
+  render(START);
+  if('IntersectionObserver' in window){new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(document.getElementById('inicio'))}
+  document.addEventListener('visibilitychange',function(){run=!document.hidden});
+  function tick(now){requestAnimationFrame(tick);
+    if(!vis||!run||now-last<33)return;last=now;
+    render((START+(now-t0)/1000)%C)}
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

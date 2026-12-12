@@ -7,6 +7,8 @@ An owner is not a prerequisite for everyone: consumers work on published contrac
 |---|---|
 | pyproject.toml | PU-001 |
 | uv.lock | PU-001 |
+| web/package.json | PU-001 |
+| web/package-lock.json | PU-001 |
 | app/main.py | PU-001 |
 | app/config.py | PU-001 |
 | .github/workflows/ | PU-001 |
@@ -17,4 +19,3 @@ An owner is not a prerequisite for everyone: consumers work on published contrac
 | web/src/lib/ui/ | PU-009 |
 | web/src/lib/datos/ | PU-019 |
 | app/services/almacen.py | PU-014 |
-| pulso/config.py | PU-004 |

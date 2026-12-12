@@ -1,0 +1,44 @@
+{
+  "id": "R1-v3",
+  "round": "R1",
+  "variant": 3,
+  "seed": 66471,
+  "screen": "landing",
+  "genes": {
+    "type": "mono-led",
+    "scale": "bold",
+    "color": "light paper",
+    "layout": "full-bleed media",
+    "components": "glass",
+    "imagery": "product screenshot",
+    "motion": "entrance",
+    "voice": "bold claim",
+    "stage": "real video with a live overlay"
+  },
+  "recipe": "frontend-design",
+  "why": {
+    "type": "spread",
+    "scale": "spread",
+    "color": "spread · project colors #3E108A #F2685A",
+    "layout": "spread",
+    "components": "spread",
+    "imagery": "spread",
+    "motion": "prior 0.77",
+    "voice": "spread",
+    "stage": "spread"
+  },
+  "ground": "light",
+  "creativity": 3,
+  "composition": "full-bleed + bottom band",
+  "motif": {
+    "family": "craft or pattern of the place",
+    "text": "papel picado (papel de china recortado, la artesanía de las fiestas mexicanas) cuelga en banderines sobre el escenario, y sus recortes dibujan lo que mide el producto: el pico del espectro y la torre de tres pisos; todo el banderín se mece apenas con cada golpecito y fuerte con el sismo."
+  },
+  "fonts": {
+    "display": "Space Mono",
+    "display_weights": "700",
+    "body": "Spline Sans",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Spline+Sans:wght@400;600&display=swap"
+  }
+}

@@ -1,0 +1,688 @@
+<!-- motif: un mapa de la CDMX tratado como cartografía de trabajo: retícula de coordenadas y curvas de nivel en las que un solo punto, la maqueta, cambia de color cuando la torre de palitos pierde frecuencia. -->
+<!--
+Mundo del tema (cosas que toca la gente de IDEA.md):
+ 1. el palito de paleta y el pegamento blanco de las uniones (la torre de 3 pisos, unos 35 cm)
+ 2. la cámara en su tripié con un rectángulo por piso y tres o más de referencia sobre la mesa
+ 3. el golpecito: cinco por pulso, la torre oscila sola entre uno y otro
+ 4. el espectro con su pico, que se corre a la izquierda cuando baja la frecuencia (Hz)
+ 5. el punto «Torre A · maqueta» sobre el contorno de la CDMX, con el semáforo de cuatro estados
+Se usan 1 a 5 como elementos visuales del héroe (la torre, la cámara, los rectángulos, el espectro, el punto).
+
+Adaptaciones de genoma:
+ - imagery «video loop»: el producto aún no existe y no hay captura real; en su lugar el héroe es una escena de
+   canvas 2D que se repite sola en un ciclo de 12.6 s (el espíritu del gen: un bucle en movimiento continuo).
+ - motion «pointer»: el mapa se desplaza unos píxeles con el puntero y los edificios simulados se nombran al pasar encima.
+ - components «soft»: esquinas redondeadas en botones y paneles, sin sombras ni vidrio.
+ - type «mono-led»: DM Mono manda en titulares, botones, rótulos y números; Commissioner solo en el texto corrido.
+ - Sin red salvo Google Fonts. Contorno esquemático de la CDMX dibujado a mano, sin teselas.
+-->
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso Urbano · Después del sismo, qué edificio revisar primero</title>
+<meta name="description" content="Pulso Urbano le toma el pulso a los edificios: una cámara mide cuánto bajó la frecuencia natural de cada uno y ordena la lista de inspección para Protección Civil de la CDMX.">
+<meta property="og:title" content="Pulso Urbano">
+<meta property="og:description" content="Después del sismo, qué edificio revisar primero. Tamizaje para priorizar inspecciones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Commissioner:wght@400;600&display=swap">
+<style>
+:root{
+  --noche:#140A26;      /* fondo: morado casi negro, derivado de la marca */
+  --morado:#3E108A;     /* marca */
+  --lavanda:#B3A6D3;    /* texto secundario, líneas */
+  --hueso:#F1ECF8;      /* texto principal */
+  --coral:#F2685A;      /* acento de marca: acción, golpecito, curva «después» */
+  --madera:#C9AE8A;     /* palitos de paleta */
+  /* semáforo: solo se usa en el semáforo y en el punto de la maqueta */
+  --s-gris:#A79FC0; --s-verde:#46C486; --s-amarillo:#F2B632; --s-rojo:#E5484D;
+  --radio:16px;
+  --pad:clamp(20px,4vw,64px);
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--noche);color:var(--hueso)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Commissioner',system-ui,sans-serif;font-weight:400;font-size:17px;line-height:1.6;overflow-x:hidden}
+a{color:inherit}
+h1,h2,h3,.mono{font-family:'DM Mono',ui-monospace,monospace;font-weight:500}
+:focus-visible{outline:2px solid var(--hueso);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- héroe ---------- */
+#hero{position:relative;height:clamp(680px,100svh,1100px);overflow:hidden;isolation:isolate}
+#bgc{position:absolute;left:-30px;top:-30px;z-index:0;display:block;will-change:transform}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.top{position:absolute;z-index:2;top:0;left:0;right:0;padding:22px var(--pad);display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'DM Mono',monospace;font-weight:500;font-size:18px}
+.brand svg{width:34px;height:20px}
+.copy{position:relative;z-index:2;text-align:center;padding:clamp(84px,11vh,150px) var(--pad) 0;max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4.8vw,72px);line-height:1.08;letter-spacing:-.02em}
+h1 span{display:block}
+.lead{font-size:clamp(18px,1.6vw,23px);line-height:1.5;max-width:660px;margin:clamp(14px,2.2vh,26px) auto 0;color:var(--hueso)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:clamp(18px,3vh,32px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:14px;font-family:'DM Mono',monospace;font-weight:500;font-size:16px;text-decoration:none;border:1.5px solid transparent;transition:transform .18s ease,background-color .18s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:var(--coral);color:var(--noche)}
+.btn.p:hover{background:#F58277}
+.btn.s{border-color:rgba(179,166,211,.6);color:var(--hueso);background:rgba(20,10,38,.7)}
+.btn.s:hover{background:rgba(62,16,138,.55)}
+#rotulo{position:absolute;z-index:2;margin:0;font-family:'DM Mono',monospace;font-size:13px;line-height:1.2;color:var(--lavanda);pointer-events:none;white-space:nowrap}
+
+/* ---------- secciones ---------- */
+section.s{border-top:1px solid rgba(179,166,211,.18);padding:clamp(72px,10vw,130px) 0}
+.wrap{width:min(100% - 2*var(--pad),1320px);margin:0 auto}
+h2{font-size:clamp(28px,3.4vw,46px);line-height:1.12;letter-spacing:-.015em;max-width:20ch}
+.intro{margin-top:16px;max-width:60ch;color:var(--lavanda);font-size:18px}
+
+/* cómo funciona */
+.steps{position:relative;margin-top:clamp(40px,6vw,80px);display:grid;gap:clamp(36px,5vw,64px)}
+.steps::before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:0;border-left:2px dashed rgba(179,166,211,.4)}
+.step{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,520px);column-gap:clamp(20px,3vw,48px);align-items:center}
+.n{width:44px;height:44px;border-radius:50%;background:var(--noche);border:2px solid var(--lavanda);display:grid;place-items:center;font-family:'DM Mono',monospace;font-weight:500;font-size:17px;position:relative;z-index:1}
+.step h3{font-size:clamp(22px,2.2vw,29px);line-height:1.2;letter-spacing:-.01em}
+.step p{margin-top:12px;max-width:52ch;color:#DDD5EE}
+.step figure{background:rgba(62,16,138,.28);border:1px solid rgba(179,166,211,.22);border-radius:20px;padding:10px}
+.step svg{display:block;width:100%;height:auto}
+svg text{font-family:'DM Mono',monospace;font-weight:500;font-size:12.5px;fill:var(--lavanda)}
+
+/* semáforo */
+.leyenda{list-style:none;padding:0;margin-top:clamp(36px,5vw,64px);border-top:1px solid rgba(179,166,211,.3)}
+.leyenda li{display:grid;grid-template-columns:44px minmax(0,26ch) minmax(0,1fr);gap:8px clamp(16px,3vw,40px);align-items:center;padding:20px 12px;border-bottom:1px solid rgba(179,166,211,.18);border-radius:12px;transition:background-color .2s ease}
+.leyenda li:hover{background:rgba(62,16,138,.3)}
+.leyenda svg{width:34px;height:34px}
+.leyenda .e{font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(18px,1.7vw,22px);line-height:1.25}
+.leyenda .r{color:#DDD5EE}
+.g .e{color:var(--s-gris)}.v .e{color:var(--s-verde)}.a .e{color:var(--s-amarillo)}.ro .e{color:var(--s-rojo)}
+.nota{margin-top:22px;color:var(--lavanda);max-width:70ch}
+
+/* qué es y qué no es */
+.dos{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px)}
+.dos h3{font-size:24px;padding-bottom:14px;border-bottom:2px solid var(--lavanda)}
+.dos ul{list-style:none;padding:0;margin-top:8px}
+.dos li{padding:16px 0;border-bottom:1px solid rgba(179,166,211,.18);color:#DDD5EE}
+.dos .no h3{border-bottom-color:var(--coral)}
+.aviso{margin-top:clamp(36px,5vw,60px);background:var(--morado);border-radius:var(--radio);padding:clamp(22px,3vw,36px) clamp(22px,3.4vw,44px);font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(18px,1.9vw,25px);line-height:1.4}
+
+/* para quién */
+.gente{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(28px,5vw,80px)}
+.gente div{padding:26px 0;border-top:1px solid rgba(179,166,211,.3)}
+.gente h3{font-size:clamp(19px,1.8vw,23px);line-height:1.25}
+.gente p{margin-top:10px;color:#DDD5EE;max-width:44ch}
+
+/* cierre */
+.cierre{text-align:left}
+.cierre h2{max-width:16ch;font-size:clamp(30px,4.2vw,58px)}
+.cierre .btn{margin-top:30px}
+footer{border-top:1px solid rgba(179,166,211,.18);padding:34px 0 48px;color:var(--lavanda);font-size:16px}
+footer .wrap{display:grid;gap:12px}
+footer b{font-family:'DM Mono',monospace;font-weight:500;color:var(--hueso)}
+
+@media (max-width:1000px){
+  .step{grid-template-columns:44px minmax(0,1fr)}
+  .step figure{grid-column:1 / -1;margin-top:20px}
+  .steps::before{display:none}
+  .leyenda li{grid-template-columns:40px 1fr}
+  .leyenda .r{grid-column:2}
+  .dos,.gente{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  #hero{height:1010px}
+  .top{padding-top:16px}
+  .copy{padding-top:70px}
+  h1{font-size:30px;line-height:1.1}
+  h1 span{display:inline}
+  .lead{font-size:18px}
+  .cta{flex-direction:column;align-items:stretch;gap:10px}
+  body{font-size:16.5px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="hero" aria-label="Pulso Urbano">
+  <canvas id="bgc" aria-hidden="true"></canvas><canvas id="stage" role="img" aria-label="Escena que se repite sola: una cámara en su tripié mide una torre de palitos de paleta de tres pisos que recibe cinco golpecitos. Se registra un sismo, la torre se daña, se mide otra vez, el pico del espectro se corre a la izquierda y el punto Torre A, maqueta cambia de color sobre el contorno de la Ciudad de México."></canvas>
+  <div class="top">
+    <a class="brand" href="#hero" aria-label="Pulso Urbano, inicio">
+      <svg viewBox="0 0 34 20" aria-hidden="true"><polyline points="1,10 9,10 12,3 17,17 21,7 24,10 33,10" fill="none" stroke="#F2685A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Pulso Urbano</span>
+    </a>
+  </div>
+  <div class="copy" id="copy">
+    <h1><span>Después del sismo,</span> <span>qué edificio revisar primero</span></h1>
+    <p class="lead">Una cámara mide cuánto bajó la frecuencia natural de cada edificio y ordena la lista de inspección.</p>
+    <div class="cta">
+      <a class="btn p" href="#/mapa">Abrir el centro de mando</a>
+      <a class="btn s" href="#pasos">Ver cómo se toma el pulso</a>
+    </div>
+  </div>
+  <p id="rotulo">Ilustración del método, no una medición</p>
+</section>
+
+<main>
+<section class="s" id="pasos" aria-labelledby="t-pasos">
+  <div class="wrap">
+    <h2 id="t-pasos">Así se toma el pulso a un edificio</h2>
+    <p class="intro">Cuatro momentos, de la cámara al informe.</p>
+    <div class="steps">
+      <article class="step">
+        <div class="n" aria-hidden="true">1</div>
+        <div>
+          <h3>Marca las zonas antes de subir al escenario</h3>
+          <p>Apunta la cámara y dibuja un rectángulo por piso y tres o más de referencia sobre el cuadro. El nodo avisa si la cámara, la luz y los cuadros por segundo alcanzan.</p>
+        </div>
+        <figure><svg id="f1" viewBox="0 0 460 230" role="img" aria-label="Una cámara en su tripié mira la torre; un rectángulo por piso y tres de referencia sobre la mesa."></svg></figure>
+      </article>
+      <article class="step">
+        <div class="n" aria-hidden="true">2</div>
+        <div>
+          <h3>Toma el pulso con cinco golpecitos</h3>
+          <p>En el centro de mando pulsa «Tomar pulso» y golpea la torre cinco veces, dejándola oscilar sola entre uno y otro. Ves la vibración de cada piso en vivo, el espectro y el resultado con su incertidumbre. Se guarda como línea base.</p>
+        </div>
+        <figure><svg id="f2" viewBox="0 0 460 200" role="img" aria-label="Una línea continua que oscila y se amortigua después de cada uno de cinco golpecitos, en una ventana de 20 segundos."></svg></figure>
+      </article>
+      <article class="step">
+        <div class="n" aria-hidden="true">3</div>
+        <div>
+          <h3>Registra el sismo y vuelve a medir</h3>
+          <p>«Registrar sismo» pasa todos los edificios a gris. Dañas la torre y tomas el pulso otra vez: el pico del espectro se corre a la izquierda y el edificio cambia de color en el mapa, sin recargar. La lista de prioridad se reordena y el informe para Protección Civil queda listo para imprimir.</p>
+        </div>
+        <figure><svg id="f3" viewBox="0 0 460 220" role="img" aria-label="Dos picos de espectro: el de antes, punteado, y el de después, más a la izquierda."></svg></figure>
+      </article>
+      <article class="step">
+        <div class="n" aria-hidden="true">4</div>
+        <div>
+          <h3>Mueve el tripié y compara las curvas</h3>
+          <p>Una persona mueve suavemente el tripié mientras otra da los golpecitos. Salen dos curvas: la cruda, sin pico claro o con un pico ajeno, y la compensada, que conserva el pico del edificio.</p>
+        </div>
+        <figure><svg id="f4" viewBox="0 0 460 230" role="img" aria-label="Curva cruda con un pico ajeno y curva compensada con el pico limpio del edificio."></svg></figure>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="semaforo" aria-labelledby="t-sem">
+  <div class="wrap">
+    <h2 id="t-sem">Cuatro estados, cada uno con su regla</h2>
+    <p class="intro">Cada estado lleva forma y texto además del color. Un edificio sin medir nunca se pinta como sano.</p>
+    <ul class="leyenda">
+      <li class="g"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="none" stroke="#A79FC0" stroke-width="2.4" stroke-dasharray="4 4"/></svg><span class="e">Sin línea base</span><span class="r">Todavía no hay una medición de referencia del edificio.</span></li>
+      <li class="g"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="none" stroke="#A79FC0" stroke-width="2.4" stroke-dasharray="4 4"/></svg><span class="e">Pendiente de medir tras el sismo</span><span class="r">Se registró un sismo y falta tomar el pulso de nuevo.</span></li>
+      <li class="g"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="none" stroke="#A79FC0" stroke-width="2.4" stroke-dasharray="4 4"/></svg><span class="e">Medición no concluyente</span><span class="r">La incertidumbre es demasiado grande para decidir.</span></li>
+      <li class="v"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="#46C486"/></svg><span class="e">Sin cambio medible</span><span class="r">La caída de frecuencia no supera la incertidumbre ni llega a 5 %.</span></li>
+      <li class="a"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 5 L30 28 L4 28 Z" fill="#F2B632"/></svg><span class="e">Revisar pronto</span><span class="r">La caída llega a 5 % y supera la incertidumbre.</span></li>
+      <li class="ro"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 L31 17 L17 31 L3 17 Z" fill="#E5484D"/></svg><span class="e">Revisar primero</span><span class="r">La caída, descontada la incertidumbre, supera 15 %.</span></li>
+    </ul>
+    <p class="nota">Umbrales de demostración, sin calibrar. El color que sale es el que se midió; nadie lo fuerza.</p>
+  </div>
+</section>
+
+<section class="s" id="alcance" aria-labelledby="t-alc">
+  <div class="wrap">
+    <h2 id="t-alc">Prioriza inspecciones. No las sustituye.</h2>
+    <div class="dos">
+      <div>
+        <h3>Lo que es</h3>
+        <ul>
+          <li>Tamizaje para decidir a qué edificio mandar primero a un ingeniero.</li>
+          <li>Un prototipo que demuestra el principio en una torre a escala, golpeada a mano.</li>
+          <li>Un nodo del que solo salen números: no se guarda ni se sube video.</li>
+        </ul>
+      </div>
+      <div class="no">
+        <h3>Lo que no es</h3>
+        <ul>
+          <li>Una certificación: no dice que un edificio sea seguro.</li>
+          <li>Una prueba en edificios reales con cámaras existentes. Eso lo validaría el piloto.</li>
+          <li>Una medición sin línea base: la frecuencia también cambia con temperatura, humedad y amplitud.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="aviso">Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+  </div>
+</section>
+
+<section class="s" id="personas" aria-labelledby="t-per">
+  <div class="wrap">
+    <h2 id="t-per">Para quién es</h2>
+    <div class="gente">
+      <div><h3>Coordinadora de Protección Civil</h3><p>Saber a dónde mandar primero a los pocos ingenieros que tiene.</p></div>
+      <div><h3>Operador del nodo, brigadista o técnico</h3><p>Tomar el pulso de un edificio sin instalar nada y saber si la medición fue buena.</p></div>
+      <div><h3>Ingeniero estructural que recibe la lista</h3><p>Ver qué cambió, cuánto y con qué confianza, sin que el sistema finja un diagnóstico.</p></div>
+      <div><h3>Jefa de Gobierno y su equipo</h3><p>Entender la idea sin tecnicismos y verla funcionar.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s cierre" id="cierre" aria-labelledby="t-cie">
+  <div class="wrap">
+    <h2 id="t-cie">Le tomamos el pulso a los edificios.</h2>
+    <a class="btn p" href="#/mapa">Abrir el centro de mando</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Pulso Urbano</b> para Protección Civil de la CDMX.</p>
+    <p>Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+  </div>
+</footer>
+
+<script>
+/* ===================== figuras de la sección de pasos ===================== */
+(function(){
+  const $=id=>document.getElementById(id);
+  const WOOD='#C9AE8A', WOODD='#8E7556', LAV='#B3A6D3', CORAL='#F2685A', HUE='#F1ECF8';
+  function slabsTower(bx,by,Hf){ // torre simplificada en SVG, 3 pisos
+    let s='';
+    s+=`<rect x="${bx-60}" y="${by-8}" width="120" height="8" rx="2" fill="${WOODD}"/>`;
+    for(let k=1;k<=3;k++){
+      const top=by-8-k*Hf, prev=(k===1)?by-8:by-8-(k-1)*Hf;
+      for(const sx of [-44,44]){
+        s+=`<rect x="${bx+sx-3.5}" y="${top+9}" width="7" height="${prev-top-9}" fill="${WOOD}"/>`;
+        s+=`<circle cx="${bx+sx}" cy="${top+9}" r="2.4" fill="${HUE}"/><circle cx="${bx+sx}" cy="${prev}" r="2.4" fill="${HUE}"/>`;
+      }
+      s+=`<rect x="${bx-58}" y="${top}" width="116" height="4" rx="1.5" fill="${WOOD}"/><rect x="${bx-58}" y="${top+5}" width="116" height="4" rx="1.5" fill="${WOOD}"/>`;
+    }
+    return s;
+  }
+  // 1: cámara, tripié, zonas
+  (function(){
+    const Hf=44, bx=300, by=172;
+    let s=`<line x1="10" y1="200" x2="450" y2="200" stroke="${LAV}" stroke-opacity=".3"/>`;
+    s+=`<rect x="150" y="${by}" width="290" height="8" rx="2" fill="${WODD()}"/><line x1="170" y1="180" x2="170" y2="200" stroke="${WODD()}" stroke-width="5"/><line x1="420" y1="180" x2="420" y2="200" stroke="${WODD()}" stroke-width="5"/>`;
+    function WODD(){return WOODD}
+    s+=slabsTower(bx,by,Hf);
+    // zonas por piso
+    for(let k=1;k<=3;k++){const top=by-8-k*Hf; s+=`<rect x="${bx-66}" y="${top-5}" width="132" height="20" rx="3" fill="none" stroke="${CORAL}" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+      s+=`<line x1="88" y1="130" x2="${bx-66}" y2="${top+5}" stroke="${LAV}" stroke-opacity=".4" stroke-dasharray="3 4"/>`;}
+    // referencias en la mesa
+    for(const rx of [172,392,414]) s+=`<rect x="${rx}" y="${by-15}" width="16" height="13" rx="2" fill="none" stroke="${LAV}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+    // cámara y tripié
+    s+=`<g stroke="${LAV}" stroke-width="2.4" stroke-linecap="round"><line x1="60" y1="152" x2="38" y2="200"/><line x1="60" y1="152" x2="82" y2="200"/><line x1="60" y1="152" x2="60" y2="200"/></g>`;
+    s+=`<rect x="40" y="116" width="42" height="26" rx="6" fill="#2A1457" stroke="${LAV}" stroke-width="1.8"/><circle cx="84" cy="129" r="7" fill="#140A26" stroke="${LAV}" stroke-width="1.8"/><rect x="52" y="146" width="16" height="8" rx="2" fill="${LAV}"/>`;
+    s+=`<text x="380" y="52">una zona</text><text x="380" y="68">por piso</text>`;
+    s+=`<text x="300" y="222" text-anchor="middle">referencias sobre la mesa</text>`;
+    $('f1').innerHTML=s;
+  })();
+  // 2: onda amortiguada con 5 golpecitos
+  (function(){
+    const cy=92, xs=[34,120,206,292,378]; let d='';
+    for(let x=14;x<=446;x+=1){
+      let y=0; for(const xk of xs){const u=x-xk; if(u>0) y-=Math.exp(-0.052*u)*Math.sin(0.5*u);}
+      d+=(x===14?'M':'L')+x+' '+(cy+y*52).toFixed(1);
+    }
+    let s=`<line x1="14" y1="${cy}" x2="446" y2="${cy}" stroke="${LAV}" stroke-opacity=".25"/>`;
+    s+=`<path d="${d}" fill="none" stroke="${HUE}" stroke-width="2" stroke-linejoin="round"/>`;
+    xs.forEach(x=>{s+=`<line x1="${x}" y1="150" x2="${x}" y2="166" stroke="${CORAL}" stroke-width="3" stroke-linecap="round"/>`;});
+    s+=`<text x="${xs[0]}" y="186" text-anchor="middle">golpecito</text>`;
+    s+=`<text x="${xs[2]}" y="30" text-anchor="middle">oscila sola entre uno y otro</text>`;
+    s+=`<text x="${xs[4]}" y="186" text-anchor="middle">ventana de 20 s</text>`;
+    $('f2').innerHTML=s;
+  })();
+  function peak(x0,x1,yb,c,w,h,extra){let d='';for(let x=x0;x<=x1;x+=2){const u=(x-c)/w;d+=(x===x0?'M':'L')+x+' '+(yb-h*Math.exp(-.5*u*u)-(extra?extra(x):0)).toFixed(1);}return d;}
+  // 3: antes y después
+  (function(){
+    const yb=150;
+    let s=`<line x1="20" y1="${yb}" x2="440" y2="${yb}" stroke="${LAV}" stroke-opacity=".5"/>`;
+    s+=`<path d="${peak(20,440,yb,310,11,92)}" fill="none" stroke="${LAV}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    s+=`<path d="${peak(20,440,yb,215,11,92)} L440 ${yb} L20 ${yb} Z" fill="${CORAL}" fill-opacity=".16" stroke="${CORAL}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s+=`<text x="324" y="86">antes</text><text x="202" y="86" text-anchor="end" style="fill:#F1ECF8">después</text>`;
+    s+=`<path d="M300 40 L222 40 M222 40 l7 -5 M222 40 l7 5" stroke="${HUE}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s+=`<text x="261" y="28" text-anchor="middle">la frecuencia baja</text>`;
+    s+=`<text x="440" y="170" text-anchor="end">frecuencia</text>`;
+    s+=`<text x="20" y="208">Ilustración del método, no una medición</text>`;
+    $('f3').innerHTML=s;
+  })();
+  // 4: cruda y compensada
+  (function(){
+    let s='';
+    const y1=92, y2=190;
+    s+=`<line x1="20" y1="${y1}" x2="440" y2="${y1}" stroke="${LAV}" stroke-opacity=".5"/><line x1="20" y1="${y2}" x2="440" y2="${y2}" stroke="${LAV}" stroke-opacity=".5"/>`;
+    const raw=x=>14*Math.exp(-.5*((x-300)/46)**2)+8*Math.exp(-.5*((x-210)/30)**2)+3*Math.sin(x/9);
+    let d='';for(let x=20;x<=440;x+=2){d+=(x===20?'M':'L')+x+' '+(y1-(40*Math.exp(-.5*((x-120)/12)**2)+raw(x))).toFixed(1);}
+    s+=`<path d="${d}" fill="none" stroke="${LAV}" stroke-width="2" stroke-linejoin="round"/>`;
+    s+=`<path d="${peak(20,440,y2,300,10,64)}" fill="none" stroke="${CORAL}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s+=`<text x="20" y="22">cruda: pico ajeno, sin pico claro</text><text x="20" y="116">compensada: conserva el pico del edificio</text>`;
+    s+=`<text x="440" y="${y1+18}" text-anchor="end">frecuencia</text>`;
+    s+=`<text x="20" y="224">Ilustración del método, no una medición</text>`;
+    $('f4').innerHTML=s;
+  })();
+})();
+
+/* ===================== escena del héroe (canvas 2D) ===================== */
+(function(){
+  const cv=document.getElementById('stage'), ctx=cv.getContext('2d'), bgc=document.getElementById('bgc');
+  const hero=document.getElementById('hero'), copy=document.getElementById('copy'), rot=document.getElementById('rotulo');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU=Math.PI*2, clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), sm=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+  const C={noche:'#140A26',lav:'#B3A6D3',hue:'#F1ECF8',coral:'#F2685A',mor:'#3E108A',wood:'#C9AE8A',woodD:'#8E7556',woodE:'#6F5A40',
+           gris:'#A79FC0',verde:'#46C486',amar:'#F2B632'};
+  const MONO='"DM Mono", ui-monospace, monospace';
+
+  /* ---- guion del ciclo (segundos) ---- */
+  const T=12.6, A=[.5,1.3,2.1,2.9,3.7], B=[7,7.8,8.6,9.4,10.2], Q0=4.7, Q1=6.3, OK=4.35, RES=10.9, RST=12.1;
+  const fA=2.6, fB=1.8, SIG=4.4;
+  const STILL=11.6;
+  const KINDS={
+    none:{col:C.gris,label:'Sin línea base',shape:'dash'},
+    ok:{col:C.verde,label:'Sin cambio medible',shape:'disc'},
+    pend:{col:C.gris,label:'Pendiente de medir tras el sismo',shape:'dash'},
+    warn:{col:C.amar,label:'Revisar pronto',shape:'tri'}
+  };
+  const SCHED=[[0,'none'],[OK,'ok'],[Q0,'pend'],[RES,'warn'],[RST,'none']];
+  function kindAt(t){let i=0;for(let k=0;k<SCHED.length;k++)if(t>=SCHED[k][0])i=k;
+    const cur=SCHED[i], prev=SCHED[(i+SCHED.length-1)%SCHED.length];
+    return {cur:cur[1],prev:prev[1],k:sm((t-cur[0])/0.35)};}
+  function tapSig(t){let x=0;
+    for(const tk of A){const d=t-tk;if(d>0&&d<2.4)x-=Math.exp(-SIG*d)*Math.sin(TAU*fA*d);}
+    for(const tk of B){const d=t-tk;if(d>0&&d<2.4)x-=Math.exp(-SIG*d)*Math.sin(TAU*fB*d);}
+    return x;}
+  function damage(t){return sm((t-Q0)/(Q1-Q0))*(1-sm((t-RST)/(T-RST)));}
+  function shake(t){const u=(t-Q0)/(Q1-Q0);if(u<0||u>1)return 0;
+    return Math.sin(Math.PI*u)*(Math.sin(TAU*6.3*t)*.7+Math.sin(TAU*9.7*t+1)*.3);}
+  const fade=t=>1-sm((t-RST)/(T-RST));
+  function pulseCount(t){ // golpecitos del pulso en curso
+    if(t<Q0){let n=0;for(const a of A)if(t>=a)n++;return {n,ph:1};}
+    if(t<B[0]-.3)return {n:0,ph:2};
+    let n=0;for(const b of B)if(t>=b)n++;return {n,ph:3};}
+
+  /* ---- contorno esquemático de la CDMX (lon, lat) ---- */
+  const CDMX=[[-99.13,19.595],[-99.08,19.58],[-99.05,19.54],[-99.03,19.48],[-99.00,19.46],[-99.03,19.43],[-98.97,19.42],[-98.95,19.36],[-98.98,19.32],[-98.94,19.28],[-99.00,19.25],[-98.96,19.20],[-98.97,19.14],[-99.00,19.10],[-99.06,19.06],[-99.12,19.04],[-99.18,19.08],[-99.22,19.12],[-99.26,19.14],[-99.30,19.17],[-99.30,19.22],[-99.25,19.27],[-99.29,19.25],[-99.27,19.30],[-99.33,19.32],[-99.36,19.36],[-99.31,19.40],[-99.26,19.43],[-99.22,19.46],[-99.20,19.50],[-99.18,19.54],[-99.17,19.58]];
+    const LON0=-99.37, LON1=-98.93, LAT1=19.60, LAT0=19.03;
+  const SIM=[[-99.15,19.50],[-99.10,19.46],[-99.20,19.42],[-99.12,19.38],[-99.05,19.37],[-99.17,19.31],[-99.10,19.29],[-99.04,19.21],[-99.13,19.12],[-99.22,19.36]];
+  const TORRE=[-99.20,19.215];
+
+  let w=0,h=0,dpr=1,L={},bg=null,bgCtx=null; const M=30;
+  let ox=0,oy=0,tx=0,ty=0,mouse=null;
+
+  function mp(lon,lat){return [L.mx+(lon-LON0)/(LON1-LON0)*L.mw, L.my+(LAT1-lat)/(LAT1-LAT0)*L.mh];}
+
+  function layout(){
+    const r=hero.getBoundingClientRect(); w=Math.round(r.width); h=Math.round(r.height);
+    dpr=Math.min(1.5,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    const narrow=w<700;
+    const cb=copy.getBoundingClientRect().bottom-r.top;
+    L={narrow};
+    if(!narrow){
+      const s=clamp(h/720,.85,1.6); L.s=s;
+      L.mh=h*.74; L.mw=L.mh*(LON1-LON0)*.944/(LAT1-LAT0); L.my=h*.2; L.mx=w*.5-L.mw/2;
+      L.pw=clamp(w*.3,340,560); L.ph=L.pw*.6; L.px=w-L.pw-clamp(w*.04,40,90);
+      L.py=Math.max(h-L.ph-clamp(h*.1,64,110), cb+22);
+      L.bx=w*.24; L.by=h-h*.15; L.cap=h-26;
+    }else{
+      const s=clamp(w/630,.5,.7); L.s=s;
+      L.mh=h*.33; L.mw=L.mh*(LON1-LON0)*.944/(LAT1-LAT0); L.my=cb+8; L.mx=w*.58-L.mw/2;
+      L.pw=w-32; L.ph=158; L.px=16; L.py=h-L.ph-50;
+      L.bx=w*.2; L.by=Math.min(L.py-30, L.my+L.mh-20);
+      L.cap=h-20;
+    }
+    rot.style.left=(L.px+14)+'px'; rot.style.top=(L.py+L.ph-24)+'px';
+    buildBg();
+  }
+
+  function smooth(c,pts){const n=pts.length;c.moveTo((pts[n-1][0]+pts[0][0])/2,(pts[n-1][1]+pts[0][1])/2);
+    for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];c.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2);}c.closePath();}
+
+  function buildBg(){
+    bg=bgc; bg.style.width=(w+2*M)+'px'; bg.style.height=(h+2*M)+'px'; bg.width=Math.round((w+2*M)*dpr); bg.height=Math.round((h+2*M)*dpr);
+    const g=bg.getContext('2d'); g.setTransform(dpr,0,0,dpr,M*dpr,M*dpr);
+    g.fillStyle=C.noche; g.fillRect(-M,-M,w+2*M,h+2*M);
+    // retícula de coordenadas (cada 0.05 y 0.1 grados)
+    const x0=mp(LON0,LAT1), x1=mp(LON1,LAT0), dx=(x1[0]-x0[0])/(LON1-LON0), dy=(x1[1]-x0[1])/(LAT0-LAT1)*-1;
+    g.lineWidth=1;
+    for(let lon=-100.0;lon<=-98.3;lon+=.05){const x=x0[0]+(lon-LON0)*dx; const major=Math.abs(Math.round(lon*10)-lon*10)<.001;
+      g.strokeStyle=major?'rgba(179,166,211,.14)':'rgba(179,166,211,.06)'; g.beginPath();g.moveTo(Math.round(x)+.5,-M);g.lineTo(Math.round(x)+.5,h+M);g.stroke();}
+    for(let lat=18.6;lat<=20.0;lat+=.05){const y=x0[1]+(LAT1-lat)*(L.mh/(LAT1-LAT0)); const major=Math.abs(Math.round(lat*10)-lat*10)<.001;
+      g.strokeStyle=major?'rgba(179,166,211,.14)':'rgba(179,166,211,.06)'; g.beginPath();g.moveTo(-M,Math.round(y)+.5);g.lineTo(w+M,Math.round(y)+.5);g.stroke();}
+    // marcas en las cruces mayores
+    g.strokeStyle='rgba(179,166,211,.3)';
+    for(let lon=-99.4;lon<=-98.9;lon+=.1)for(let lat=19.0;lat<=19.7;lat+=.1){const x=x0[0]+(lon-LON0)*dx,y=x0[1]+(LAT1-lat)*(L.mh/(LAT1-LAT0));
+      g.beginPath();g.moveTo(x-4,y);g.lineTo(x+4,y);g.moveTo(x,y-4);g.lineTo(x,y+4);g.stroke();}
+    // contorno y curvas de nivel
+    const pts=CDMX.map(p=>mp(p[0],p[1])); const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length, cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+    g.beginPath(); smooth(g,pts); g.fillStyle='rgba(62,16,138,.42)'; g.fill();
+    [[.92,.16],[.84,.12],[.76,.09],[.68,.07]].forEach(([k,a])=>{const q=pts.map(p=>[cx+(p[0]-cx)*k,cy+(p[1]-cy)*k]);g.beginPath();smooth(g,q);g.strokeStyle=`rgba(179,166,211,${a})`;g.lineWidth=1;g.stroke();});
+    g.beginPath(); smooth(g,pts); g.strokeStyle='rgba(241,236,248,.75)'; g.lineWidth=1.8; g.lineJoin='round'; g.stroke();
+    // edificios simulados: anillos huecos
+    g.strokeStyle='rgba(179,166,211,.65)'; g.lineWidth=1.4;
+    SIM.forEach(s=>{const p=mp(s[0],s[1]);g.beginPath();g.arc(p[0],p[1],4.5,0,TAU);g.stroke();});
+    g.font=`500 13px ${MONO}`; g.fillStyle='rgba(179,166,211,.9)'; const sp=mp(-99.0,19.09); g.fillText('CDMX',sp[0]-4,sp[1]);
+  }
+
+  function pill(x,y,wd,ht,col,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,wd,ht,r);else ctx.rect(x,y,wd,ht);ctx.fillStyle=col;ctx.fill();}
+  function wrap(txt,maxW){const ws=txt.split(' '),out=[];let cur='';for(const wd of ws){const t=cur?cur+' '+wd:wd;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=wd;}else cur=t;}out.push(cur);return out;}
+
+  function shapeAt(shape,x,y,r,col,alpha){
+    ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2.6;
+    if(shape==='disc'){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();}
+    else if(shape==='dash'){ctx.setLineDash([4,3.5]);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();}
+    else if(shape==='tri'){const q=r*1.25;ctx.beginPath();ctx.moveTo(x,y-q);ctx.lineTo(x+q*.95,y+q*.72);ctx.lineTo(x-q*.95,y+q*.72);ctx.closePath();ctx.lineJoin='round';ctx.fill();ctx.stroke();}
+    ctx.restore();}
+  function mix(a,b,k){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
+    const r=((pa>>16)&255)*(1-k)+((pb>>16)&255)*k,g=((pa>>8)&255)*(1-k)+((pb>>8)&255)*k,bl=(pa&255)*(1-k)+(pb&255)*k;return `rgb(${r|0},${g|0},${bl|0})`;}
+
+  /* ---- torre de palitos ---- */
+  function stick(x1,y1,x2,y2,wd){ // palito vertical o inclinado
+    ctx.beginPath();ctx.moveTo(x1-wd/2,y1);ctx.lineTo(x1+wd/2,y1);ctx.lineTo(x2+wd/2,y2);ctx.lineTo(x2-wd/2,y2);ctx.closePath();
+    ctx.fillStyle=C.wood;ctx.fill();ctx.strokeStyle=C.woodD;ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo((x1+x2)/2*0+x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle='rgba(111,90,64,.45)';ctx.lineWidth=.8;ctx.stroke();}
+  function plank(cx,y,wd,ht,col){pill(cx-wd/2,y,wd,ht,col,Math.min(ht/2,2.5));ctx.strokeStyle=C.woodD;ctx.lineWidth=1;ctx.stroke();}
+  function glue(x,y,r,loose){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(loose){ctx.strokeStyle=C.hue;ctx.lineWidth=1.3;ctx.stroke();}else{ctx.fillStyle=C.hue;ctx.fill();}}
+
+  function drawScene(t){
+    const s=L.s, bx=L.bx, by=L.by;
+    const sh=shake(t), dmg=damage(t), sig=tapSig(t);
+    const baseX=bx+sh*4.5*s, Hf=58*s, sT=11*s;
+    const mode=[.3,.65,1];
+    const fl=[];
+    for(let k=1;k<=3;k++){
+      const lean=dmg*2.6*s*mode[k-1];
+      fl.push(baseX + sh*[.7,1.5,2.4][k-1]*s + sig*5.6*s*mode[k-1] + lean);
+    }
+    const slabTop=k=>by-8*s-k*Hf;
+    // suelo, patas y mesa
+    const gy=by+34*s;
+    ctx.strokeStyle='rgba(179,166,211,.28)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bx-250*s,gy+.5);ctx.lineTo(bx+240*s,gy+.5);ctx.stroke();
+    ctx.strokeStyle=C.woodD;ctx.lineWidth=5*s;ctx.lineCap='butt';
+    for(const lx of [-170,150]){ctx.beginPath();ctx.moveTo(baseX+lx*s,by+8*s);ctx.lineTo(bx+lx*s,gy);ctx.stroke();}
+    plank(baseX-10*s,by,380*s,9*s,C.woodD);
+    // referencias sobre la mesa (rectángulos de la cámara)
+    ctx.save();ctx.strokeStyle=C.lav;ctx.lineWidth=1.3;ctx.setLineDash([3,2.4]);
+    const refs=L.narrow?[-96,96]:[-130,118,142];
+    refs.forEach(rx=>{ctx.strokeRect(baseX+(rx-8)*s,by-15*s,16*s,13*s);});
+    ctx.restore();
+    // cámara y tripié
+    if(!L.narrow){
+      const cx=bx-215*s, cy=by-78*s;
+      ctx.strokeStyle=C.lav;ctx.lineWidth=2.4*s+.4;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(cx,cy+22*s);ctx.lineTo(cx-24*s,gy);ctx.moveTo(cx,cy+22*s);ctx.lineTo(cx+22*s,gy);ctx.moveTo(cx,cy+22*s);ctx.lineTo(cx,gy);ctx.stroke();
+      pill(cx-24*s,cy-14*s,48*s,28*s,'#2A1457',7*s);ctx.strokeStyle=C.lav;ctx.lineWidth=1.8;ctx.stroke();
+      ctx.beginPath();ctx.arc(cx+28*s,cy,8*s,0,TAU);ctx.fillStyle=C.noche;ctx.fill();ctx.stroke();
+      // líneas de visión a cada rectángulo de piso
+      ctx.save();ctx.setLineDash([3,5]);ctx.strokeStyle='rgba(179,166,211,.45)';ctx.lineWidth=1;
+      for(let k=1;k<=3;k++){ctx.beginPath();ctx.moveTo(cx+36*s,cy);ctx.lineTo(fl[k-1]-68*s,slabTop(k)+5*s);ctx.stroke();}
+      ctx.restore();
+    }
+    // pisos
+    const dpl=[-4,0,0]; // desplazamientos por daño en el primer piso
+    for(let k=1;k<=3;k++){
+      const xk=fl[k-1], xp=k===1?baseX:fl[k-2];
+      const yTop=slabTop(k)+sT, yBot=k===1?by-8*s:slabTop(k-1);
+      for(const sx of [-44,44]){
+        let tl=0,bl=0;
+        if(k===1&&sx<0)tl=-dmg*4.5*s;
+        if(k===2&&sx>0)bl=dmg*3.2*s;
+        stick(xp+sx*s+bl,yBot,xk+sx*s+tl,yTop,7*s);
+      }
+      // losa: dos palitos horizontales
+      plank(xk,slabTop(k),118*s,4.6*s,C.wood);
+      plank(xk,slabTop(k)+5.6*s,118*s,4.6*s,C.wood);
+      // pegamento blanco en las uniones
+      for(const sx of [-44,44]){
+        const loose=(k===1&&sx<0&&dmg>.5)||(k===2&&sx>0&&dmg>.5);
+        glue(xk+sx*s+((k===1&&sx<0)?-dmg*4.5*s:0),yTop,2.5*s+.4,loose);
+        glue(xp+sx*s+((k===2&&sx>0)?dmg*3.2*s:0),yBot,2.5*s+.4,loose);
+      }
+    }
+    // zonas por piso (rectángulos que marca la cámara)
+    ctx.save();ctx.strokeStyle=C.coral;ctx.lineWidth=1.6;ctx.setLineDash([5,3.5]);
+    for(let k=1;k<=3;k++){ctx.strokeRect(fl[k-1]-67*s,slabTop(k)-5*s,134*s,21*s);}
+    ctx.restore();
+    // palito que da el golpecito
+    const taps=t<Q1?A:B; let off=1, hit=0;
+    for(const tk of taps){const d=t-tk;
+      if(d>-.28&&d<0)off=Math.min(off,1-sm(-1*d/.28<=1?1-(-d)/.28:0)); // acercamiento
+      if(d>=0&&d<.34)off=Math.min(off,sm(d/.34));
+      if(d>=0&&d<.2)hit=Math.max(hit,1-d/.2);}
+    const gap=46*s*off, tipX=fl[2]+66*s+gap, tipY=slabTop(3)+5*s;
+    ctx.save();ctx.translate(tipX,tipY);ctx.rotate(-.1);
+    pill(0,-3.2*s,86*s,6.4*s,C.wood,3*s);ctx.strokeStyle=C.woodD;ctx.lineWidth=1;ctx.stroke();ctx.restore();
+    if(hit>0){ctx.save();ctx.strokeStyle=C.coral;ctx.lineWidth=2.4;ctx.globalAlpha=hit;ctx.lineCap='round';
+      for(const a of [-.7,0,.7]){const r1=14*s+(1-hit)*10*s;ctx.beginPath();ctx.moveTo(fl[2]+66*s+Math.cos(a+Math.PI)*-4,tipY+Math.sin(a)*r1*.55);ctx.lineTo(fl[2]+66*s+8*s+Math.cos(a)*r1,tipY+Math.sin(a)*r1);ctx.stroke();}ctx.restore();}
+    // contador de golpecitos
+    const pc=pulseCount(t), cyc=slabTop(3)-34*s, cxc=bx;
+    for(let i=0;i<5;i++){const x=cxc+(i-2)*15*s;ctx.beginPath();ctx.arc(x,cyc,4.6*s+.8,0,TAU);
+      if(i<pc.n){ctx.fillStyle=C.coral;ctx.fill();}else{ctx.strokeStyle='rgba(179,166,211,.7)';ctx.lineWidth=1.4;ctx.stroke();}}
+    return {top:slabTop(3), right:fl[2]+64*s, baseR:baseX+80*s, by};
+  }
+
+  /* ---- panel: vibración y espectro ---- */
+  function gauss(u,c,wd){const z=(u-c)/wd;return Math.exp(-.5*z*z);}
+  function baseSpec(u){return .05*Math.exp(-Math.pow((u-.35)/.3,2))+.012*Math.sin(u*19)+.012;}
+  function drawPanel(t){
+    const {px,py,pw,ph}=L, fd=fade(t);
+    pill(px,py,pw,ph,'rgba(30,14,60,.92)',18);ctx.strokeStyle='rgba(179,166,211,.28)';ctx.lineWidth=1;ctx.stroke();
+    ctx.font=`500 13px ${MONO}`;ctx.fillStyle=C.lav;ctx.textAlign='left';ctx.fillText('vibración del piso 3',px+14,py+22);
+    // onda continua, ventana de 5 s
+    const x0=px+14,x1=px+pw-14,cy=py+ph*.30+6,amp=ph*.13;
+    ctx.beginPath();const N=Math.floor((x1-x0)/2);
+    for(let i=0;i<=N;i++){let tt=t-5+i/N*5;if(tt<0)tt+=T;const y=cy+tapSig(tt)*amp;i?ctx.lineTo(x0+i*2,y):ctx.moveTo(x0,y);}
+    ctx.strokeStyle=C.hue;ctx.lineWidth=1.8;ctx.lineJoin='round';ctx.stroke();
+    // marcas de golpecito
+    ctx.strokeStyle=C.coral;ctx.lineWidth=2.6;ctx.lineCap='round';
+    for(const tk of A.concat(B)){let d=t-tk;if(d<0)d+=T; if(d>=0&&d<=5){const x=x1-d/5*(x1-x0);ctx.beginPath();ctx.moveTo(x,cy+amp+9);ctx.lineTo(x,cy+amp+16);ctx.stroke();}}
+    // espectro
+    const sx0=px+22,sx1=px+pw-22,yb=py+ph-36,ytop=py+ph*.5,hgt=(yb-ytop)*.8;
+    ctx.strokeStyle='rgba(179,166,211,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sx0,yb+.5);ctx.lineTo(sx1,yb+.5);ctx.stroke();
+    ctx.textAlign='right';ctx.font=`500 12.5px ${MONO}`;ctx.fillStyle=C.lav;ctx.fillText('frecuencia',sx1,yb-7);ctx.textAlign='left';
+    const cB=.62, cA=.46;
+    function curve(fn,col,lw,dash,fill){
+      ctx.beginPath();const n=Math.floor((sx1-sx0)/2);
+      for(let i=0;i<=n;i++){const u=i/n;const y=yb-hgt*fn(u);i?ctx.lineTo(sx0+i*2,y):ctx.moveTo(sx0,y);}
+      if(fill){ctx.save();ctx.lineTo(sx1,yb);ctx.lineTo(sx0,yb);ctx.closePath();ctx.globalAlpha*=.16;ctx.fillStyle=col;ctx.fill();ctx.restore();
+        ctx.beginPath();for(let i=0;i<=n;i++){const u=i/n;const y=yb-hgt*fn(u);i?ctx.lineTo(sx0+i*2,y):ctx.moveTo(sx0,y);}}
+      ctx.setLineDash(dash||[]);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineJoin='round';ctx.stroke();ctx.setLineDash([]);}
+    ctx.save();ctx.globalAlpha=fd;
+    // pico de línea base: vivo antes del sismo; punteado después
+    let nA=0;for(const a of A)nA+=clamp((t-a)/.4,0,1);
+    const ampA=t<Q0?(1-Math.exp(-.8*nA)):1, wA=.04+.05*Math.exp(-nA);
+    const specA=u=>baseSpec(u)+ampA*gauss(u,cB,t<Q0?wA:.032);
+    if(t<Q0) curve(specA,C.hue,2.2);
+    else curve(specA,C.lav,1.8,[5,4]);
+    // pico nuevo: se corre a la izquierda
+    let nB=0;for(const b of B)nB+=clamp((t-b)/.4,0,1);
+    if(t>=B[0]){const e=sm(nB/5), c=cB+(cA-cB)*e, ampB=.92*(1-Math.exp(-.8*nB)), wB=.04+.05*Math.exp(-nB);
+      curve(u=>baseSpec(u)+ampB*gauss(u,c,wB),C.coral,2.6,null,true);
+      if(nB>=4.4){ctx.font=`500 13px ${MONO}`;ctx.fillStyle=C.hue;ctx.textAlign='right';ctx.fillText('después',sx0+(sx1-sx0)*cA-14,yb-hgt*.5);}
+    }
+    if(t>=Q0){ctx.font=`500 13px ${MONO}`;ctx.fillStyle=C.lav;ctx.textAlign='left';ctx.fillText('antes',sx0+(sx1-sx0)*cB+24,yb-hgt*.5);}
+    else if(nA>.5){ctx.font=`500 13px ${MONO}`;ctx.fillStyle=C.hue;ctx.textAlign='left';ctx.fillText('pulso sano',sx0+(sx1-sx0)*cB+24,yb-hgt*.5);}
+    if(t>=RES-.2){const a=sm((t-RES+.2)/.5)*1;ctx.globalAlpha=fd*a;
+      const xa=sx0+(sx1-sx0)*cA+6, xb=sx0+(sx1-sx0)*cB-6, yy=yb-hgt-8;
+      ctx.strokeStyle=C.hue;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(xb,yy);ctx.lineTo(xa,yy);ctx.moveTo(xa+6,yy-4.5);ctx.lineTo(xa,yy);ctx.lineTo(xa+6,yy+4.5);ctx.stroke();
+      ctx.font=`500 12.5px ${MONO}`;ctx.fillStyle=C.hue;ctx.textAlign='center';ctx.fillText('la frecuencia baja',(xa+xb)/2,yy-8);}
+    ctx.restore();ctx.textAlign='left';
+  }
+
+  /* ---- mapa: punto, rutas, etiqueta ---- */
+  function qbez(p0,p1,p2,u){const a=1-u;return [a*a*p0[0]+2*a*u*p1[0]+u*u*p2[0],a*a*p0[1]+2*a*u*p1[1]+u*u*p2[1]];}
+  function drawMap(t,ts){
+    const dp=mp(TORRE[0],TORRE[1]);dp[0]+=ox;dp[1]+=oy;
+    // rutas del nodo: torre a punto y punto a panel
+    const p0=[ts.baseR,ts.by-14*L.s], p2=dp, p1=[(p0[0]+p2[0])/2,p0[1]-30*L.s];
+    const q0=dp, q2=[L.px,L.py+L.ph*.5], q1=[(q0[0]+q2[0])/2,q0[1]+(q2[1]-q0[1])*.7];
+    ctx.save();ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(179,166,211,.6)';ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1[0],p1[1],p2[0],p2[1]);ctx.stroke();
+    if(!L.narrow){ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.quadraticCurveTo(q1[0],q1[1],q2[0],q2[1]);ctx.stroke();}
+    ctx.restore();
+    // paquetes de números
+    const meas=(t>=A[0]&&t<OK)||(t>=B[0]&&t<RES);
+    if(meas&&!reduce){for(let i=0;i<3;i++){const u=((t*.55+i/3)%1);const q=u<.5?qbez(p0,p1,p2,u*2):(L.narrow?p2:qbez(q0,q1,q2,(u-.5)*2));
+      ctx.fillStyle=C.hue;ctx.fillRect(q[0]-2.5,q[1]-2.5,5,5);}}
+    // punto de la maqueta
+    const kd=kindAt(t), K0=KINDS[kd.prev], K1=KINDS[kd.cur], r=9;
+    ctx.beginPath();ctx.arc(dp[0],dp[1],r+7,0,TAU);ctx.strokeStyle='rgba(241,236,248,.55)';ctx.lineWidth=1.4;ctx.stroke();
+    ctx.beginPath();ctx.arc(dp[0],dp[1],r+3,0,TAU);ctx.fillStyle=C.noche;ctx.fill();
+    if(kd.k<1)shapeAt(K0.shape,dp[0],dp[1],r,K0.col,1-kd.k);
+    shapeAt(K1.shape,dp[0],dp[1],r,K1.col,kd.k>0?kd.k:0);
+    // anillo de aviso al cambiar de estado
+    for(const [t0,col] of [[OK,C.verde],[RES,C.amar]]){const d=t-t0;if(d>=0&&d<1.3){const e=d/1.3;ctx.beginPath();ctx.arc(dp[0],dp[1],r+8+e*34,0,TAU);ctx.strokeStyle=col;ctx.globalAlpha=(1-e)*.9;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}}
+    // etiqueta
+    ctx.font=`500 ${L.narrow?13:15}px ${MONO}`;
+    const name='Torre A · maqueta';
+    const maxW=L.narrow?Math.min(130,w-dp[0]-40):Math.min(200,L.px-dp[0]-60);
+    const sc=kd.cur, lbl=KINDS[sc].label;
+    ctx.font=`500 ${L.narrow?12:14.5}px ${MONO}`;
+    const lines=wrap(lbl,maxW), lh=L.narrow?17:19, bw=Math.max(ctx.measureText(name).width,...lines.map(l=>ctx.measureText(l).width))+20, bh=lh*(1+lines.length)+14;
+    const lx=dp[0]+r+(L.narrow?12:18), ly=dp[1]-bh/2;
+    pill(lx,ly,bw,bh,'rgba(20,10,38,.88)',10);ctx.strokeStyle='rgba(179,166,211,.3)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle=C.hue;ctx.textAlign='left';ctx.fillText(name,lx+10,ly+lh+1);
+    ctx.fillStyle=mix(K0.col,K1.col,kd.k);lines.forEach((l,i)=>ctx.fillText(l,lx+10,ly+lh*(2+i)+1));
+    // hover: edificios simulados
+    if(mouse&&!reduce){SIM.forEach((sv,i)=>{const p=mp(sv[0],sv[1]);const x=p[0]+ox,y=p[1]+oy;
+      if(Math.hypot(mouse[0]-x,mouse[1]-y)<13){ctx.beginPath();ctx.arc(x,y,8,0,TAU);ctx.strokeStyle=C.hue;ctx.lineWidth=1.6;ctx.stroke();
+        const tx_=`Edificio simulado ${String(i+1).padStart(2,'0')}`;ctx.font=`500 13px ${MONO}`;const tw=ctx.measureText(tx_).width+18;
+        pill(x+14,y-14,tw,26,'rgba(20,10,38,.92)',9);ctx.strokeStyle='rgba(179,166,211,.4)';ctx.stroke();ctx.fillStyle=C.hue;ctx.fillText(tx_,x+23,y+4);}});}
+  }
+
+  /* ---- pie de pasos ---- */
+  function drawCaption(t){
+    const ph=t<Q0?1:(t<B[0]-.3?2:(t<RES?3:4));
+    const items=['1 Pulso sano','2 Sismo','3 Nuevo pulso','4 El punto cambia de color'];
+    ctx.font=`500 ${L.narrow?13:14.5}px ${MONO}`;ctx.textAlign='left';
+    if(L.narrow){
+      const txt=items[ph-1];const tw=ctx.measureText(txt).width;const x=(w-tw)/2;
+      ctx.fillStyle=C.hue;ctx.fillText(txt,x,L.cap);
+      for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(w/2+(i-1.5)*14,L.cap+14,3.5,0,TAU);ctx.fillStyle=i===ph-1?C.coral:'rgba(179,166,211,.5)';ctx.fill();}
+      return;}
+    const gap=36,ws=items.map(s=>ctx.measureText(s).width),tot=ws.reduce((a,b)=>a+b,0)+gap*3;let x=(w-tot)/2;
+    items.forEach((s,i)=>{const on=i===ph-1;ctx.fillStyle=on?C.hue:'rgba(179,166,211,.75)';ctx.fillText(s,x,L.cap);
+      if(on){ctx.fillStyle=C.coral;ctx.fillRect(x,L.cap+7,ws[i],2.5);}x+=ws[i]+gap;});
+  }
+
+  let t0=performance.now(), last=0, running=true;
+  function frame(now){
+    if(!w)return;
+    const t=reduce?STILL:(((now-t0)/1000+1.9)%T);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);bg.style.transform=`translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px)`;
+    const ts=drawScene(t);
+    drawMap(t,ts);
+    drawPanel(t);
+    drawCaption(t);
+  }
+  function loop(now){
+    if(running){
+      if(now-last>=40){last=now;ox+=(tx-ox)*.1;oy+=(ty-oy)*.1;frame(now);}
+      requestAnimationFrame(loop);
+    }
+  }
+  function init(){layout();frame(performance.now());}
+  const start=()=>{init();if(!reduce)requestAnimationFrame(loop);};
+  (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('500 14px "DM Mono"'),document.fonts.load('400 16px Commissioner')]).catch(()=>{}):Promise.resolve()).then(start);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{layout();frame(performance.now());});
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();frame(performance.now());},120);});
+  if(!reduce){
+    hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;mouse=[x,y];tx=(x/r.width-.5)*-16;ty=(y/r.height-.5)*-10;});
+    hero.addEventListener('pointerleave',()=>{mouse=null;tx=0;ty=0;});
+    new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!running){running=true;requestAnimationFrame(loop);}else if(!v)running=false;}).observe(hero);
+  }
+})();
+</script>
+</body>
+</html>
