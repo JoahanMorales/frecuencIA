@@ -1,6 +1,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797063827	clock	-	0	-	1000	-	claude-code
 1797063827	start	-	1	-	15000	-	claude-code
 1797063827	lint	-	0	-	2000	-	claude-code
@@ -39,3 +40,30 @@
 1797064400	design	-	-	-	-	joahan-3	claude-code
 1797064383	lint	-	0	-	2000	joahan-1	claude-code
 1797064395	msg	-	0	-	5000	joahan-1	claude-code
+1797064666	bb	-	0	-	3000	joahan-1	claude-code
+1797064666	red	PU-008	0	-	0	joahan-6	claude-code
+1797064428	lint	-	0	-	2000	-	claude-code
+1797064432	plan	PU-028	2	-	4000	joahan-plan	claude-code
+1797064436	status	-	0	-	2000	-	claude-code
+1797064447	claim	PU-001	0	-	4000	joahan-1	claude-code
+1797064451	inbox	-	0	-	1000	joahan-1	claude-code
+1797064666	red	PU-002	0	-	1000	joahan-4	claude-code
+1797064461	done	PU-008	0	-	6000	joahan-6	claude-code
+1797064666	red	PU-001	0	-	1000	joahan-1	claude-code
+1797064472	msg	-	0	-	3000	joahan-6	claude-code
+1797064476	heartbeat	PU-003	0	-	4000	joahan-3	claude-code
+1797064666	red	PU-007	0	-	6000	joahan-5	claude-code
+1797064529	status	PU-005	0	-	1000	joahan-7	claude-code
+1797064531	claim	PU-005	0	-	3000	joahan-7	claude-code
+1797064534	inbox	-	0	-	1000	joahan-7	claude-code
+1797064538	review	PU-008	0	-	4000	joahan-7	claude-code
+1797064542	status	PU-008	0	-	2000	-	claude-code
+1797064569	review	PU-008	0	-	5000	joahan-7	claude-code
+1797064574	merge	PU-008	3	-	6000	joahan-7	claude-code
+1797064582	init-smoke	-	0	-	5000	joahan-1	claude-code
+1797064666	deploy	-	0	-	0	joahan-1	claude-code
+1797064666	red	PU-004	0	-	7000	joahan-2	claude-code
+1797064628	checkpoint	PU-001	0	-	3000	joahan-1	claude-code
+1797064637	done	PU-007	0	-	6000	joahan-5	claude-code
+1797064647	done	PU-001	0	-	10000	joahan-1	claude-code
+1797064663	msg	-	0	-	3000	joahan-1	claude-code
