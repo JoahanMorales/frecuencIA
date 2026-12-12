@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import {
   alRecibir,
@@ -102,21 +102,29 @@ const Medicion: (props: { params: Record<string, string> }) => ReactNode = () =>
   const [historia, setHistoria] = useState<NodoProgreso[]>([]);
   const [resultado, setResultado] = useState<MedicionDatos | null>(null);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  const [candidata, setCandidata] = useState<MedicionDatos | null>(null);
 
   const midiendo = esperando || nodo.datos?.midiendo === true || nodo.progreso !== null;
+  const edificioDelNodo = nodo.datos?.edificio_id ?? null;
 
-  // Una medición que llega mientras el nodo mide es el resultado de esta pantalla.
-  const midiendoRef = useRef(midiendo);
-  midiendoRef.current = midiendo;
+  // Una medición que llega mientras el nodo mide (o del edificio que el nodo midió) es el resultado de esta
+  // pantalla. Se decide en el render y no en el oyente: el evento puede llegar antes de que React muestre el
+  // estado del nodo que acaba de cargar.
   useEffect(
     () =>
       alRecibir((nombre, datos) => {
-        if (nombre !== "medicion" || !midiendoRef.current) return;
-        setResultado(datos as MedicionDatos);
-        setEsperando(false);
+        if (nombre === "medicion") setCandidata(datos as MedicionDatos);
       }),
     [],
   );
+  useEffect(() => {
+    if (!candidata || nodo.estado === "cargando") return; // se decide cuando se sepa qué hace el nodo
+    if (midiendo || candidata.edificio_id === edificioDelNodo) {
+      setResultado(candidata);
+      setEsperando(false);
+    }
+    setCandidata(null);
+  }, [candidata, midiendo, edificioDelNodo, nodo.estado]);
 
   useEffect(() => {
     const nuevo = nodo.progreso;
@@ -412,35 +420,27 @@ function PasoResultado({ medicion, alMedirOtra }: { medicion: MedicionDatos; alM
         }
       />
       <Avisos avisos={[]} error={errorGuardar} />
-      {!medicion.aceptada && (
-        <Superficie tam="sm" aria-label="Medición rechazada">
-          <div className="grid gap-x-8 gap-y-2 md:grid-cols-2">
-            <div>
-              <h2 style={{ margin: 0, fontSize: 20 }}>Medición rechazada</h2>
-              <p style={{ margin: "4px 0 0" }}>{medicion.motivo_rechazo}</p>
-            </div>
-            <div>
-              <p style={{ margin: 0, fontWeight: 600 }}>Cómo corregirla:</p>
-              <ul className="list-disc" style={{ margin: 0, paddingLeft: 20 }}>
-                {CORREGIR.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </div>
+      <Superficie tam="sm" aria-label={medicion.aceptada ? undefined : "Medición rechazada"}>
+        {!medicion.aceptada && (
+          <div style={{ marginBottom: 12, paddingBottom: 12, borderBottom: "1px solid var(--line)" }}>
+            <h2 style={{ margin: 0, fontSize: 20 }}>Medición rechazada</h2>
+            <p style={{ margin: "2px 0 0" }}>{medicion.motivo_rechazo}</p>
+            <p style={{ margin: "2px 0 0", color: "var(--text-2)" }}>
+              <strong style={{ color: "var(--text)" }}>Cómo corregirla:</strong> {CORREGIR.join(" ")}
+            </p>
           </div>
-        </Superficie>
-      )}
-      <Superficie tam="sm">
+        )}
         <div className="grid gap-4 sm:grid-cols-4">
           <Stat
             etiqueta="Frecuencia natural"
             valor={f0 === null || inc === null ? null : `${f0.toFixed(2)} ± ${inc.toFixed(2)}`}
             unidad="Hz"
             origen="Mediana entre golpes; ± 1 sigma"
+            tam={medicion.aceptada ? "md" : "sm"}
           />
-          <Stat etiqueta="Calidad" valor={medicion.calidad === null ? null : medicion.calidad.toFixed(2)} origen="Prominencia del pico y puntos seguidos" />
-          <Stat etiqueta="Golpes válidos" valor={String(medicion.golpes_validos)} origen="Detectados por umbral de amplitud" />
-          <Stat etiqueta="Cuadros por segundo" valor={medicion.fps_real.toFixed(1)} origen="Medidos, no nominales" />
+          <Stat etiqueta="Calidad" valor={medicion.calidad === null ? null : medicion.calidad.toFixed(2)} origen="Prominencia del pico y puntos seguidos" tam={medicion.aceptada ? "md" : "sm"} />
+          <Stat etiqueta="Golpes válidos" valor={String(medicion.golpes_validos)} origen="Detectados por umbral de amplitud" tam={medicion.aceptada ? "md" : "sm"} />
+          <Stat etiqueta="Cuadros por segundo" valor={medicion.fps_real.toFixed(1)} origen="Medidos, no nominales" tam={medicion.aceptada ? "md" : "sm"} />
         </div>
       </Superficie>
     </PageLayout>
@@ -465,7 +465,7 @@ function EspectroDe({ medicion }: { medicion: MedicionDatos }) {
           { nombre: "Compensada (movimiento del edificio)", estilo: "accent" },
           { nombre: "Cruda (incluye el movimiento de la cámara)", estilo: "punteada" },
         ]}
-        alto={212}
+        alto={medicion.aceptada ? 212 : 150}
       >
         {espectro ? (
           <CurvasEspectro espectro={espectro} picos={picos} />
