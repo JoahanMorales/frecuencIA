@@ -6,6 +6,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797063827	clock	-	0	-	1000	-	claude-code
 1797063827	start	-	1	-	15000	-	claude-code
 1797063827	lint	-	0	-	2000	-	claude-code
@@ -224,3 +225,44 @@
 1797066240	design	-	-	-	-	joahan-3	claude-code
 1797066240	design	-	-	-	-	joahan-3	claude-code
 1797066240	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797066572	heartbeat	PU-003	0	-	2000	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067538	heartbeat	PU-003	0	-	3000	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067813	decision	PU-003	0	-	3000	joahan-3	claude-code
+1797067821	msg	-	0	-	3000	joahan-3	claude-code
+1797067824	msg	-	0	-	3000	joahan-3	claude-code
+1797067856	design	-	-	-	-	joahan-3	claude-code
+1797067836	checkpoint	PU-003	0	-	3000	joahan-3	claude-code
+1797067847	done	PU-003	0	-	9000	joahan-3	claude-code
