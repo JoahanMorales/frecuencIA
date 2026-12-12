@@ -5,6 +5,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797083714	next	-	0	-	14575	devmoraless-1	claude-code
 1797083727	status	PU-015	0	-	6522	devmoraless-1	claude-code
 1797083751	claim	PU-015	0	-	19606	devmoraless-1	claude-code
@@ -68,3 +69,26 @@
 1797088657	status	PU-029	0	-	5832	devmoraless-1	claude-code
 1797088667	review	PU-013	0	-	13752	devmoraless-1	claude-code
 1797088689	status	PU-013	0	-	11796	devmoraless-1	claude-code
+1797088734	status	PU-013	0	-	11071	devmoraless-1	claude-code
+1797088759	status	-	0	-	11788	devmoraless-1	claude-code
+1797088767	status	PU-013	0	-	7140	devmoraless-1	claude-code
+1797088783	status	PU-020	0	-	15146	devmoraless-1	claude-code
+1797088792	status	PU-029	0	-	7918	devmoraless-1	claude-code
+1797088824	review	PU-020	0	-	20360	devmoraless-1	claude-code
+1797088892	status	-	0	-	9702	devmoraless-1	claude-code
+1797088900	status	PU-013	0	-	7291	devmoraless-1	claude-code
+1797088908	status	PU-020	0	-	6775	devmoraless-1	claude-code
+1797088922	status	PU-029	0	-	13615	devmoraless-1	claude-code
+1797088924	review	PU-013	0	-	19457	devmoraless-1	claude-code
+1797089023	status	-	0	-	9993	devmoraless-1	claude-code
+1797089029	status	PU-013	0	-	5745	devmoraless-1	claude-code
+1797089035	status	PU-020	0	-	5334	devmoraless-1	claude-code
+1797089046	status	PU-029	0	-	10385	devmoraless-1	claude-code
+1797089145	status	-	0	-	8767	devmoraless-1	claude-code
+1797089150	status	PU-013	0	-	4897	devmoraless-1	claude-code
+1797089156	status	PU-020	0	-	5074	devmoraless-1	claude-code
+1797089167	status	PU-029	0	-	10189	devmoraless-1	claude-code
+1797089266	status	-	0	-	8841	devmoraless-1	claude-code
+1797089271	status	PU-013	0	-	4872	devmoraless-1	claude-code
+1797089277	status	PU-020	0	-	5245	devmoraless-1	claude-code
+1797089289	status	PU-029	0	-	11591	devmoraless-1	claude-code
