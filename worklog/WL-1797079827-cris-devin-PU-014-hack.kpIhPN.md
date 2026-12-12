@@ -13,3 +13,4 @@
 - 1797082259 | CLAIMED | cris-devin | heartbeat; lease until 1797084959 | Harness: devin | Model: claude-fable-5.2
 - 1797082609 | REVIEW | cris-devin | done; PR https://github.com/JoahanMorales/frecuencIA/pull/16; evidence: uv run pytest -q app/tests/test_edificios.py app/tests/test_mediciones.py exit 0 (10 passed) en cafa511; uv run pytest completo 100+ passed; ruff check app limpio; GET /api/edificios en uvicorn real devuelve las dos maquetas en gris · red at 13907e7: E   AssertionError: assert ['', ''] == ['Torre A · m... B · maqueta']; reviewer: - | Harness: devin | Model: claude-fable-5.2
 - 1797082623 | REVIEW | cris-devin | checkpoint; next: al aprobar: uak merge PU-014 | Harness: devin | Model: claude-fable-5.2
+- 1797083187 | REVIEW | cris-2 | review; approve; SHA cafa511a08965d75c3b979bbdc9f5876242e489d; reviewer cris-2 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
