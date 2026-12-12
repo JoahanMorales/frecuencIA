@@ -1,0 +1,44 @@
+{
+  "id": "R1-v4",
+  "round": "R1",
+  "variant": 4,
+  "seed": 66471,
+  "screen": "landing",
+  "genes": {
+    "type": "serif display",
+    "scale": "standard",
+    "color": "light paper",
+    "layout": "editorial column",
+    "components": "hairline",
+    "imagery": "type only",
+    "motion": "scroll",
+    "voice": "numbers first",
+    "stage": "canvas 2D generative"
+  },
+  "recipe": "design-taste-frontend",
+  "why": {
+    "type": "spread",
+    "scale": "spread",
+    "color": "spread · project colors #3E108A #F2685A",
+    "layout": "spread",
+    "components": "spread",
+    "imagery": "spread",
+    "motion": "prior 0.36",
+    "voice": "spread",
+    "stage": "spread"
+  },
+  "ground": "light",
+  "because": "stage canvas 2D generative: at most 2 three.js variants per round (Design-Max-WebGL), was three.js point cloud from the team's own image",
+  "creativity": 3,
+  "composition": "copy left, stage right",
+  "motif": {
+    "family": "everyday object"
+  },
+  "fonts": {
+    "display": "Young Serif",
+    "display_weights": "400",
+    "body": "Be Vietnam Pro",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Young+Serif&family=Be+Vietnam+Pro:wght@400;600&display=swap"
+  }
+}

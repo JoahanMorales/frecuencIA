@@ -1,0 +1,43 @@
+{
+  "id": "R1-v2",
+  "round": "R1",
+  "variant": 2,
+  "seed": 66471,
+  "screen": "landing",
+  "genes": {
+    "type": "mono-led",
+    "scale": "restrained",
+    "color": "saturated field",
+    "layout": "full-bleed media",
+    "components": "hairline",
+    "imagery": "illustration",
+    "motion": "still",
+    "voice": "numbers first",
+    "stage": "three.js scroll-driven"
+  },
+  "recipe": "landing-story",
+  "why": {
+    "type": "spread",
+    "scale": "spread",
+    "color": "spread · project colors #3E108A #F2685A",
+    "layout": "spread",
+    "components": "spread",
+    "imagery": "spread",
+    "motion": "spread",
+    "voice": "spread",
+    "stage": "spread"
+  },
+  "ground": "dark",
+  "creativity": 3,
+  "composition": "diagonal",
+  "motif": {
+    "family": "documentary photography"
+  },
+  "fonts": {
+    "display": "Fira Code",
+    "display_weights": "600",
+    "body": "Overpass",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Fira+Code:wght@600&family=Overpass:wght@400;600&display=swap"
+  }
+}

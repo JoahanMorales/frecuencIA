@@ -1,0 +1,43 @@
+{
+  "id": "R1-v8",
+  "round": "R1",
+  "variant": 8,
+  "seed": 66471,
+  "screen": "landing",
+  "genes": {
+    "type": "rounded",
+    "scale": "restrained",
+    "color": "brand duo",
+    "layout": "split hero",
+    "components": "solid blocks",
+    "imagery": "type only",
+    "motion": "scroll",
+    "voice": "bold claim",
+    "stage": "still (no animation)"
+  },
+  "recipe": "design-taste-frontend",
+  "why": {
+    "type": "wildcard",
+    "scale": "wildcard",
+    "color": "wildcard · project colors #3E108A #F2685A",
+    "layout": "wildcard",
+    "components": "wildcard",
+    "imagery": "wildcard",
+    "motion": "wildcard",
+    "voice": "wildcard",
+    "stage": "wildcard"
+  },
+  "ground": "light",
+  "creativity": 3,
+  "composition": "frame",
+  "motif": {
+    "family": "specimen sheet"
+  },
+  "fonts": {
+    "display": "Nunito",
+    "display_weights": "800",
+    "body": "Rubik",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Rubik:wght@400;600&display=swap"
+  }
+}

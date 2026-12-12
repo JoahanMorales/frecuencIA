@@ -1,0 +1,43 @@
+{
+  "id": "R1-v6",
+  "round": "R1",
+  "variant": 6,
+  "seed": 66471,
+  "screen": "landing",
+  "genes": {
+    "type": "grotesk",
+    "scale": "bold",
+    "color": "brand duo",
+    "layout": "scroll story",
+    "components": "soft",
+    "imagery": "illustration",
+    "motion": "still",
+    "voice": "plain",
+    "stage": "real video with a live overlay"
+  },
+  "recipe": "landing-story",
+  "why": {
+    "type": "spread",
+    "scale": "spread",
+    "color": "spread · project colors #3E108A #F2685A",
+    "layout": "prior 0.62",
+    "components": "spread",
+    "imagery": "spread",
+    "motion": "spread",
+    "voice": "spread",
+    "stage": "spread"
+  },
+  "ground": "dark",
+  "creativity": 3,
+  "composition": "number grid",
+  "motif": {
+    "family": "signage"
+  },
+  "fonts": {
+    "display": "Bricolage Grotesque",
+    "display_weights": "700",
+    "body": "Newsreader",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Newsreader:wght@400;600&display=swap"
+  }
+}

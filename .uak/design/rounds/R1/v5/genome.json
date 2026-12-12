@@ -1,0 +1,43 @@
+{
+  "id": "R1-v5",
+  "round": "R1",
+  "variant": 5,
+  "seed": 66471,
+  "screen": "landing",
+  "genes": {
+    "type": "mono-led",
+    "scale": "standard",
+    "color": "dark media",
+    "layout": "scroll story",
+    "components": "soft",
+    "imagery": "video loop",
+    "motion": "pointer",
+    "voice": "bold claim",
+    "stage": "canvas 2D generative"
+  },
+  "recipe": "motionsites",
+  "why": {
+    "type": "spread",
+    "scale": "spread",
+    "color": "spread · project colors #3E108A #F2685A",
+    "layout": "prior 0.62",
+    "components": "spread",
+    "imagery": "spread",
+    "motion": "spread",
+    "voice": "spread",
+    "stage": "spread"
+  },
+  "ground": "dark",
+  "creativity": 3,
+  "composition": "poster",
+  "motif": {
+    "family": "cartography"
+  },
+  "fonts": {
+    "display": "DM Mono",
+    "display_weights": "500",
+    "body": "Commissioner",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Commissioner:wght@400;600&display=swap"
+  }
+}

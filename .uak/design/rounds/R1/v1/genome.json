@@ -1,0 +1,43 @@
+{
+  "id": "R1-v1",
+  "round": "R1",
+  "variant": 1,
+  "seed": 66471,
+  "screen": "landing",
+  "genes": {
+    "type": "geometric",
+    "scale": "bold",
+    "color": "saturated field",
+    "layout": "full-bleed media",
+    "components": "glass",
+    "imagery": "video loop",
+    "motion": "pointer",
+    "voice": "numbers first",
+    "stage": "three.js scene"
+  },
+  "recipe": "motionsites",
+  "why": {
+    "type": "spread",
+    "scale": "spread",
+    "color": "spread · project colors #3E108A #F2685A",
+    "layout": "spread",
+    "components": "spread",
+    "imagery": "spread",
+    "motion": "spread",
+    "voice": "spread",
+    "stage": "spread"
+  },
+  "ground": "light",
+  "creativity": 3,
+  "composition": "monument",
+  "motif": {
+    "family": "typographic poster"
+  },
+  "fonts": {
+    "display": "Poppins",
+    "display_weights": "700",
+    "body": "DM Sans",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=DM+Sans:wght@400;600&display=swap"
+  }
+}
