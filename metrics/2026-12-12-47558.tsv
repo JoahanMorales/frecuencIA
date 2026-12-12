@@ -5,6 +5,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797078817	board	-	0	-	1000	-	claude-code
 1797078717	digest	-	0	-	1000	-	other
 1797078817	graph	-	0	-	1000	-	claude-code
@@ -289,3 +290,38 @@
 1797085624	merge	PU-021	0	-	130000	cris-2	claude-code
 1797085629	status	-	0	-	2000	cris-2	claude-code
 1797085654	done	PU-021	3	critic-stale	4000	cris-2	claude-code
+1797085672	done	PU-021	0	-	7000	cris-2	claude-code
+1797085876	wait	PU-021	0	-	196000	cris-2	claude-code
+1797085950	merge	PU-021	0	-	72000	cris-2	claude-code
+1797085955	next	-	0	-	2000	cris-2	claude-code
+1797085965	claim	PU-025	0	-	4000	cris-2	claude-code
+1797085969	inbox	-	0	-	1000	cris-2	claude-code
+1797086098	done	PU-025	0	-	7000	cris-2	claude-code
+1797086530	wait	PU-025	0	-	424000	cris-2	claude-code
+1797086634	merge	PU-025	0	-	103000	cris-2	claude-code
+1797086639	next	-	0	-	3000	cris-2	claude-code
+1797086650	status	PU-017	0	-	1000	cris-2	claude-code
+1797086653	claim	PU-017	0	-	4000	cris-2	claude-code
+1797086657	inbox	-	0	-	1000	cris-2	claude-code
+1797087412	red	PU-017	0	-	7000	cris-2	claude-code
+1797086782	done	PU-017	0	-	6000	cris-2	claude-code
+1797086801	done	PU-017	0	-	6000	cris-2	claude-code
+1797087048	wait	PU-017	0	-	239000	cris-2	claude-code
+1797087138	merge	PU-017	0	-	88000	cris-2	claude-code
+1797087143	next	-	0	-	2000	cris-2	claude-code
+1797087154	status	PU-018	0	-	2000	cris-2	claude-code
+1797087157	claim	PU-018	0	-	4000	cris-2	claude-code
+1797087161	inbox	-	0	-	2000	cris-2	claude-code
+1797087412	red	PU-018	0	-	16000	cris-2	claude-code
+1797087278	done	PU-018	0	-	7000	cris-2	claude-code
+1797087288	status	-	0	-	3000	cris-2	claude-code
+1797087412
+1797087291	next	-	1	-	0	cris-2	claude-code
+1797087304	review	PU-022	0	-	13000	cris-2	claude-code
+1797087314	status	PU-022	0	-	1000	cris-2	claude-code
+1797087322	status	PU-022	0	-	1000	-	claude-code
+1797087326	status	PU-022	0	-	3000	-	claude-code
+1797087337	status	PU-022	0	-	2000	-	claude-code
+1797087351	status	PU-022	0	-	3000	-	claude-code
+1797087412	events	-	2	unknown-command	0	-	claude-code
+1797087398	review	PU-022	0	-	5000	cris-2	claude-code
