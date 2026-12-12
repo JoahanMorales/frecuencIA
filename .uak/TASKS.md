@@ -57,11 +57,11 @@ Format rules (the CLI parses them):
 - **Verify:** `uv run --no-project --with pydantic --with pytest python -m pytest -q app/tests/test_contrato.py`
 - **Next step:** crea `app/schemas/__init__.py` y `app/schemas/medicion.py`
 
-## PU-003 · Rondas de diseño del landing sin humano: 8 variantes, dos rondas criadas y una elección registrada
+## PU-003 · Rondas de diseño del landing sin humano: 8 variantes, una ronda criada y una elección registrada
 
 - **Type:** feature
 - **Priority:** P0
-- **Estimate:** 2 h
+- **Estimate:** 75 min
 - **Rubric / Spec:** C2 · `.uak/PROJECT.md` §Reglas de esta ejecución, regla 5
 - **Depends on:** None
 - **Related:** PU-009
@@ -70,7 +70,7 @@ Format rules (the CLI parses them):
 - **Test-First:** no (rondas de diseño: se juzgan con capturas, no con pruebas)
 - **Acceptance:**
   - Se ejecuta con `/uak-design-lock` pasos 1 a 4 y la skill `frontend-design`; cada variante se construye de verdad con `landing-story` (texto real de `IDEA.md`, sin cifras de §10 «por verificar»).
-  - Ronda 1: `uak design round --screen landing --n 8`; `uak design shoot`. Ronda 2: criada de 4 a partir de las 2 mejores. Ronda 3: criada de 4 a partir de las 2 mejores de la ronda 2, con `--creativity 4` si la ronda 2 salió parecida entre sí.
+  - Ronda 1: `uak design round --screen landing --n 8`; `uak design shoot`. Ronda 2: criada de 4 a partir de las 2 mejores. Una ronda 3 (`--creativity 4`) solo si la ronda 2 salió parecida entre sí y quedan más de 5 h para el límite. Un agente por variante en paralelo: esta tarea está en el camino crítico.
   - En cada ronda el subagente `design-critic` puntúa todas las variantes en: legibilidad a 1280×720 en proyector, que se distinga con el logo tapado, que encaje con un centro de mando de Protección Civil, cero rasgos de interfaz genérica. Los puntajes quedan escritos en la carpeta de la ronda.
   - Ninguna variante usa lo que el equipo ya rechazó (`IDEA.md` §0); verde, amarillo y rojo solo en el semáforo.
   - La elección final y sus puntajes se registran con `uak decision PU-003 --option "R<k> v<i>" --why "…" --reversible yes --authorized yes --class scope` y `uak msg human` avisa cómo cambiarla (`uak design pick R<k>`).
@@ -351,7 +351,7 @@ Format rules (the CLI parses them):
 ## PU-017 · Validación contra un acelerómetro: valor de referencia o CSV de phyphox
 
 - **Type:** feature
-- **Priority:** P1
+- **Priority:** P2
 - **Estimate:** 45 min
 - **Rubric / Spec:** C3 · `IDEA.md` §4 paso 6
 - **Depends on:** PU-001, PU-014
@@ -371,7 +371,7 @@ Format rules (the CLI parses them):
 ## PU-018 · Simulacro de ciudad: edificios ficticios rotulados para mostrar la priorización a escala
 
 - **Type:** feature
-- **Priority:** P1
+- **Priority:** P2
 - **Estimate:** 45 min
 - **Rubric / Spec:** C2, C4 · `IDEA.md` §5 «Ningún edificio real…»
 - **Depends on:** PU-001, PU-014
