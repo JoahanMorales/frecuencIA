@@ -3,8 +3,9 @@
 # Un pulso son varios golpecitos; la frecuencia es la mediana entre golpes.
 GOLPES_POR_PULSO = 5
 GOLPES_MINIMOS = 3
-# Ciclos de oscilación libre que debe tener el tramo analizado de cada golpe.
-CICLOS_MINIMOS = 4.0
+# Ciclos de oscilación libre que debe tener el tramo analizado de cada golpe. Con el tramo
+# del 90 % al 10 % (0.35/ζ ciclos) se aceptan torres de hasta ζ ≈ 0.11 (PU-029).
+CICLOS_MINIMOS = 3.0
 # Umbral de aceptación de `calidad` (0 a 1).
 CALIDAD_MINIMA = 0.5
 # La incertidumbre (1 sigma entre golpes) nunca se reporta por debajo de este piso.
@@ -26,8 +27,17 @@ SEPARACION_GOLPES_S = 0.5
 # caída (de TRAMO_ALTO a TRAMO_BAJO del pico): en uniones flojas la frecuencia depende
 # de la amplitud.
 ESPERA_TRAS_GOLPE_S = 0.1
-TRAMO_ALTO = 0.8
-TRAMO_BAJO = 0.2
+# Del 90 % al 10 % (PU-029; antes 80 % a 20 %, que rechazaba toda torre con ζ > 5.5 %).
+TRAMO_ALTO = 0.9
+TRAMO_BAJO = 0.1
+# Un golpe real decae: en la mediana de los golpes, el mínimo de la envolvente antes del
+# golpe siguiente queda bajo esta fracción del pico. Una oscilación estable de la cámara
+# no baja de ~0.55; un golpe de torre con ζ = 2 % a 2.1 Hz queda en ~0.4 (PU-029).
+CAIDA_MAXIMA = 0.5
+# Los golpes de una misma torre concuerdan: si la desviación estándar entre golpes supera
+# esta fracción de la mediana, la medición no es suficiente (ruido que pasó como golpes).
+# Golpes sintéticos de 2 a 6.5 Hz con ζ ≤ 8 % se dispersan ≤ 2 %; el ruido, 9 % o más.
+DISPERSION_MAXIMA = 0.05
 
 # Prominencia del pico: potencia del pico sobre la mediana del espectro en la banda, en dB.
 # Por debajo de la mínima el golpe no cuenta; la de referencia corresponde a calidad 1.

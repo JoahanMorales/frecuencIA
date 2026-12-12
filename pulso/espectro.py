@@ -155,7 +155,7 @@ def _pico(f, potencia, rango):
 
 
 def _tramo_de_caida(env, i_pico, i_fin, pico):
-    """Índices del tramo de la caída entre el 80 % y el 20 % del pico.
+    """Índices del tramo de la caída entre `config.TRAMO_ALTO` y `config.TRAMO_BAJO` del pico.
 
     Los cruces directos de la envolvente bailan con el ruido, así que se ajusta una recta
     al logaritmo de la envolvente entre ambos cruces y los límites salen de la recta.
@@ -177,7 +177,7 @@ def _tramo_de_caida(env, i_pico, i_fin, pico):
 
 
 def _analizar_golpe(x, env, fs, t0, i_inicio, i_fin, total, busqueda):
-    """Frecuencia de un golpe en el tramo de la caída que va del 80 % al 20 % del pico."""
+    """Frecuencia de un golpe en el tramo de la caída de `config.TRAMO_ALTO` a `config.TRAMO_BAJO` del pico."""
     golpe = {
         "inicio_s": t0 + i_inicio / fs,
         "f_hz": None,
@@ -203,7 +203,9 @@ def _analizar_golpe(x, env, fs, t0, i_inicio, i_fin, total, busqueda):
     i_a = max(i_a, i_inicio + int(np.ceil(config.ESPERA_TRAS_GOLPE_S * fs)))
     golpe["tramo_s"] = (t0 + i_a / fs, t0 + i_b / fs)
     if i_b - i_a < 8:
-        golpe["motivo"] = "la oscilación se apagó antes de poder medirla (menos de 4 ciclos útiles)"
+        golpe["motivo"] = (
+            f"la oscilación se apagó antes de poder medirla (menos de {config.CICLOS_MINIMOS:g} ciclos útiles)"
+        )
         return golpe, None
 
     f, potencia = _potencia_normalizada(x[:, i_a:i_b], fs, total)
@@ -235,7 +237,7 @@ def _analizar_golpe(x, env, fs, t0, i_inicio, i_fin, total, busqueda):
 def estimar_f_golpe(series, tiempos, inicio_s, fin_s=None, banda=config.BANDA_HZ, f_base_hz=None):
     """Frecuencia de un solo golpe que empieza en `inicio_s` (y termina antes de `fin_s`).
 
-    Analiza desde 0.1 s después del golpe el tramo de la caída del 80 % al 20 % del pico:
+    Analiza desde 0.1 s después del golpe el tramo de la caída del 90 % al 10 % del pico:
     rejilla uniforme, sin tendencia, ventana de Hann, FFT con relleno de ceros y pico
     interpolado sobre la magnitud logarítmica de la suma de los espectros de potencia
     normalizados de todas las series. Devuelve `f_hz`, `ciclos`, `prominencia_db`,
@@ -284,7 +286,33 @@ def _calidad(prominencias_db, validos, fuera_de_rango):
     return round(calidad, 3)
 
 
-def _motivo(golpes, validos):
+def _caida_mediana(env, inicios):
+    """Mediana, entre golpes, del mínimo de la envolvente tras el pico dividido entre el pico."""
+    caidas = []
+    for k, (i_inicio, _) in enumerate(inicios):
+        i_fin = inicios[k + 1][0] if k + 1 < len(inicios) else env.size
+        i_pico = i_inicio + int(np.argmax(env[i_inicio:i_fin]))
+        if env[i_pico] > 0:
+            caidas.append(float(env[i_pico:i_fin].min() / env[i_pico]))
+    return float(np.median(caidas)) if caidas else None
+
+
+def _motivo(golpes, validos, calidad=None, caida=None, dispersion=None):
+    if dispersion is not None:
+        return (
+            f"los golpes no concuerdan entre sí (dispersión de {dispersion:.0%}, máximo "
+            f"{config.DISPERSION_MAXIMA:.0%}); repita con golpecitos claros y separados"
+        )
+    if caida is not None:
+        return (
+            f"la señal no decae entre golpes (queda en {caida:.0%} del pico): parece una "
+            "oscilación estable de la cámara, no golpecitos; sostenga el teléfono firme y repita"
+        )
+    if calidad is not None:
+        return (
+            f"calidad {calidad:.2f}, menor que {config.CALIDAD_MINIMA:g}: el pico no se distingue lo "
+            "suficiente; repita con golpecitos claros y separados"
+        )
     if not golpes:
         return (
             "no se detectaron golpes: dé golpecitos más firmes y deje que la torre oscile sola"
@@ -331,7 +359,6 @@ def estimar_f0(series, tiempos, banda=config.BANDA_HZ, f_base_hz=None):
             espectros.append((golpe["valido"], espectro))
 
     validos = [g for g in golpes if g["valido"]]
-    suficiente = len(validos) >= config.GOLPES_MINIMOS
     con_pico = validos or [g for g in golpes if g["prominencia_db"] is not None]
     globales = [g["pico_global_hz"] for g in con_pico if g["pico_global_hz"] is not None]
     pico_global = float(np.median(globales)) if globales else None
@@ -341,11 +368,25 @@ def estimar_f0(series, tiempos, banda=config.BANDA_HZ, f_base_hz=None):
         and not (busqueda[0] <= pico_global <= busqueda[1])
     )
 
-    f0 = incertidumbre = None
+    calidad = _calidad([g["prominencia_db"] for g in con_pico], len(validos), fuera)
+    # Una calidad bajo el umbral nunca es suficiente: sin esto, una senoide estable de la
+    # cámara podía dar una frecuencia falsa con `suficiente=True` (revisión de PU-004).
+    golpes_suficientes = len(validos) >= config.GOLPES_MINIMOS
+    # Y una señal que no decae entre golpes es una oscilación estable, no una torre golpeada.
+    caida = _caida_mediana(env, inicios)
+    decae = caida is None or caida <= config.CAIDA_MAXIMA
+    suficiente = golpes_suficientes and decae and calidad >= config.CALIDAD_MINIMA
+
+    f0 = incertidumbre = dispersion = None
     if suficiente:
         medidas = np.array([g["f_hz"] for g in validos])
         f0 = float(np.median(medidas))
-        incertidumbre = max(float(np.std(medidas, ddof=1)), config.PISO_INCERTIDUMBRE_HZ)
+        desviacion = float(np.std(medidas, ddof=1))
+        incertidumbre = max(desviacion, config.PISO_INCERTIDUMBRE_HZ)
+        if desviacion > config.DISPERSION_MAXIMA * f0:
+            dispersion = desviacion / f0
+            suficiente = False
+            f0 = incertidumbre = None
 
     # Espectro para mostrar: promedio de los golpes válidos (o de los candidatos, si no hay);
     # sin candidatos, el de toda la ventana.
@@ -363,9 +404,17 @@ def estimar_f0(series, tiempos, banda=config.BANDA_HZ, f_base_hz=None):
         "incertidumbre_hz": incertidumbre,
         "golpes_validos": len(validos),
         "golpes_detectados": len(golpes),
-        "calidad": _calidad([g["prominencia_db"] for g in con_pico], len(validos), fuera),
+        "calidad": calidad,
         "suficiente": suficiente,
-        "motivo": None if suficiente else _motivo(golpes, len(validos)),
+        "motivo": None
+        if suficiente
+        else _motivo(
+            golpes,
+            len(validos),
+            calidad if golpes_suficientes else None,
+            caida if golpes_suficientes and not decae else None,
+            dispersion,
+        ),
         "pico_global_hz": pico_global,
         "pico_fuera_de_rango": fuera,
         "banda_hz": busqueda,
