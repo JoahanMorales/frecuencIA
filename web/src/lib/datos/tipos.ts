@@ -235,11 +235,11 @@ export interface NodoEstado {
   camara_disponible: boolean;
   fuente: FuenteNodo;
   grabada_en: TiempoUtc | null;
-  ancho_px: number;
-  alto_px: number;
-  fps_real: number;
-  fps_suficiente: boolean;
-  luz_suficiente: boolean;
+  ancho_px: number | null;
+  alto_px: number | null;
+  fps_real: number | null;
+  fps_suficiente: boolean | null;
+  luz_suficiente: boolean | null;
   zonas: Zonas | null;
   midiendo: boolean;
   edificio_id: string | null;
