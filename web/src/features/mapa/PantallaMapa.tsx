@@ -82,26 +82,30 @@ export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { pro
       ? `${evento.datos.nombre} · registrado a las ${hora(evento.datos.iniciado_en)} · la lista se reordena con cada medición`
       : "Sin sismo registrado · los edificios muestran su último estado medido";
 
+  // En pantalla ancha la leyenda y la atribución flotan sobre el mapa; en angosta van debajo para no tapar marcadores.
+  const flotante = { background: "var(--surface)", border: "1px solid var(--line)", zIndex: 500 } as const;
   const heroe = (
     <div
-      className="relative h-full w-full overflow-hidden"
+      className="relative flex h-full w-full flex-col overflow-hidden"
       style={{ background: "var(--tint)", borderRadius: "var(--radius-md)", border: "1px solid var(--line)" }}
     >
-      {teselas === "osm" ? (
-        <MapaLeaflet geo={geo} marcadores={marcadores} alAbrir={alAbrir} alFallarTeselas={alFallarTeselas} />
-      ) : (
-        <MapaContorno geo={geo} marcadores={marcadores} alAbrir={alAbrir} />
-      )}
+      <div className="relative h-80 lg:h-auto lg:flex-1">
+        {teselas === "osm" ? (
+          <MapaLeaflet geo={geo} marcadores={marcadores} alAbrir={alAbrir} alFallarTeselas={alFallarTeselas} />
+        ) : (
+          <MapaContorno geo={geo} marcadores={marcadores} alAbrir={alAbrir} />
+        )}
+      </div>
       <div
-        className="absolute top-3"
-        style={{ left: teselas === "osm" ? 56 : 12, right: 12, width: "fit-content", zIndex: 500, background: "var(--surface)", padding: "8px 12px", borderRadius: "var(--radius-sm)", border: "1px solid var(--line)" }}
+        className={`m-2 rounded-md px-3 py-2 lg:absolute lg:top-3 lg:m-0 lg:w-fit ${teselas === "osm" ? "lg:left-14" : "lg:left-3"}`}
+        style={flotante}
       >
         <Leyenda conteos={conteos} textos={eventoId ? { gris: "Gris: sin línea base o sin medir" } : undefined} tam="sm" />
       </div>
       {teselas !== "osm" && (
         <p
-          className="absolute bottom-2 right-3 m-0"
-          style={{ zIndex: 500, fontSize: 16, color: "var(--text-2)", background: "var(--surface)", padding: "2px 6px", borderRadius: 4, maxWidth: "calc(100% - 24px)" }}
+          className="mx-2 mb-2 mt-0 rounded px-2 py-0.5 lg:absolute lg:bottom-2 lg:right-3 lg:m-0 lg:max-w-[calc(100%-24px)]"
+          style={{ ...flotante, fontSize: 16, color: "var(--text-2)" }}
         >
           <a href={URL_ATRIBUCION_LOCAL} style={{ color: "var(--text-2)" }}>
             {ATRIBUCION_LOCAL}

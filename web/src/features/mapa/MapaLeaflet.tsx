@@ -27,6 +27,9 @@ export function MapaLeaflet({
     if (!caja.current || mapa.current) return;
     const m = L.map(caja.current, { zoomControl: true, attributionControl: true }).setView(CENTRO_CDMX, ZOOM_INICIAL);
     m.attributionControl.setPrefix(false);
+    // Teselas apagadas: el color del mapa es solo para el semáforo de los edificios.
+    const panelTeselas = m.getPane("tilePane");
+    if (panelTeselas) panelTeselas.style.filter = "saturate(0.25) brightness(1.04)";
     let fallas = 0;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
