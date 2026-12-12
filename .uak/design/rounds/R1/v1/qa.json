@@ -1,0 +1,144 @@
+{
+  "1920": {
+    "w": 1920,
+    "gl": true,
+    "overflow": false,
+    "share": 100,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 16,
+    "fps": 63,
+    "longTasks": 0,
+    "heapMB": 10,
+    "texts": 12,
+    "words": 54,
+    "stage": true,
+    "overStage": 7,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.07,
+        0.82,
+        0.57,
+        0.96
+      ],
+      "stage": [
+        0,
+        0.06,
+        1,
+        0.79
+      ],
+      "focal": [
+        0.5,
+        0.43
+      ],
+      "lum": 0.9,
+      "hue": 270,
+      "mass": {
+        "centroid": [
+          0.6,
+          0.31
+        ],
+        "box": [
+          0.1,
+          0.13,
+          0.9,
+          0.96
+        ],
+        "share": 0.03
+      }
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 50,
+    "heavy": false,
+    "dense": false
+  },
+  "1280": {
+    "w": 1280,
+    "gl": true,
+    "overflow": false,
+    "share": 100,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 16,
+    "fps": 63,
+    "longTasks": 0,
+    "heapMB": 10,
+    "texts": 12,
+    "words": 54,
+    "stage": true,
+    "overStage": 7,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.04,
+        0.8,
+        0.56,
+        0.94
+      ],
+      "stage": [
+        0,
+        0.09,
+        1,
+        0.65
+      ],
+      "focal": [
+        0.5,
+        0.37
+      ],
+      "lum": 0.9,
+      "hue": 270
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 50,
+    "heavy": false,
+    "dense": false
+  },
+  "timeouts": [
+    "390-full failed: Page.screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot\nCall log:\n  - taking page screens"
+  ],
+  "390": {
+    "w": 390,
+    "gl": true,
+    "overflow": false,
+    "share": 100,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 22,
+    "fps": 45,
+    "longTasks": 2,
+    "heapMB": 10,
+    "texts": 5,
+    "words": 35,
+    "stage": true,
+    "overStage": 0,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.05,
+        0.53,
+        0.95,
+        0.65
+      ],
+      "stage": [
+        0,
+        0.08,
+        1,
+        0.51
+      ],
+      "focal": [
+        0.5,
+        0.3
+      ],
+      "lum": 0.9,
+      "hue": 270
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 50,
+    "heavy": false,
+    "dense": false
+  }
+}

@@ -31,7 +31,8 @@
   "creativity": 3,
   "composition": "monument",
   "motif": {
-    "family": "typographic poster"
+    "family": "typographic poster",
+    "text": "un numeral de cartel (el 5 de los cinco golpecitos) crece detrás de una torre de palitos de paleta y cuenta cada golpecito; la letra es la imagen."
   },
   "fonts": {
     "display": "Poppins",

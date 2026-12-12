@@ -1,0 +1,91 @@
+{
+  "variant": "v1",
+  "family": "three.js",
+  "started": 1797064383,
+  "first_page": 1797064921,
+  "done": 1797065084,
+  "wall_seconds": 701,
+  "passes": 3,
+  "load_start": 1.58,
+  "load_end": 5.26,
+  "tokens": {
+    "value": 147019,
+    "source": "reported by the builder (design done --tokens)",
+    "reason": null
+  },
+  "perf": {
+    "budget_ms": 50,
+    "webgl": true,
+    "heavy": false,
+    "frame_ms": {
+      "1920": 16,
+      "1280": 16,
+      "390": 22
+    },
+    "long_tasks": {
+      "1920": 0,
+      "1280": 0,
+      "390": 2
+    },
+    "heap_mb": {
+      "1920": 10,
+      "1280": 10,
+      "390": 10
+    }
+  },
+  "color": {
+    "saturated": 96.9,
+    "dark": 79.3,
+    "dominant": [
+      [
+        "#3E1089",
+        41.0
+      ],
+      [
+        "#3A0F83",
+        19.1
+      ],
+      [
+        "#2A0A66",
+        17.5
+      ],
+      [
+        "#5A2DA2",
+        6.1
+      ]
+    ],
+    "roles": {},
+    "other": null,
+    "clashes": []
+  },
+  "density": {
+    "budget_words": 60,
+    "dense": false,
+    "viewports": {
+      "1920": {
+        "words": 54,
+        "texts": 12,
+        "over_stage": 7,
+        "over_focal": 0,
+        "stage": true,
+        "dense": false
+      },
+      "1280": {
+        "words": 54,
+        "texts": 12,
+        "over_stage": 7,
+        "over_focal": 0,
+        "stage": true,
+        "dense": false
+      },
+      "390": {
+        "words": 35,
+        "texts": 5,
+        "over_stage": 0,
+        "over_focal": 0,
+        "stage": true,
+        "dense": false
+      }
+    }
+  }
+}
