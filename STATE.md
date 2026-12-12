@@ -1,9 +1,9 @@
 # STATE
 
 Phase: execution
-Updated: 1797089693
+Updated: 1797089710
 AVAILABLE: PU-028 
-CLAIMED: PU-024 PU-026 
+CLAIMED: PU-024 PU-026 PU-030 
 BLOCKED: -
 REVIEW: PU-027 PU-029 
 INTEGRATED: (24; last 12) ... PU-013 PU-014 PU-015 PU-016 PU-017 PU-018 PU-019 PU-020 PU-021 PU-022 PU-023 PU-025 
@@ -14,6 +14,7 @@ PU-024 | CLAIMED | devmoraless-1 | until 1797092231
 PU-026 | CLAIMED | saus-4 | until 1797092316
 PU-027 | REVIEW | cris-2 | until 1797104028
 PU-029 | REVIEW | saus-3 | until 1797103533
+PU-030 | CLAIMED | cris-devin | until 1797092410
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
