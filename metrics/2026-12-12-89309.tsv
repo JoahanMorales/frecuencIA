@@ -7,6 +7,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797063827	clock	-	0	-	1000	-	claude-code
 1797063827	start	-	1	-	15000	-	claude-code
 1797063827	lint	-	0	-	2000	-	claude-code
@@ -266,3 +267,17 @@
 1797067856	design	-	-	-	-	joahan-3	claude-code
 1797067836	checkpoint	PU-003	0	-	3000	joahan-3	claude-code
 1797067847	done	PU-003	0	-	9000	joahan-3	claude-code
+1797114251	bb	-	0	-	2000	joahan-3	claude-code
+1797067915	inbox	-	0	-	1000	joahan-6	claude-code
+1797067918	status	PU-003	0	-	3000	joahan-4	claude-code
+1797067927	status	PU-009	0	-	1000	joahan-6	claude-code
+1797067921	review	PU-003	0	-	8000	joahan-4	claude-code
+1797067931	status	PU-003	0	-	2000	joahan-4	claude-code
+1797067929	claim	PU-009	3	overlap	4000	joahan-6	claude-code
+1797067936	status	PU-009	0	-	0	joahan-6	claude-code
+1797114251	design	-	-	-	-	-	claude-code
+1797114251	design	-	-	-	-	-	claude-code
+1797067991	msg	-	0	-	4000	joahan-4	claude-code
+1797068001	review	PU-003	0	-	8000	joahan-4	claude-code
+1797068013	merge	PU-003	3	-	8000	joahan-4	claude-code
+1797068024	status	PU-003	0	-	2000	joahan-4	claude-code
