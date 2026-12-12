@@ -104,3 +104,56 @@ test("estados_cargando_y_error", async () => {
   expect(screen.getByText(/Cargando/)).toBeTruthy();
   expect(await screen.findByText("No existe el edificio edi-prueba-a.")).toBeTruthy();
 });
+
+test("la_comparacion_usa_la_medicion_que_uso_el_semaforo", async () => {
+  // Plan B: la medición grabada se tomó antes que la línea base, pero es la que el semáforo comparó.
+  const grabada = { ...MEDICION_DANADA, origen: "archivo", demo_data: false, tomada_en: "2026-12-11T18:00:00Z" };
+  montar({
+    [`GET /api/edificios/${ID}`]: ok({
+      ...EDIFICIO_DETALLE,
+      estado: { ...EDIFICIO_DETALLE.estado, calculado_con: { linea_base_id: MEDICION_SANA.id, medicion_id: grabada.id } },
+      mediciones: [grabada, MEDICION_SANA],
+    }),
+  });
+  expect(await screen.findByText("3.40 Hz después")).toBeTruthy();
+  expect(screen.getByText("4.20 Hz antes")).toBeTruthy();
+});
+
+test("pendiente_tras_el_sismo_no_muestra_una_medicion_actual", async () => {
+  montar({
+    [`GET /api/edificios/${ID}`]: ok({
+      ...EDIFICIO_DETALLE,
+      estado: {
+        ...EDIFICIO_DETALLE.estado,
+        color: "gris",
+        texto: "Pendiente de medir tras el sismo",
+        caida_pct: null,
+        u_pct: null,
+        prioridad: null,
+        calculado_con: { linea_base_id: MEDICION_SANA.id, medicion_id: null },
+      },
+      mediciones: [MEDICION_SANA, MEDICION_DANADA],
+    }),
+  });
+  expect(await screen.findByText(/Falta una medición aceptada/)).toBeTruthy();
+  expect(screen.getByText("sin medición aceptada")).toBeTruthy();
+});
+
+test("al_llegar_el_estado_la_comparacion_pasa_a_la_medicion_nueva", async () => {
+  montar();
+  await screen.findByText("3.40 Hz después");
+  const nueva = { ...MEDICION_DANADA, id: "med-nueva", f0_hz: 3.1, tomada_en: "2026-12-12T09:00:00Z" };
+  act(() => StreamDoble.actual.emitir("medicion", nueva));
+  // El historial ya la muestra; la comparación espera al estado que el servidor calcula con ella.
+  await waitFor(() => expect(screen.getAllByText("3.10 ± 0.05").length).toBe(1));
+  expect(screen.getByText("3.40 Hz después")).toBeTruthy();
+  act(() =>
+    StreamDoble.actual.emitir("estado", {
+      ...EDIFICIO_DETALLE.estado,
+      caida_pct: 26.2,
+      calculado_con: { linea_base_id: MEDICION_SANA.id, medicion_id: "med-nueva" },
+    }),
+  );
+  await waitFor(() => expect(screen.getByText("3.10 Hz después")).toBeTruthy());
+  expect(screen.getByText("26.2")).toBeTruthy();
+});

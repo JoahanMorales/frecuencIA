@@ -37,11 +37,11 @@ export interface Comparacion {
   actual: Medicion | null;
 }
 
-/** La línea base y la última medición aceptada (la que manda el semáforo). */
-export function elegirComparacion(mediciones: Medicion[], lineaBaseId: string | null): Comparacion {
+/** La línea base y la medición con la que el semáforo calculó el estado (`estado.calculado_con.medicion_id`). */
+export function elegirComparacion(mediciones: Medicion[], lineaBaseId: string | null, actualId: string | null): Comparacion {
   const base = mediciones.find((m) => m.id === lineaBaseId && m.aceptada) ?? null;
-  const aceptadas = mediciones.filter((m) => m.aceptada);
-  return { base, actual: aceptadas.length ? aceptadas[aceptadas.length - 1] : null };
+  const actual = mediciones.find((m) => m.id === actualId && m.aceptada) ?? null;
+  return { base, actual };
 }
 
 /** Interpolación cúbica monótona (Fritsch–Carlson): suaviza el trazo sin inventar picos ni valores negativos. */

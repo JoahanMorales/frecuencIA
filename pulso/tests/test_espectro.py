@@ -111,8 +111,9 @@ def test_menos_de_tres_golpes_lo_dice():
 
 
 def test_menos_de_cuatro_ciclos_utiles_lo_dice():
-    # Con 12 % de amortiguamiento la caída del 80 % al 20 % dura menos de dos ciclos.
-    series, t = pulso_de_prueba(amortiguamiento=0.12, ruido_px=0.005, semilla=5)
+    # Con 30 % de amortiguamiento la caída del 90 % al 10 % dura ln(9)/(2·pi·0.3) ≈ 1.2
+    # ciclos, menos que CICLOS_MINIMOS (PU-029: antes 12 % con el tramo 80-20 y 4 ciclos).
+    series, t = pulso_de_prueba(amortiguamiento=0.3, ruido_px=0.005, semilla=5)
     r = estimar_f0(series, t)
     assert r["golpes_validos"] < config.GOLPES_MINIMOS
     assert r["suficiente"] is False
@@ -164,8 +165,8 @@ def test_un_golpe_se_analiza_despues_de_una_decima_y_en_el_tramo_80_20():
     assert g["valido"] is True
     assert abs(g["f_hz"] - 4.2) <= 0.05
     assert g["tramo_s"][0] >= GOLPES[1] + 0.1
-    # 80 % → 20 % de una caída exponencial dura ln(4) / (2·pi·zeta·f) segundos.
-    esperado = np.log(4.0) / (2 * np.pi * 0.05 * 4.2)
+    # 90 % → 10 % de una caída exponencial dura ln(9) / (2·pi·zeta·f) segundos (PU-029).
+    esperado = np.log(9.0) / (2 * np.pi * 0.05 * 4.2)
     assert g["tramo_s"][1] - g["tramo_s"][0] == pytest.approx(esperado, rel=0.15)
     assert g["ciclos"] == pytest.approx(esperado * 4.2, rel=0.15)
 
@@ -189,7 +190,7 @@ def test_los_umbrales_viven_en_config_y_el_motor_no_importa_app():
         "FPS_MINIMO",
     ):
         assert getattr(config, nombre) > 0
-    assert (config.GOLPES_MINIMOS, config.CICLOS_MINIMOS) == (3, 4.0)
+    assert (config.GOLPES_MINIMOS, config.CICLOS_MINIMOS) == (3, 3.0)
     assert (config.PISO_INCERTIDUMBRE_HZ, config.FPS_MINIMO) == (0.02, 25.0)
     raiz = Path(__file__).resolve().parents[1]
     for archivo in raiz.glob("*.py"):
