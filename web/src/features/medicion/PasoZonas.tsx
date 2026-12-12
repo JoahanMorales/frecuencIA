@@ -1,7 +1,7 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 import { guardarZonas, urlCuadroNodo, type NodoEstado, type Rectangulo, type Zonas } from "../../lib/datos";
-import { Boton, COLOR_SERIE } from "../../lib/ui";
+import { Boton, COLOR_SERIE, PageLayout, Superficie } from "../../lib/ui";
 import { loQueFalta, MIN_REFERENCIAS, numerarPisos } from "./zonas";
 
 type Tipo = "piso" | "referencia";
@@ -19,7 +19,18 @@ function normalizar(a: { x: number; y: number }, b: { x: number; y: number }): R
 }
 
 // Paso 1: sobre un cuadro de la cámara, un rectángulo por piso y al menos tres de referencia.
-export function PasoZonas({ nodo, alContinuar }: { nodo: NodoEstado; alContinuar: () => void }) {
+export function PasoZonas({
+  nodo,
+  fila,
+  avisos,
+  alContinuar,
+}: {
+  nodo: NodoEstado;
+  /** Dibuja la fila de pasos con las acciones de este paso. */
+  fila: (acciones: ReactNode) => ReactNode;
+  avisos: ReactNode;
+  alContinuar: () => void;
+}) {
   const ancho = nodo.ancho_px ?? 1280;
   const alto = nodo.alto_px ?? 720;
   const [pisos, setPisos] = useState<Rectangulo[]>(nodo.zonas?.pisos ?? []);
@@ -126,9 +137,42 @@ export function PasoZonas({ nodo, alContinuar }: { nodo: NodoEstado; alContinuar
     </g>
   );
 
+  const acciones = (
+    <>
+      <p role="status" style={{ margin: 0, color: falta ? "var(--text)" : "var(--text-2)", fontWeight: falta ? 600 : 400 }}>
+        {falta ?? `${zonas.pisos.length} pisos y ${referencias.length} referencias listos`}
+      </p>
+      <Boton variante="primario" disabled={falta !== null || guardando} onClick={continuar}>
+        Continuar a medir
+      </Boton>
+    </>
+  );
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="relative min-w-0" style={{ aspectRatio: `${ancho} / ${alto}`, maxHeight: 420, background: "var(--tint)", borderRadius: "var(--radius-md)", overflow: "hidden" }}>
+    <PageLayout receta="flujo" heroe={<Superficie>{lienzoYControles()}</Superficie>}>
+      {fila(acciones)}
+      {avisos}
+      {errorGuardar && (
+        <p role="alert" style={{ margin: 0, fontWeight: 600 }}>
+          {errorGuardar}
+        </p>
+      )}
+    </PageLayout>
+  );
+
+  function lienzoYControles() {
+    return (
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div
+        className="relative"
+        style={{
+          width: `min(100%, ${Math.round((380 * ancho) / alto)}px)`,
+          aspectRatio: `${ancho} / ${alto}`,
+          background: "var(--tint)",
+          borderRadius: "var(--radius-md)",
+          overflow: "hidden",
+        }}
+      >
         <img
           src={urlCuadroNodo(marca)}
           alt="Cuadro actual de la cámara del nodo"
@@ -171,9 +215,9 @@ export function PasoZonas({ nodo, alContinuar }: { nodo: NodoEstado; alContinuar
       </div>
 
       <div className="flex min-w-0 flex-col gap-3">
-        <p style={{ margin: 0 }}>
-          Marca un rectángulo sobre el borde de cada piso y al menos {MIN_REFERENCIAS} de referencia a ambos lados de la
-          torre, a su misma distancia y fuera de la plataforma que se mueve.
+        <p style={{ margin: 0, fontSize: 16 }}>
+          Arrastra sobre el cuadro: un rectángulo por piso y al menos {MIN_REFERENCIAS} de referencia a ambos lados de la torre,
+          a su misma distancia y fuera de la plataforma que se mueve.
         </p>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Qué vas a marcar">
           <Boton tam="sm" variante={tipo === "piso" ? "secundario" : "fantasma"} aria-pressed={tipo === "piso"} onClick={() => setTipo("piso")}>
@@ -183,7 +227,7 @@ export function PasoZonas({ nodo, alContinuar }: { nodo: NodoEstado; alContinuar
             Marcar referencias
           </Boton>
         </div>
-        <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="Zonas marcadas">
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-3 p-0" aria-label="Zonas marcadas">
           {[
             ...pisos.map((_, i) => ({ tipo: "piso" as const, i })),
             ...referencias.map((_, i) => ({ tipo: "referencia" as const, i })),
@@ -191,7 +235,7 @@ export function PasoZonas({ nodo, alContinuar }: { nodo: NodoEstado; alContinuar
             const nombre = sel.tipo === "piso" ? `Piso ${zonas.pisos[sel.i].n}` : `Referencia ${sel.i + 1}`;
             const elegida = seleccion?.tipo === sel.tipo && seleccion.i === sel.i;
             return (
-              <li key={`${sel.tipo}${sel.i}`} className="flex items-center justify-between gap-2" style={{ fontSize: 16 }}>
+              <li key={`${sel.tipo}${sel.i}`} className="flex items-center justify-between gap-2 whitespace-nowrap" style={{ fontSize: 16 }}>
                 <button
                   type="button"
                   className="boton-fantasma"
@@ -219,18 +263,8 @@ export function PasoZonas({ nodo, alContinuar }: { nodo: NodoEstado; alContinuar
             Tomar otro cuadro
           </Boton>
         </div>
-        <p role="status" style={{ margin: 0, color: falta ? "var(--text)" : "var(--text-2)", fontWeight: falta ? 600 : 400 }}>
-          {falta ?? `${zonas.pisos.length} pisos y ${referencias.length} referencias listos.`}
-        </p>
-        {errorGuardar && (
-          <p role="alert" style={{ margin: 0, fontWeight: 600 }}>
-            {errorGuardar}
-          </p>
-        )}
-        <Boton variante="primario" disabled={falta !== null || guardando} onClick={continuar}>
-          Continuar a medir
-        </Boton>
       </div>
     </div>
-  );
+    );
+  }
 }

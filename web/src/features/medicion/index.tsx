@@ -7,7 +7,6 @@ import {
   useEdificios,
   useEventoAbierto,
   useNodo,
-  type EventoSismico,
   type Medicion as MedicionDatos,
   type NodoEstado,
   type NodoProgreso,
@@ -42,6 +41,53 @@ function origenDe(m: MedicionDatos): string {
   if (m.origen === "camara") return "cámara en vivo";
   if (m.origen === "archivo") return `medición grabada el ${fecha(m.tomada_en)}`;
   return "video sintético";
+}
+
+/** La fila de cada paso: dónde va el flujo a la izquierda, las acciones del paso a la derecha. */
+function FilaPaso({ actual, acciones }: { actual: number; acciones?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Pasos pasos={PASOS} actual={actual} />
+      {acciones && <div className="flex flex-wrap items-center gap-2">{acciones}</div>}
+    </div>
+  );
+}
+
+function Avisos({ avisos, error }: { avisos: string[]; error: string | null }) {
+  if (avisos.length === 0 && !error) return null;
+  return (
+    <div className="flex flex-col gap-1" style={{ fontWeight: 600 }}>
+      {avisos.length > 0 && (
+        <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="Avisos del nodo">
+          {avisos.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
+      )}
+      {error && (
+        <p role="alert" style={{ margin: 0 }}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function EstadoVacio({ titulo, children, alReintentar }: { titulo: string; children: ReactNode; alReintentar: () => void }) {
+  return (
+    <PageLayout
+      receta="flujo"
+      heroe={
+        <Superficie>
+          <h2 style={{ margin: 0, fontSize: 24 }}>{titulo}</h2>
+          <div style={{ maxWidth: 680, margin: "8px 0 16px" }}>{children}</div>
+          <Boton variante="primario" onClick={alReintentar}>
+            Volver a intentar
+          </Boton>
+        </Superficie>
+      }
+    />
+  );
 }
 
 // Pantalla «Tomar pulso» (receta flujo): zonas → medir → resultado. Héroe: el espectro crudo contra compensado.
@@ -83,15 +129,16 @@ const Medicion: (props: { params: Record<string, string> }) => ReactNode = () =>
     else if (edificioId === "" && edificios.datos?.length) setEdificioId(edificios.datos[0].id);
   }, [edificioId, nodo.datos?.edificio_id, edificios.datos]);
 
-  const subtitulo = evento.datos
+  const nombreEdificio = (id: string | null) => edificios.datos?.find((e) => e.id === id)?.nombre ?? "El edificio";
+  const conEvento = evento.datos
     ? `La medición se asociará al sismo «${evento.datos.nombre}», abierto a las ${hora(evento.datos.iniciado_en)}`
     : "Sin evento sísmico abierto: la medición queda en el historial del edificio";
 
   if (nodo.estado === "cargando") {
     return (
       <>
-        <PageHeader titulo="Tomar pulso" subtitulo={subtitulo} />
-        <PageLayout receta="flujo" heroe={<Superficie aria-label="Cargando" style={{ height: 320 }}><p style={{ margin: 0, color: "var(--text-2)" }}>Buscando el nodo de medición…</p></Superficie>} />
+        <PageHeader titulo="Tomar pulso" subtitulo="Buscando el nodo de medición…" />
+        <PageLayout receta="flujo" heroe={<Superficie aria-label="Cargando" style={{ height: 360 }}>{null}</Superficie>} />
       </>
     );
   }
@@ -100,44 +147,89 @@ const Medicion: (props: { params: Record<string, string> }) => ReactNode = () =>
     const apagado = nodo.estado === "vacio";
     return (
       <>
-        <PageHeader titulo="Tomar pulso" subtitulo={subtitulo} />
-        <PageLayout
-          receta="flujo"
-          heroe={
-            <Superficie>
-              <h2 style={{ margin: 0, fontSize: 24 }}>{apagado ? "El nodo local está apagado" : "No se pudo hablar con el nodo"}</h2>
-              {apagado ? (
-                <p style={{ maxWidth: 680 }}>
-                  Esta pantalla mide con la cámara de esta laptop a través del servidor. Arráncalo con{" "}
-                  <code className="num">NODO_LOCAL=on</code> en el archivo .env y vuelve a intentar. Mientras tanto, el nodo de
-                  campo puede enviar mediciones con <code className="num">python -m pulso</code>.
-                </p>
-              ) : (
-                <p style={{ maxWidth: 680 }}>{nodo.error}</p>
-              )}
-              <Boton variante="primario" onClick={nodo.recargar}>
-                Volver a intentar
-              </Boton>
-            </Superficie>
-          }
-        />
+        <PageHeader titulo="Tomar pulso" subtitulo="La medición necesita el nodo local con su cámara" />
+        <EstadoVacio titulo={apagado ? "El nodo local está apagado" : "No se pudo hablar con el nodo"} alReintentar={nodo.recargar}>
+          {apagado ? (
+            <p style={{ margin: 0 }}>
+              Esta pantalla mide con la cámara de esta laptop a través del servidor. Arráncalo con{" "}
+              <code className="num">NODO_LOCAL=on</code> en el archivo .env y vuelve a intentar. Mientras tanto, el nodo de campo
+              puede enviar mediciones con <code className="num">python -m pulso</code>.
+            </p>
+          ) : (
+            <p style={{ margin: 0 }}>{nodo.error}</p>
+          )}
+        </EstadoVacio>
       </>
     );
   }
 
   const estadoNodo = nodo.datos;
-  const sinCamara = !estadoNodo.camara_disponible && estadoNodo.fuente === "camara";
-  const zonasListas = loQueFalta(estadoNodo.zonas) === null;
-  const actual = resultado ? 2 : midiendo ? 1 : (paso ?? (zonasListas ? 1 : 0));
-  const avisos = avisosDelNodo(estadoNodo);
-  const insignia =
+  const insigniaFuente =
     estadoNodo.fuente === "archivo" ? (
       <InsigniaDato texto={estadoNodo.grabada_en ? `Video grabado el ${fecha(estadoNodo.grabada_en)}` : "Video grabado"} />
     ) : undefined;
 
+  if (!estadoNodo.camara_disponible && estadoNodo.fuente === "camara") {
+    return (
+      <>
+        <PageHeader titulo="Tomar pulso" subtitulo="La medición necesita una cámara" />
+        <EstadoVacio titulo="No hay cámara conectada" alReintentar={nodo.recargar}>
+          <p style={{ margin: 0 }}>
+            Conecta la cámara USB y vuelve a intentar, o arranca el nodo con un video grabado (
+            <code className="num">FUENTE_ARCHIVO</code>) para el plan B.
+          </p>
+          {estadoNodo.ultimo_error && <p style={{ margin: "8px 0 0" }}>{estadoNodo.ultimo_error}</p>}
+        </EstadoVacio>
+      </>
+    );
+  }
+
+  const avisos = <Avisos avisos={avisosDelNodo(estadoNodo)} error={errorAccion} />;
+
+  if (resultado) {
+    const enEvento = resultado.evento_id !== null;
+    const sismo = enEvento
+      ? ` · asociada al sismo ${evento.datos && evento.datos.id === resultado.evento_id ? `«${evento.datos.nombre}»` : "registrado"}`
+      : "";
+    return (
+      <>
+        <PageHeader
+          titulo="Tomar pulso"
+          subtitulo={`${nombreEdificio(resultado.edificio_id)} · ${origenDe(resultado)}${sismo}`}
+          insignia={resultado.demo_data ? <InsigniaDato texto="Dato sintético" /> : insigniaFuente}
+        />
+        <PasoResultado
+          medicion={resultado}
+          alMedirOtra={() => {
+            setResultado(null);
+            setHistoria([]);
+            setPaso(1);
+          }}
+        />
+      </>
+    );
+  }
+
+  const zonasListas = loQueFalta(estadoNodo.zonas) === null;
+  if (!midiendo && (paso ?? (zonasListas ? 1 : 0)) === 0) {
+    return (
+      <>
+        <PageHeader titulo="Tomar pulso" subtitulo="Marca los pisos y las referencias sobre el cuadro de la cámara" insignia={insigniaFuente} />
+        <PasoZonas
+          nodo={estadoNodo}
+          fila={(acciones) => <FilaPaso actual={0} acciones={acciones} />}
+          avisos={avisos}
+          alContinuar={() => {
+            setPaso(1);
+            nodo.recargar();
+          }}
+        />
+      </>
+    );
+  }
+
   const tomarPulso = async () => {
     setErrorAccion(null);
-    setResultado(null);
     setHistoria([]);
     setEsperando(true);
     try {
@@ -148,38 +240,9 @@ const Medicion: (props: { params: Record<string, string> }) => ReactNode = () =>
     }
   };
 
-  const nombreEdificio = (id: string | null) => edificios.datos?.find((e) => e.id === id)?.nombre ?? "el edificio";
-
-  let contenido;
-  let heroe;
-  if (sinCamara) {
-    heroe = (
-      <Superficie>
-        <h2 style={{ margin: 0, fontSize: 24 }}>No hay cámara conectada</h2>
-        <p style={{ maxWidth: 680 }}>
-          Conecta la cámara USB y vuelve a intentar, o arranca el nodo con un video grabado (
-          <code className="num">FUENTE_ARCHIVO</code>) para el plan B.
-        </p>
-        {estadoNodo.ultimo_error && <p>{estadoNodo.ultimo_error}</p>}
-        <Boton variante="primario" onClick={nodo.recargar}>
-          Volver a intentar
-        </Boton>
-      </Superficie>
-    );
-  } else if (actual === 0) {
-    heroe = (
-      <Superficie>
-        <PasoZonas
-          nodo={estadoNodo}
-          alContinuar={() => {
-            setPaso(1);
-            nodo.recargar();
-          }}
-        />
-      </Superficie>
-    );
-  } else if (actual === 1) {
-    contenido = (
+  return (
+    <>
+      <PageHeader titulo="Tomar pulso" subtitulo={conEvento} insignia={insigniaFuente} />
       <PasoMedir
         nodo={estadoNodo}
         edificios={edificios.datos ?? []}
@@ -188,67 +251,11 @@ const Medicion: (props: { params: Record<string, string> }) => ReactNode = () =>
         midiendo={midiendo}
         nombre={nombreEdificio(estadoNodo.edificio_id ?? edificioId)}
         progreso={nodo.progreso}
+        historia={historia}
+        avisos={avisos}
         alMedir={tomarPulso}
         alCambiarZonas={() => setPaso(0)}
       />
-    );
-    heroe = (
-      <Superficie>
-        <Grafica
-          titulo="Vibración de cada piso"
-          ejes="Tiempo (s) · desplazamiento horizontal (px)"
-          origen={midiendo ? "Seguimiento de puntos por cámara, en vivo" : "Aparece al tomar el pulso"}
-          series={[
-            { nombre: "Piso más alto", estilo: "accent" },
-            { nombre: "Pisos de abajo", estilo: "texto" },
-          ]}
-          alto={240}
-        >
-          {historia.length > 0 ? (
-            <VibracionEnVivo historia={historia} duracionS={DURACION_S} />
-          ) : (
-            <p style={{ margin: 0, color: "var(--text-2)" }}>
-              {midiendo ? "Esperando los primeros cuadros de la cámara…" : "Elige el edificio y toma el pulso: aquí se ve cómo oscila cada piso."}
-            </p>
-          )}
-        </Grafica>
-      </Superficie>
-    );
-  } else if (resultado) {
-    contenido = (
-      <PasoResultado
-        medicion={resultado}
-        evento={evento.datos}
-        nombre={nombreEdificio(resultado.edificio_id)}
-        alMedirOtra={() => {
-          setResultado(null);
-          setHistoria([]);
-          setPaso(1);
-        }}
-      />
-    );
-    heroe = <EspectroDe medicion={resultado} />;
-  }
-
-  return (
-    <>
-      <PageHeader titulo="Tomar pulso" subtitulo={subtitulo} insignia={insignia} />
-      <PageLayout receta="flujo" heroe={heroe}>
-        <Pasos pasos={PASOS} actual={actual} />
-        {avisos.length > 0 && !resultado && (
-          <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="Avisos del nodo" style={{ fontWeight: 600 }}>
-            {avisos.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        )}
-        {errorAccion && (
-          <p role="alert" style={{ margin: 0, fontWeight: 600 }}>
-            {errorAccion}
-          </p>
-        )}
-        {contenido}
-      </PageLayout>
     </>
   );
 };
@@ -263,6 +270,8 @@ function PasoMedir({
   midiendo,
   nombre,
   progreso,
+  historia,
+  avisos,
   alMedir,
   alCambiarZonas,
 }: {
@@ -273,76 +282,100 @@ function PasoMedir({
   midiendo: boolean;
   nombre: string;
   progreso: NodoProgreso | null;
+  historia: NodoProgreso[];
+  avisos: ReactNode;
   alMedir: () => void;
   alCambiarZonas: () => void;
 }) {
   const falta = loQueFalta(nodo.zonas);
   const golpes = progreso?.golpes_detectados ?? 0;
   return (
-    <Superficie tam="sm">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <label className="flex min-w-[260px] flex-col gap-1" style={{ fontSize: 16 }}>
-          Edificio
-          <select
-            value={edificioId}
-            disabled={midiendo}
-            onChange={(e) => alElegir(e.target.value)}
-            style={{ height: 48, fontSize: 17, fontFamily: "var(--body)", padding: "0 12px", borderRadius: "var(--radius-sm)", border: "1px solid var(--line)", background: "var(--surface)", color: "var(--text)" }}
+    <PageLayout
+      receta="flujo"
+      heroe={
+        <Superficie>
+          <Grafica
+            titulo="Vibración de cada piso"
+            ejes="Tiempo (s) · desplazamiento horizontal (px)"
+            origen={midiendo ? "Seguimiento de puntos por cámara, en vivo" : "Aparece al tomar el pulso"}
+            series={[
+              { nombre: "Piso más alto", estilo: "accent" },
+              { nombre: "Pisos de abajo", estilo: "texto" },
+            ]}
+            alto={200}
           >
-            {edificios.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-        {midiendo ? (
-          <div className="flex flex-wrap items-baseline gap-6">
-            <p role="status" style={{ margin: 0, fontWeight: 600 }}>
-              Midiendo · {nombre}
+            {historia.length > 0 ? (
+              <VibracionEnVivo historia={historia} duracionS={DURACION_S} />
+            ) : (
+              <p style={{ margin: 0, color: "var(--text-2)" }}>
+                {midiendo ? "Esperando los primeros cuadros de la cámara…" : "Elige el edificio y toma el pulso: aquí se ve cómo oscila cada piso."}
+              </p>
+            )}
+          </Grafica>
+        </Superficie>
+      }
+    >
+      <FilaPaso
+        actual={1}
+        acciones={
+          <>
+            <Boton variante="fantasma" disabled={midiendo} onClick={alCambiarZonas}>
+              Cambiar zonas
+            </Boton>
+            <Boton variante="primario" disabled={midiendo || edificioId === "" || falta !== null} onClick={alMedir}>
+              Tomar pulso
+            </Boton>
+          </>
+        }
+      />
+      {avisos}
+      <Superficie tam="sm">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <label className="flex items-center gap-3" style={{ fontSize: 16 }}>
+            Edificio
+            <select
+              value={edificioId}
+              disabled={midiendo}
+              onChange={(e) => alElegir(e.target.value)}
+              style={{ height: 44, minWidth: 240, fontSize: 17, fontFamily: "var(--body)", padding: "0 12px", borderRadius: "var(--radius-sm)", border: "1px solid var(--line)", background: "var(--surface)", color: "var(--text)" }}
+            >
+              {edificios.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+          {midiendo ? (
+            <>
+              <p role="status" style={{ margin: 0, fontWeight: 600 }}>
+                Midiendo · {nombre}
+              </p>
+              <span className="num" style={{ fontSize: 32, fontWeight: 600, lineHeight: 1 }}>
+                Quedan {Math.ceil(progreso?.restante_s ?? DURACION_S)} s
+              </span>
+              <span className="num" style={{ fontSize: 20 }}>
+                {golpes === 1 ? "1 golpe detectado" : `${golpes} golpes detectados`}
+              </span>
+            </>
+          ) : (
+            <p style={{ margin: 0, maxWidth: 620 }}>
+              {falta
+                ? `${falta}: vuelve al paso de zonas.`
+                : `Dale cinco golpecitos y deja que oscile sola entre uno y otro (vibración libre). La ventana dura ${DURACION_S} s.`}
             </p>
-            <span className="num" style={{ fontSize: 32, fontWeight: 600 }}>
-              Quedan {Math.ceil(progreso?.restante_s ?? DURACION_S)} s
-            </span>
-            <span className="num" style={{ fontSize: 20 }}>
-              {golpes === 1 ? "1 golpe detectado" : `${golpes} golpes detectados`}
-            </span>
-          </div>
-        ) : (
-          <p style={{ margin: 0, maxWidth: 460 }}>
-            Dale cinco golpecitos y deja que oscile sola entre uno y otro (vibración libre). La ventana dura {DURACION_S} s.
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2">
-          <Boton variante="fantasma" disabled={midiendo} onClick={alCambiarZonas}>
-            Cambiar zonas
-          </Boton>
-          <Boton variante="primario" disabled={midiendo || edificioId === "" || falta !== null} onClick={alMedir}>
-            Tomar pulso
-          </Boton>
+          )}
         </div>
-      </div>
-      {falta && !midiendo && <p style={{ margin: "8px 0 0", fontWeight: 600 }}>{falta}: vuelve al paso de zonas.</p>}
-    </Superficie>
+      </Superficie>
+    </PageLayout>
   );
 }
 
-function PasoResultado({
-  medicion,
-  evento,
-  nombre,
-  alMedirOtra,
-}: {
-  medicion: MedicionDatos;
-  evento: EventoSismico | null;
-  nombre: string;
-  alMedirOtra: () => void;
-}) {
+function PasoResultado({ medicion, alMedirOtra }: { medicion: MedicionDatos; alMedirOtra: () => void }) {
   const [guardada, setGuardada] = useState(false);
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
   const f0 = medicion.f0_hz;
   const inc = medicion.incertidumbre_hz;
-  const enEvento = medicion.evento_id !== null;
   const guardarBase = async () => {
     setErrorGuardar(null);
     try {
@@ -353,53 +386,48 @@ function PasoResultado({
     }
   };
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p style={{ margin: 0 }}>
-          {nombre} · {origenDe(medicion)}
-          {enEvento && ` · asociada al sismo ${evento && evento.id === medicion.evento_id ? `«${evento.nombre}»` : "registrado"}`}
-          {medicion.demo_data && (
-            <>
-              {" "}
-              <InsigniaDato texto="Dato sintético" />
-            </>
-          )}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Boton variante="secundario" onClick={() => ir("/mapa")}>
-            Ver en el mapa
-          </Boton>
-          {medicion.aceptada ? (
-            <>
-              <Boton variante="fantasma" onClick={alMedirOtra}>
+    <PageLayout receta="flujo" heroe={<EspectroDe medicion={medicion} />}>
+      <FilaPaso
+        actual={2}
+        acciones={
+          <>
+            <Boton variante="secundario" onClick={() => ir("/mapa")}>
+              Ver en el mapa
+            </Boton>
+            {medicion.aceptada ? (
+              <>
+                <Boton variante="fantasma" onClick={alMedirOtra}>
+                  Medir otra vez
+                </Boton>
+                <Boton variante="primario" disabled={guardada} onClick={guardarBase}>
+                  {guardada ? "Guardada como línea base" : "Guardar como línea base"}
+                </Boton>
+              </>
+            ) : (
+              <Boton variante="primario" onClick={alMedirOtra}>
                 Medir otra vez
               </Boton>
-              <Boton variante="primario" disabled={guardada} onClick={guardarBase}>
-                {guardada ? "Guardada como línea base" : "Guardar como línea base"}
-              </Boton>
-            </>
-          ) : (
-            <Boton variante="primario" onClick={alMedirOtra}>
-              Medir otra vez
-            </Boton>
-          )}
-        </div>
-      </div>
-      {errorGuardar && (
-        <p role="alert" style={{ margin: 0, fontWeight: 600 }}>
-          {errorGuardar}
-        </p>
-      )}
+            )}
+          </>
+        }
+      />
+      <Avisos avisos={[]} error={errorGuardar} />
       {!medicion.aceptada && (
         <Superficie tam="sm" aria-label="Medición rechazada">
-          <h2 style={{ margin: 0, fontSize: 20 }}>Medición rechazada</h2>
-          <p style={{ margin: "4px 0" }}>{medicion.motivo_rechazo}</p>
-          <p style={{ margin: "4px 0 0", fontWeight: 600 }}>Cómo corregirla:</p>
-          <ul style={{ margin: 0, paddingLeft: 20 }}>
-            {CORREGIR.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
+          <div className="grid gap-x-8 gap-y-2 md:grid-cols-2">
+            <div>
+              <h2 style={{ margin: 0, fontSize: 20 }}>Medición rechazada</h2>
+              <p style={{ margin: "4px 0 0" }}>{medicion.motivo_rechazo}</p>
+            </div>
+            <div>
+              <p style={{ margin: 0, fontWeight: 600 }}>Cómo corregirla:</p>
+              <ul className="list-disc" style={{ margin: 0, paddingLeft: 20 }}>
+                {CORREGIR.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </Superficie>
       )}
       <Superficie tam="sm">
@@ -415,7 +443,7 @@ function PasoResultado({
           <Stat etiqueta="Cuadros por segundo" valor={medicion.fps_real.toFixed(1)} origen="Medidos, no nominales" />
         </div>
       </Superficie>
-    </>
+    </PageLayout>
   );
 }
 
