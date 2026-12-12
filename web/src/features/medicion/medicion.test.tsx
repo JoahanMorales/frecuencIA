@@ -5,6 +5,8 @@ import {
   crearFetchDoble,
   EDIFICIO_SIN_LINEA_BASE,
   error,
+  EVENTO_ABIERTO,
+  MEDICION_DANADA,
   MEDICION_RECHAZADA,
   NODO_ESTADO,
   NODO_PROGRESO,
@@ -98,4 +100,29 @@ test("sin_nodo_local_explica_que_falta", async () => {
   expect(screen.getByText(/NODO_LOCAL=on/)).toBeTruthy();
   await waitFor(() => expect(screen.queryByRole("img", { name: /espectro/i })).toBeNull());
   expect(screen.queryByRole("img", { name: /vibración/i })).toBeNull();
+});
+
+test("con_sismo_abierto_guardar_linea_base_no_es_primario_y_pide_confirmar", async () => {
+  const doble = conServidor(ok(MIDIENDO));
+  doble.responder("GET /api/eventos/abierto", ok(EVENTO_ABIERTO));
+  const ruta = `POST /api/edificios/${EDIFICIO_SIN_LINEA_BASE.id}/linea-base`;
+  doble.responder(ruta, ok(EDIFICIO_SIN_LINEA_BASE));
+  render(<Medicion params={{}} />);
+  await screen.findByText(/midiendo/i);
+
+  const tras = { ...MEDICION_DANADA, edificio_id: EDIFICIO_SIN_LINEA_BASE.id, evento_id: EVENTO_ABIERTO.id };
+  act(() => StreamDoble.actual.emitir("medicion", tras));
+
+  const guardar = await screen.findByRole("button", { name: /línea base/i });
+  expect(guardar.className).not.toContain("boton-primario");
+  const primarios = document.querySelectorAll(".boton-primario");
+  expect(primarios).toHaveLength(1);
+  expect(primarios[0].textContent).toMatch(/ver en el mapa/i);
+
+  // Un clic por error no reemplaza la línea base: pide confirmar.
+  fireEvent.click(guardar);
+  expect(doble.llamadas).not.toContain(ruta);
+  expect(screen.getByText(/se pierde la comparación/i)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /sí, reemplazar/i }));
+  await waitFor(() => expect(doble.llamadas).toContain(ruta));
 });

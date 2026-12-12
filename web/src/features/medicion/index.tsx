@@ -208,6 +208,7 @@ const Medicion: (props: { params: Record<string, string> }) => ReactNode = () =>
         />
         <PasoResultado
           medicion={resultado}
+          enSismo={enEvento || evento.datos !== null}
           alMedirOtra={() => {
             setResultado(null);
             setHistoria([]);
@@ -379,8 +380,19 @@ function PasoMedir({
   );
 }
 
-function PasoResultado({ medicion, alMedirOtra }: { medicion: MedicionDatos; alMedirOtra: () => void }) {
+// Con un sismo abierto, guardar como línea base borra la comparación con el estado sano: deja de ser la acción
+// principal y pide confirmar (un clic por error en plena demo no debe reemplazarla).
+function PasoResultado({
+  medicion,
+  enSismo,
+  alMedirOtra,
+}: {
+  medicion: MedicionDatos;
+  enSismo: boolean;
+  alMedirOtra: () => void;
+}) {
   const [guardada, setGuardada] = useState(false);
+  const [confirmar, setConfirmar] = useState(false);
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
   const f0 = medicion.f0_hz;
   const inc = medicion.incertidumbre_hz;
@@ -389,6 +401,7 @@ function PasoResultado({ medicion, alMedirOtra }: { medicion: MedicionDatos; alM
     try {
       await fijarLineaBase(medicion.edificio_id, medicion.id);
       setGuardada(true);
+      setConfirmar(false);
     } catch (error) {
       setErrorGuardar(error instanceof Error ? error.message : "No se pudo guardar como línea base.");
     }
@@ -399,10 +412,19 @@ function PasoResultado({ medicion, alMedirOtra }: { medicion: MedicionDatos; alM
         actual={2}
         acciones={
           <>
-            <Boton variante="secundario" onClick={() => ir("/mapa")}>
+            <Boton variante={medicion.aceptada && enSismo ? "primario" : "secundario"} onClick={() => ir("/mapa")}>
               Ver en el mapa
             </Boton>
-            {medicion.aceptada ? (
+            {medicion.aceptada && enSismo ? (
+              <>
+                <Boton variante="fantasma" onClick={alMedirOtra}>
+                  Medir otra vez
+                </Boton>
+                <Boton variante="fantasma" disabled={guardada || confirmar} onClick={() => setConfirmar(true)}>
+                  {guardada ? "Guardada como línea base" : "Guardar como línea base"}
+                </Boton>
+              </>
+            ) : medicion.aceptada ? (
               <>
                 <Boton variante="fantasma" onClick={alMedirOtra}>
                   Medir otra vez
@@ -419,6 +441,24 @@ function PasoResultado({ medicion, alMedirOtra }: { medicion: MedicionDatos; alM
           </>
         }
       />
+      {confirmar && (
+        <Superficie tam="sm" aria-label="Confirmar línea base">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <p role="alert" className="m-0" style={{ flex: "1 1 320px" }}>
+              Hay un sismo abierto. Si guardas esta medición como línea base, se pierde la comparación de este edificio con
+              su estado sano.
+            </p>
+            <div className="flex gap-3">
+              <Boton variante="fantasma" onClick={() => setConfirmar(false)}>
+                Cancelar
+              </Boton>
+              <Boton variante="secundario" onClick={guardarBase}>
+                Sí, reemplazar la línea base
+              </Boton>
+            </div>
+          </div>
+        </Superficie>
+      )}
       <Avisos avisos={[]} error={errorGuardar} />
       <Superficie tam="sm" aria-label={medicion.aceptada ? undefined : "Medición rechazada"}>
         {!medicion.aceptada && (
