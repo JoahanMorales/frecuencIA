@@ -30,3 +30,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797091146 | allow | cris | freeze exception: PU-032 | Why: mapa 3D morado pedido por cris
 - 1797093888 | deadline lease/PU-032/1797093861 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797094619 | PU-032 | MapLibre 5.24.1 por CDN con SRI y teselas OpenFreeMap; respaldo a Leaflet | Why: pedido de cris: igual a la referencia sin importar internet; package.json es de PU-001
+- 1797095168 | deadline lease/PU-031/1797094712 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
