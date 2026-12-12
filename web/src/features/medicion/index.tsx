@@ -448,7 +448,7 @@ function PasoResultado({
               Hay un sismo abierto. Si guardas esta medición como línea base, se pierde la comparación de este edificio con
               su estado sano.
             </p>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Boton variante="fantasma" onClick={() => setConfirmar(false)}>
                 Cancelar
               </Boton>
