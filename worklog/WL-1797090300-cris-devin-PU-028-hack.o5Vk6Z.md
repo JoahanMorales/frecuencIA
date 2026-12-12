@@ -1,7 +1,7 @@
 # worklog/WL-1797090300-cris-devin-PU-028-hack.o5Vk6Z.md · PU-028
 
 ## Live summary
-- Done: uv run pytest -q e2e/test_demo_navegador.py exit 0 (2 passed) en ae79452; captura 3-sismo-registrado-pendiente.png regenerada y revisada: sismo registrado, Cerrar sismo visible, Torre A y B en 'Sin medir despues del sismo' · no red: prueba de integracion sobre pantallas ya integradas: no escribe codigo de producto que pueda fallar primero
+- Done: uv run pytest -q e2e/test_demo_navegador.py exit 0 (2 passed) en ae79452; captura 3-sismo-registrado-pendiente.png regenerada: Cerrar sismo visible, Torre A y B en 'Sin medir despues del sismo' · no red: prueba de integracion sobre pantallas ya integradas
 - Decision: sin skips: la prueba construye la web e instala Chromium si faltan
 - Why: done rechaza pytest.skip y el CI no trae Chromium
 - Failing: ninguno local; el CI de Windows y ubuntu descargara Chromium la primera vez
@@ -16,3 +16,4 @@
 - 1797091374 | REVIEW | cris-devin | done; PR https://github.com/JoahanMorales/frecuencIA/pull/29; evidence: uv run pytest -q e2e/test_demo_navegador.py exit 0 (2 passed) en ae79452; captura 3-sismo-registrado-pendiente.png regenerada y revisada: sismo registrado, Cerrar sismo visible, Torre A y B en 'Sin medir despues del sismo' · no red: prueba de integracion sobre pantallas ya integradas: no escribe codigo de producto que pueda fallar primero; reviewer: - | Harness: devin | Model: claude-fable-5.2
 - 1797091478 | REVIEW | cris-devin | heartbeat; lease until 1797105878 | Harness: devin | Model: claude-fable-5.2
 - 1797091485 | REVIEW | cris-devin | heartbeat; lease until 1797105885 | Harness: devin | Model: claude-fable-5.2
+- 1797093497 | REVIEW | cris-devin | done; PR https://github.com/JoahanMorales/frecuencIA/pull/29; evidence: uv run pytest -q e2e/test_demo_navegador.py exit 0 (2 passed) en ae79452; captura 3-sismo-registrado-pendiente.png regenerada: Cerrar sismo visible, Torre A y B en 'Sin medir despues del sismo' · no red: prueba de integracion sobre pantallas ya integradas; reviewer: -; reads changed: web/src/features by PU-024 (devmoraless-1) | Harness: devin | Model: claude-fable-5.2
