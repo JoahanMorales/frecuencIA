@@ -7,6 +7,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797078817	board	-	0	-	1000	-	claude-code
 1797078717	digest	-	0	-	1000	-	other
 1797078817	graph	-	0	-	1000	-	claude-code
@@ -336,3 +337,67 @@
 1797088237	claim	PU-027	0	-	3000	cris-2	claude-code
 1797088240	inbox	-	0	-	2000	cris-2	claude-code
 1797088249	hook-digest	-	0	-	2000	-	claude-code
+1797089619	review	PU-014	3	conflict	3000	cris-1	claude-code
+1797089623	hook-pr-sync	PU-013	0	-	3000	cris-devin	other
+1797089624	hook-inbox	-	0	-	2000	cris-devin	other
+1797089623	hook-heartbeat	PU-013	3	no-claim	3000	cris-devin	other
+1797089626	hook-status	-	0	-	3000	cris-devin	other
+1797089626	hook-status	-	0	-	3000	cris-devin	other
+1797089629	hook-heartbeat	PU-014	0	-	5000	cris-devin	other
+1797089629	hook-pr-sync	PU-014	0	-	5000	cris-devin	other
+1797089630	hook-inbox	-	0	-	4000	cris-devin	other
+1797089980	board	-	0	-	2000	cris-1	claude-code
+1797089634	hook-status	-	0	-	2000	cris-devin	other
+1797089634	hook-status	-	0	-	3000	cris-devin	other
+1797089628	done	PU-027	0	-	10000	cris-2	claude-code
+1797089637	hook-pr-sync	PU-019	0	-	4000	cris-devin	other
+1797089638	hook-inbox	-	0	-	4000	cris-devin	other
+1797089637	hook-heartbeat	PU-019	0	-	6000	cris-devin	other
+1797089643	hook-status	-	0	-	3000	cris-devin	other
+1797089639	status	PU-020	0	-	8000	cris-1	claude-code
+1797089641	hook-status	-	0	-	7000	cris-devin	other
+1797089648	hook-inbox	-	0	-	2000	cris-devin	other
+1797089666	review	PU-021	3	conflict	2000	cris-devin	devin
+1797089668	status	PU-013	0	-	2000	cris-devin	devin
+1797089671	hook-inbox	-	0	-	2000	cris-devin	other
+1797089671	hook-inbox	-	0	-	2000	cris-devin	other
+1797089678	status	-	0	-	2000	cris-devin	other
+1797089980
+1797089679	next	-	1	-	1000	cris-devin	other
+1797089693	followup	PU-021	0	-	3000	cris-devin	devin
+1797089697	hook-inbox	-	0	-	2000	cris-devin	other
+1797089697	hook-inbox	-	0	-	2000	cris-devin	other
+1797089697	hook-inbox	-	0	-	3000	cris-devin	other
+1797089707	status	PU-030	0	-	2000	cris-devin	devin
+1797089710	claim	PU-030	0	-	3000	cris-devin	devin
+1797089713	inbox	-	0	-	2000	cris-devin	devin
+1797089715	status	PU-030	0	-	0	cris-devin	devin
+1797089716	hook-inbox	-	0	-	3000	cris-devin	other
+1797089716	hook-inbox	-	0	-	3000	cris-devin	other
+1797089716	hook-inbox	-	0	-	3000	cris-devin	other
+1797089733	status	PU-030	0	-	2000	cris-devin	devin
+1797089980	red	PU-030	0	-	9000	cris-devin	devin
+1797089783	hook-inbox	-	0	-	3000	cris-devin	other
+1797089783	hook-inbox	-	0	-	3000	cris-devin	other
+1797089783	hook-inbox	-	0	-	3000	cris-devin	other
+1797089851	wait	PU-027	0	-	212000	cris-2	claude-code
+1797089863	review	PU-029	0	-	6000	cris-1	claude-code
+1797089875	status	PU-029	0	-	0	cris-1	claude-code
+1797089883	done	PU-030	0	-	7000	cris-devin	devin
+1797089891	hook-inbox	-	0	-	3000	cris-devin	other
+1797089891	hook-inbox	-	0	-	2000	cris-devin	other
+1797089891	hook-inbox	-	0	-	2000	cris-devin	other
+1797089898	checkpoint	PU-030	0	-	3000	cris-devin	devin
+1797089901	inbox	-	0	-	6000	cris-devin	devin
+1797089907	review	PU-027	0	-	3000	cris-devin	devin
+1797089913	hook-inbox	-	0	-	3000	cris-devin	other
+1797089913	hook-inbox	-	0	-	4000	cris-devin	other
+1797089913	hook-inbox	-	0	-	4000	cris-devin	other
+1797089918	merge	PU-027	3	-	6000	cris-devin	devin
+1797089922	inbox	-	0	-	2000	cris-1	claude-code
+1797089929	status	PU-029	0	-	3000	cris-1	claude-code
+1797089949	merge	PU-027	0	-	98000	cris-2	claude-code
+1797089955	next	-	0	-	2000	cris-2	claude-code
+1797089960	status	-	0	-	0	cris-2	claude-code
+1797089962	review	PU-030	0	-	4000	cris-2	claude-code
+1797089971	status	PU-030	0	-	2000	cris-2	claude-code
