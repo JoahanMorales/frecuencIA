@@ -16,3 +16,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797079305 | PU-019 | --no-red con motivo real | Why: el autor anterior no registro el rojo
 - 1797080788 | PU-020 | probarTeselas inyectable para pruebas; contorno SVG por defecto si falla OSM | Why: la demo puede ir sin internet
 - 1797081367 | deadline decision/PU-009-1797079966/1797080866 | BLOCKED_OTHER_TASK | Option: Direction R2 v1; Why: Elegida por PU-003 sin humano (63.5/80); lock con tokens AA, fuentes locales y 3 pantallas, design-critic SHIP b694a5e; no money, accounts, publishing or scope expansion.
+- 1797082623 | PU-014 | en evento abierto cuenta evento_id asignado por el servidor | Why: el plan B envia mediciones grabadas con tomada_en anterior al evento
