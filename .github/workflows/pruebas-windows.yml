@@ -1,0 +1,22 @@
+# Las pruebas de Python también corren en Windows: una máquina del equipo es Windows.
+# El smoke completo (lint, pruebas, build de la web) corre en ubuntu dentro de uak.yml.
+name: pruebas-windows
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Dependencias
+        run: uv sync --frozen
+      - name: Pruebas de Python
+        run: uv run pytest
