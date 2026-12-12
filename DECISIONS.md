@@ -23,3 +23,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797086450 | deadline lease/PU-013/1797086008 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797086696 | PU-022 | la medición del stream se decide en el render, no en el oyente | Why: el evento puede llegar antes de que se muestre el estado del nodo
 - 1797089693 | PU-030 | follow-up of PU-021 by cris-devin: La ficha compara contra la medicion que uso el semaforo (calculado_con), no la ultima del historial | Why: same Paths, no scope change
+- 1797089898 | PU-030 | el renglon del historial envuelve la cifra en un span | Why: la prueba existente se_actualiza_sola busca la cifra exacta y ahora la da el historial; la comparacion cambia al llegar estado
