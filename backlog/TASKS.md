@@ -25,3 +25,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Con un sismo abierto, el resultado de Tomar pulso no ofrece «Guardar como línea base» como botón primario (un clic por error borra la comparación en plena demo)
 - **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/medicion`
+
+## PU-032 · Centro de mando: vista 3D de la ciudad en morado (edificios reales extruidos, cámara inclinada, estilo de la referencia que pidió cris) con respaldo al mapa actual (follow-up of PU-020)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** PU-020
+- **Follow-up of:** PU-020
+- **Paths:** web/src/features/mapa/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Centro de mando: vista 3D de la ciudad en morado (edificios reales extruidos, cámara inclinada, estilo de la referencia que pidió cris) con respaldo al mapa actual
+- **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/mapa`
