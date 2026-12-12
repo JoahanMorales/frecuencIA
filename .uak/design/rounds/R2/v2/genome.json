@@ -1,0 +1,38 @@
+{
+  "id": "R2-v2",
+  "round": "R2",
+  "variant": 2,
+  "seed": 1,
+  "screen": "landing",
+  "kind": "mutation",
+  "from": [
+    "R1/v6"
+  ],
+  "mutated": "layout",
+  "genes": {
+    "type": "grotesk",
+    "scale": "bold",
+    "color": "brand duo",
+    "layout": "product screen first",
+    "components": "soft",
+    "imagery": "illustration",
+    "motion": "still",
+    "voice": "plain",
+    "stage": "real video with a live overlay"
+  },
+  "recipe": "landing-story",
+  "because": "note on R1/v6: Debería cambiar el layout: titular en dos líneas → layout",
+  "ground": "light",
+  "fonts": {
+    "display": "Bricolage Grotesque",
+    "display_weights": "700",
+    "body": "Newsreader",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Newsreader:wght@400;600&display=swap"
+  },
+  "composition": "poster",
+  "motif": {
+    "family": "cartography"
+  },
+  "creativity": 3
+}

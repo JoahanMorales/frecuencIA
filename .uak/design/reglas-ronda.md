@@ -80,3 +80,20 @@ dibujo vectorial o la escena. Sin fotos de archivo ni imágenes de terceros.
 - Sin resplandores, neón, neblina de degradados, degradado morado-azul, vidrio en todo, ni tarjetas iguales en fila.
 - Cuatro criterios con los que se puntúa (0 a 10 cada uno): legibilidad en proyector a 1280×720; que se distinga
   con el nombre tapado; que encaje con un centro de mando de Protección Civil; cero rasgos de interfaz genérica.
+
+## Lecciones de la ronda 1 (valen para la ronda criada)
+Ganó R1/v7 (diorama de papel recortado: brigadista, torre, cámara, ondas y mapa en un cuadro; aviso de tamizaje
+en el héroe). Segundo, R1/v6 (letrero esmaltado sobre muro oscuro). Lo que los dos jueces castigaron:
+- Fondo crema, tarjetas redondeadas iguales, vidrio, mono en todo, titular centrado sobre el escenario, fila de
+  tres cifras bajo el titular, titular partido en 4 o 5 líneas (máximo 3 a 1280), botones píldora.
+- Aire festivo o de juguete: esto lo ve la Jefa de Gobierno en un centro de mando.
+- Cuadros fijos que no muestran el final: en cualquier instante, y con movimiento reducido, se ve el estado
+  final (pico corrido, punto que ya cambió de color con su texto).
+- Marcos que fingen ser la pantalla del producto.
+Lo que funcionó y se conserva: la historia en cuatro pasos rotulados sobre la escena; «antes» y «después» en la
+misma gráfica; el punto «Torre A · maqueta» con su estado en texto; el aviso de tamizaje completo dentro del héroe;
+formas distintas por estado (círculo, triángulo, cuadrado) además del color.
+Si tu genoma es hijo de una variante (`from` en `genome.json`), abre el `index.html` y el `1280.png` de su madre,
+parte de su dibujo y su texto, cambia el gen mutado de verdad y corrige lo que se le criticó
+(`R1/puntajes.md` y `R1/puntajes-critico.md`). Si eres comodín, no copies a las madres: trae otra composición,
+pero cumple estas lecciones. Mantén la página en menos de 4000 px de alto a 390 de ancho.

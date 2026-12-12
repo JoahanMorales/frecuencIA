@@ -1,0 +1,34 @@
+{
+  "id": "R2-v3",
+  "round": "R2",
+  "variant": 3,
+  "seed": 1,
+  "screen": "landing",
+  "kind": "wildcard",
+  "from": [],
+  "genes": {
+    "type": "mono-led",
+    "scale": "standard",
+    "color": "saturated field",
+    "layout": "split hero",
+    "components": "hairline",
+    "imagery": "type only",
+    "motion": "pointer",
+    "voice": "numbers first",
+    "stage": "canvas 2D generative"
+  },
+  "recipe": "frontend-design",
+  "ground": "dark",
+  "fonts": {
+    "display": "Space Mono",
+    "display_weights": "700",
+    "body": "Spline Sans",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Spline+Sans:wght@400;600&display=swap"
+  },
+  "composition": "monument",
+  "motif": {
+    "family": "documentary photography"
+  },
+  "creativity": 3
+}

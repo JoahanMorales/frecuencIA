@@ -1,0 +1,34 @@
+{
+  "id": "R2-v4",
+  "round": "R2",
+  "variant": 4,
+  "seed": 1,
+  "screen": "landing",
+  "kind": "wildcard",
+  "from": [],
+  "genes": {
+    "type": "rounded",
+    "scale": "standard",
+    "color": "dark media",
+    "layout": "split hero",
+    "components": "glass",
+    "imagery": "product screenshot",
+    "motion": "scroll",
+    "voice": "numbers first",
+    "stage": "three.js scroll-driven"
+  },
+  "recipe": "design-taste-frontend",
+  "ground": "dark",
+  "fonts": {
+    "display": "Quicksand",
+    "display_weights": "700",
+    "body": "Cabin",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Cabin:wght@400;600&display=swap"
+  },
+  "composition": "frame",
+  "motif": {
+    "family": "illustrated character"
+  },
+  "creativity": 3
+}
