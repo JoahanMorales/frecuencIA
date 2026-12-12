@@ -108,13 +108,21 @@ function useOrigenes(informe: Informe | null): Record<string, string> {
 // Hoja carta en blanco y negro: sin navegación ni botones; el estado va en texto y forma.
 const ESTILO_IMPRESION = `
 @media print {
-  @page { size: letter; margin: 14mm; }
+  @page { size: letter; margin: 12mm; }
   nav, .aviso-tamizaje, .no-print { display: none !important; }
+  .informe-hoja { font-size: 10.5pt; }
+  .informe-hoja .page-header { padding: 0 0 6px !important; }
+  .informe-hoja .page-header h1 { font-size: 26px !important; }
+  .informe-hoja .superficie { padding: 10px 12px !important; }
+  .informe-hoja p, .informe-hoja li, .informe-hoja span { font-size: 10.5pt !important; }
+  .informe-hoja .informe-prioridad { font-size: 26px !important; }
+  .informe-hoja .informe-renglon { padding: 6px 0 !important; }
+  .informe-hoja .informe-panel { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
   .informe-hoja, .informe-hoja * { color: black !important; background: transparent !important; } /* design-lint: ok, impresión en blanco y negro */
   .informe-hoja .superficie { border: 1px solid black !important; break-inside: avoid; } /* design-lint: ok, impresión en blanco y negro */
   .informe-hoja .chip-estado { border: 1px solid black !important; } /* design-lint: ok, impresión en blanco y negro */
   .informe-hoja .layout-detalle { display: block !important; padding: 0 !important; }
-  .informe-hoja .layout-detalle > * { margin-bottom: 12px; }
+  .informe-hoja .layout-detalle > * { margin-bottom: 8px; }
 }
 `;
 
@@ -191,14 +199,14 @@ function InformeDelEvento({ evento }: { evento: EventoSismico }) {
 
   const acciones = (
     <div className="no-print flex flex-wrap items-center gap-2">
+      <Boton variante={informe ? "secundario" : "primario"} onClick={generar} disabled={generando}>
+        {generando ? "Generando el informe…" : informe ? "Volver a generar" : "Generar informe"}
+      </Boton>
       {informe && (
-        <Boton variante="secundario" onClick={() => window.print()}>
+        <Boton variante="primario" onClick={() => window.print()}>
           Imprimir
         </Boton>
       )}
-      <Boton variante="primario" onClick={generar} disabled={generando}>
-        {generando ? "Generando el informe…" : "Generar informe"}
-      </Boton>
     </div>
   );
 
@@ -273,7 +281,7 @@ function Hoja({ informe, origenes }: { informe: Informe; origenes: Record<string
       <p
         role="note"
         aria-label="Aviso de tamizaje del informe"
-        style={{ margin: "0 0 16px", padding: "8px 12px", fontSize: 17, fontWeight: 600, background: "var(--tint)", borderRadius: "var(--radius-sm)" }}
+        style={{ margin: "0 0 12px", fontSize: 17, fontWeight: 600 }}
       >
         {informe.aviso_tamizaje}
       </p>
@@ -293,7 +301,7 @@ function Hoja({ informe, origenes }: { informe: Informe; origenes: Record<string
   );
 
   const panel = (
-    <>
+    <div className="informe-panel flex flex-col gap-3">
       <Superficie tam="sm" aria-label="Resumen">
         <EncabezadoSeccion titulo="Resumen" tam="sm" />
         <p style={{ margin: 0, fontSize: 17 }}>{informe.texto}</p>
@@ -311,7 +319,7 @@ function Hoja({ informe, origenes }: { informe: Informe; origenes: Record<string
           <li>{TEXTO_PROTOTIPO}</li>
         </ul>
       </Superficie>
-    </>
+    </div>
   );
 
   return <PageLayout receta="detalle" heroe={heroe} panel={panel} />;
@@ -319,8 +327,8 @@ function Hoja({ informe, origenes }: { informe: Informe; origenes: Record<string
 
 function Renglon({ r, origen }: { r: RenglonInforme; origen?: string }) {
   return (
-    <li style={{ display: "grid", gridTemplateColumns: "48px minmax(0,1fr)", gap: 12, padding: "12px 0", borderTop: "1px solid var(--line)" }}>
-      <span className="num" aria-label={`Prioridad ${r.prioridad}`} style={{ fontFamily: "var(--display)", fontSize: 40, lineHeight: 1, color: "var(--accent)" }}>
+    <li className="informe-renglon" style={{ display: "grid", gridTemplateColumns: "48px minmax(0,1fr)", gap: 12, padding: "12px 0", borderTop: "1px solid var(--line)" }}>
+      <span className="num informe-prioridad" aria-label={`Prioridad ${r.prioridad}`} style={{ fontFamily: "var(--display)", fontSize: 40, lineHeight: 1, color: "var(--accent)" }}>
         {r.prioridad}
       </span>
       <div className="min-w-0">
