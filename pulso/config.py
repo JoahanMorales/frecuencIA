@@ -30,10 +30,14 @@ ESPERA_TRAS_GOLPE_S = 0.1
 # Del 90 % al 10 % (PU-029; antes 80 % a 20 %, que rechazaba toda torre con ζ > 5.5 %).
 TRAMO_ALTO = 0.9
 TRAMO_BAJO = 0.1
-# Un golpe real decae: en la mediana de los golpes, el mínimo de la envolvente antes del
-# golpe siguiente queda bajo esta fracción del pico. Una oscilación estable de la cámara
-# no baja de ~0.55; un golpe de torre con ζ = 2 % a 2.1 Hz queda en ~0.4 (PU-029).
-CAIDA_MAXIMA = 0.5
+# Ciclos útiles que se piden cuando el tramo se corta en el golpe siguiente sin llegar a
+# TRAMO_BAJO: una oscilación estable de la cámara da tramos así. Con 3 ciclos se colaba una
+# senoide de 1.3 Hz de 200; las torres poco amortiguadas tienen de sobra (PU-029).
+CICLOS_SIN_CAIDA = 4.0
+# Un golpe cuenta solo si la recta ajustada al logaritmo de su envolvente baja de esta
+# fracción del pico antes del golpe siguiente. Con el tramo 80-20 esto venía implícito; al
+# medir desde el 90 % se pide aparte: una oscilación estable de la cámara casi no decae.
+CAIDA_MINIMA_GOLPE = 0.8
 # Los golpes de una misma torre concuerdan: si la desviación estándar entre golpes supera
 # esta fracción de la mediana, la medición no es suficiente (ruido que pasó como golpes).
 # Golpes sintéticos de 2 a 6.5 Hz con ζ ≤ 8 % se dispersan ≤ 2 %; el ruido, 9 % o más.

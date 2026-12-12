@@ -18,11 +18,11 @@ SEMILLAS = range(20)
 SERIES_POR_TIPO = 200
 
 
-def _pulso(amortiguamiento, semilla, ruido_px=0.02):
-    """Cinco golpes a 4.2 Hz en tres pisos, 30 cuadros por segundo con jitter, ruido de 0.02 px."""
+def _pulso(amortiguamiento, semilla, ruido_px=0.02, f_hz=F_HZ):
+    """Cinco golpes (4.2 Hz si no se dice otra) en tres pisos, 30 cuadros por segundo con jitter."""
     rng = np.random.default_rng(semilla)
     t = tiempos_de_cuadros(20.0, 30.0, 3.0, 0.0, rng)
-    base = respuesta_a_golpes(t, GOLPES, F_HZ, amortiguamiento, 1.0)
+    base = respuesta_a_golpes(t, GOLPES, f_hz, amortiguamiento, 1.0)
     return np.stack([base / 3 + rng.normal(0.0, ruido_px, t.size) for _ in range(3)]), t
 
 
@@ -55,6 +55,16 @@ def test_amortiguamiento_de_2_por_ciento_sigue_dando_error_menor_a_0_05(amortigu
     aceptadas = _mediciones(amortiguamiento)
     assert len(aceptadas) >= 19, f"ζ={amortiguamiento}: {len(aceptadas)} de 20"
     assert max(abs(r["f0_hz"] - F_HZ) for r in aceptadas) <= 0.05
+
+
+@pytest.mark.parametrize(("f_hz", "amortiguamiento"), [(2.0, 0.015), (1.5, 0.02), (2.0, 0.01)])
+def test_torre_de_baja_frecuencia_y_poco_amortiguamiento_no_se_rechaza(f_hz, amortiguamiento):
+    # Revisión de devmoraless-1: un filtro de «la señal no decae» rechazaba estas torres reales
+    # (a 2 Hz con ζ = 1.5 % daba 15 de 20; main da 20 de 20).
+    resultados = [estimar_f0(*_pulso(amortiguamiento, 300 + s, f_hz=f_hz)) for s in SEMILLAS]
+    aceptadas = [r for r in resultados if _aceptada(r)]
+    assert len(aceptadas) >= 19, f"{f_hz} Hz, ζ={amortiguamiento}: {len(aceptadas)} de 20"
+    assert max(abs(r["f0_hz"] - f_hz) for r in aceptadas) <= 0.05
 
 
 def _senoide_de_camara(rng, n_t, t):

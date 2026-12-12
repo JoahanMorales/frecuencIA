@@ -176,6 +176,16 @@ def _tramo_de_caida(env, i_pico, i_fin, pico):
     return i_a, i_b
 
 
+def _decae(env, i_pico, i_fin, pico):
+    """True si la recta ajustada al logaritmo de la envolvente (desde el pico) baja de
+    `config.CAIDA_MINIMA_GOLPE` del pico antes de `i_fin`."""
+    tramo = env[i_pico:i_fin]
+    if tramo.size < 4 or np.any(tramo <= 0):
+        return True
+    pendiente, ordenada = np.polyfit(np.arange(tramo.size), np.log(tramo), 1)
+    return bool(ordenada + pendiente * (tramo.size - 1) <= np.log(config.CAIDA_MINIMA_GOLPE * pico))
+
+
 def _analizar_golpe(x, env, fs, t0, i_inicio, i_fin, total, busqueda):
     """Frecuencia de un golpe en el tramo de la caída de `config.TRAMO_ALTO` a `config.TRAMO_BAJO` del pico."""
     golpe = {
@@ -200,6 +210,14 @@ def _analizar_golpe(x, env, fs, t0, i_inicio, i_fin, total, busqueda):
         golpe["motivo"] = "sin movimiento"
         return golpe, None
     i_a, i_b = _tramo_de_caida(env, i_pico, i_fin, pico)
+    if not _decae(env, i_pico, i_fin, pico):
+        # La caída ajustada no llega a CAIDA_MINIMA_GOLPE del pico antes del golpe siguiente:
+        # una oscilación estable (la cámara), no una torre golpeada.
+        golpe["motivo"] = (
+            f"la oscilación no decae (no baja del {config.CAIDA_MINIMA_GOLPE:.0%} del pico antes del "
+            "golpe siguiente): sostenga la cámara firme y dé golpecitos claros"
+        )
+        return golpe, None
     i_a = max(i_a, i_inicio + int(np.ceil(config.ESPERA_TRAS_GOLPE_S * fs)))
     golpe["tramo_s"] = (t0 + i_a / fs, t0 + i_b / fs)
     if i_b - i_a < 8:
@@ -223,9 +241,16 @@ def _analizar_golpe(x, env, fs, t0, i_inicio, i_fin, total, busqueda):
         prominencia_db=float(prominencia_db),
         pico_global_hz=global_[0] if global_ else f_pico,
     )
-    if golpe["ciclos"] < config.CICLOS_MINIMOS:
+    # Una caída completa (llega a TRAMO_BAJO antes del golpe siguiente) basta con
+    # CICLOS_MINIMOS; un tramo que se corta sin decaer pide CICLOS_SIN_CAIDA, porque una
+    # oscilación estable de la cámara también da tramos cortos que no decaen (PU-029).
+    completo = i_b < i_fin
+    minimos = config.CICLOS_MINIMOS if completo else config.CICLOS_SIN_CAIDA
+    if golpe["ciclos"] < minimos:
         golpe["motivo"] = (
-            f"menos de {config.CICLOS_MINIMOS:g} ciclos útiles: la oscilación se apaga muy rápido"
+            f"menos de {minimos:g} ciclos útiles: la oscilación se apaga muy rápido"
+            if completo
+            else f"menos de {minimos:g} ciclos útiles antes del golpe siguiente: deje oscilar la torre"
         )
     elif prominencia_db < config.PROMINENCIA_MINIMA_DB:
         golpe["motivo"] = "pico poco prominente: no se distingue del ruido"
@@ -286,27 +311,11 @@ def _calidad(prominencias_db, validos, fuera_de_rango):
     return round(calidad, 3)
 
 
-def _caida_mediana(env, inicios):
-    """Mediana, entre golpes, del mínimo de la envolvente tras el pico dividido entre el pico."""
-    caidas = []
-    for k, (i_inicio, _) in enumerate(inicios):
-        i_fin = inicios[k + 1][0] if k + 1 < len(inicios) else env.size
-        i_pico = i_inicio + int(np.argmax(env[i_inicio:i_fin]))
-        if env[i_pico] > 0:
-            caidas.append(float(env[i_pico:i_fin].min() / env[i_pico]))
-    return float(np.median(caidas)) if caidas else None
-
-
-def _motivo(golpes, validos, calidad=None, caida=None, dispersion=None):
+def _motivo(golpes, validos, calidad=None, dispersion=None):
     if dispersion is not None:
         return (
             f"los golpes no concuerdan entre sí (dispersión de {dispersion:.0%}, máximo "
             f"{config.DISPERSION_MAXIMA:.0%}); repita con golpecitos claros y separados"
-        )
-    if caida is not None:
-        return (
-            f"la señal no decae entre golpes (queda en {caida:.0%} del pico): parece una "
-            "oscilación estable de la cámara, no golpecitos; sostenga el teléfono firme y repita"
         )
     if calidad is not None:
         return (
@@ -372,10 +381,7 @@ def estimar_f0(series, tiempos, banda=config.BANDA_HZ, f_base_hz=None):
     # Una calidad bajo el umbral nunca es suficiente: sin esto, una senoide estable de la
     # cámara podía dar una frecuencia falsa con `suficiente=True` (revisión de PU-004).
     golpes_suficientes = len(validos) >= config.GOLPES_MINIMOS
-    # Y una señal que no decae entre golpes es una oscilación estable, no una torre golpeada.
-    caida = _caida_mediana(env, inicios)
-    decae = caida is None or caida <= config.CAIDA_MAXIMA
-    suficiente = golpes_suficientes and decae and calidad >= config.CALIDAD_MINIMA
+    suficiente = golpes_suficientes and calidad >= config.CALIDAD_MINIMA
 
     f0 = incertidumbre = dispersion = None
     if suficiente:
@@ -412,7 +418,6 @@ def estimar_f0(series, tiempos, banda=config.BANDA_HZ, f_base_hz=None):
             golpes,
             len(validos),
             calidad if golpes_suficientes else None,
-            caida if golpes_suficientes and not decae else None,
             dispersion,
         ),
         "pico_global_hz": pico_global,
