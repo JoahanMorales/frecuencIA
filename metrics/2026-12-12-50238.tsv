@@ -1,6 +1,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797083714	next	-	0	-	14575	devmoraless-1	claude-code
 1797083727	status	PU-015	0	-	6522	devmoraless-1	claude-code
 1797083751	claim	PU-015	0	-	19606	devmoraless-1	claude-code
@@ -18,3 +19,4 @@
 1797085003	claim	PU-022	0	-	19868	devmoraless-2	claude-code
 1797085008	inbox	-	0	-	4255	devmoraless-2	claude-code
 1797085160	red	PU-022	0	-	35087	devmoraless-2	claude-code
+1797085862	status	PU-022	0	-	15041	devmoraless-2	claude-code
