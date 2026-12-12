@@ -2,6 +2,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797084905	next	-	0	-	3607	saus-3	claude-code
 1797084912	status	PU-016	0	-	1956	saus-3	claude-code
 1797084919	claim	PU-016	0	-	4156	saus-3	claude-code
@@ -48,3 +49,17 @@
 1797087513	merge	PU-023	0	-	118532	saus-4	claude-code
 1797087522	inbox	-	0	-	5214	saus-4	claude-code
 1797087528	inbox	-	0	-	5252	saus-3	claude-code
+1797087939	status	PU-013	0	-	6467	saus-3	claude-code
+1797087942	status	PU-020	0	-	2273	saus-3	claude-code
+1797087946	status	-	0	-	306	saus-3	claude-code
+1797088061	status	PU-020	0	-	2429	saus-4	claude-code
+1797088061	status	PU-013	0	-	569	saus-4	claude-code
+1797088067	release	PU-020	0	-	3590	saus-4	claude-code
+1797088070	release	PU-013	0	-	3463	saus-4	claude-code
+1797088078	claim	PU-020	0	-	4056	saus-4	claude-code
+1797088080	inbox	-	0	-	1718	saus-4	claude-code
+1797088086	status	PU-013	0	-	1758	saus-5	claude-code
+1797088091	claim	PU-013	0	-	4055	saus-5	claude-code
+1797088093	inbox	-	0	-	1684	saus-5	claude-code
+1797088376	done	PU-020	0	-	9677	saus-4	claude-code
+1797088395	red	PU-013	0	-	15791	saus-5	claude-code
