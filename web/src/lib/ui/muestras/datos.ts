@@ -18,7 +18,7 @@ export type EdificioMuestra = {
 
 export const EDIFICIOS_MUESTRA: EdificioMuestra[] = [
   { id: "torre-a", nombre: "Torre A · maqueta", tipo: "otro", lat: 19.4326, lon: -99.1332, color: "rojo", caida_pct: 19.0, simulado: false },
-  { id: "torre-b", nombre: "Torre B · maqueta", tipo: "otro", lat: 19.405, lon: -99.095, color: "gris", texto: "Pendiente de medir tras el sismo", caida_pct: null, simulado: false },
+  { id: "torre-b", nombre: "Torre B · maqueta", tipo: "otro", lat: 19.452, lon: -99.155, color: "gris", texto: "Pendiente de medir tras el sismo", caida_pct: null, simulado: false },
   { id: "sim-07", nombre: "Edificio simulado 07", tipo: "vivienda", lat: 19.39, lon: -99.17, color: "amarillo", caida_pct: 8.1, simulado: true },
   { id: "sim-12", nombre: "Edificio simulado 12", tipo: "escuela", lat: 19.36, lon: -99.11, color: "amarillo", caida_pct: 6.4, simulado: true },
   { id: "sim-03", nombre: "Edificio simulado 03", tipo: "vivienda", lat: 19.47, lon: -99.12, color: "verde", caida_pct: 1.2, simulado: true },
