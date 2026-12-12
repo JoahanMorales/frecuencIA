@@ -32,7 +32,8 @@
   },
   "composition": "poster",
   "motif": {
-    "family": "cartography"
+    "family": "cartography",
+    "text": "cartography: el contorno de la CDMX, trazado a escala de latitud y longitud con su retícula, es la pieza grande del cartel y el punto «Torre A · maqueta» es lo único que cambia de color sobre él; los pasos son estaciones de una ruta."
   },
   "creativity": 3
 }

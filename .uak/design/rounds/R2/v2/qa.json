@@ -1,0 +1,141 @@
+{
+  "1920": {
+    "w": 1920,
+    "gl": true,
+    "overflow": false,
+    "share": 96,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 17,
+    "fps": 59,
+    "longTasks": 0,
+    "heapMB": 10,
+    "texts": 8,
+    "words": 49,
+    "stage": true,
+    "overStage": 1,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.04,
+        0.25,
+        1,
+        0.51
+      ],
+      "stage": [
+        0.44,
+        0,
+        1,
+        1
+      ],
+      "focal": [
+        0.72,
+        0.5
+      ],
+      "lum": 0.88,
+      "hue": 0,
+      "mass": {
+        "centroid": [
+          0.74,
+          0.47
+        ],
+        "box": [
+          0.13,
+          0.1,
+          0.95,
+          0.85
+        ],
+        "share": 0.14
+      }
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 20,
+    "heavy": false,
+    "dense": false
+  },
+  "1280": {
+    "w": 1280,
+    "gl": true,
+    "overflow": false,
+    "share": 96,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 16,
+    "fps": 63,
+    "longTasks": 0,
+    "heapMB": 10,
+    "texts": 8,
+    "words": 49,
+    "stage": true,
+    "overStage": 1,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.04,
+        0.22,
+        1,
+        0.51
+      ],
+      "stage": [
+        0.44,
+        0,
+        1,
+        1
+      ],
+      "focal": [
+        0.72,
+        0.5
+      ],
+      "lum": 0.88,
+      "hue": 0
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 20,
+    "heavy": false,
+    "dense": false
+  },
+  "390": {
+    "w": 390,
+    "gl": true,
+    "overflow": false,
+    "share": 100,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 17,
+    "fps": 59,
+    "longTasks": 0,
+    "heapMB": 10,
+    "texts": 8,
+    "words": 49,
+    "stage": true,
+    "overStage": 0,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.05,
+        0.08,
+        0.95,
+        0.2
+      ],
+      "stage": [
+        0,
+        0.52,
+        1,
+        1
+      ],
+      "focal": [
+        0.5,
+        0.76
+      ],
+      "lum": 0.88,
+      "hue": 0
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 20,
+    "heavy": false,
+    "dense": false
+  }
+}

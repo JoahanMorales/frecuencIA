@@ -1,0 +1,91 @@
+{
+  "variant": "v1",
+  "family": "light",
+  "started": 1797066654,
+  "first_page": 1797066836,
+  "done": 1797067653,
+  "wall_seconds": 999,
+  "passes": 5,
+  "load_start": null,
+  "load_end": 4.83,
+  "tokens": {
+    "value": 134440,
+    "source": "reported by the builder (design done --tokens)",
+    "reason": null
+  },
+  "perf": {
+    "budget_ms": 20,
+    "webgl": false,
+    "heavy": false,
+    "frame_ms": {
+      "1920": 17,
+      "1280": 17,
+      "390": 17
+    },
+    "long_tasks": {
+      "1920": 0,
+      "1280": 0,
+      "390": 0
+    },
+    "heap_mb": {
+      "1920": 10,
+      "1280": 10,
+      "390": 10
+    }
+  },
+  "color": {
+    "saturated": 4.0,
+    "dark": 8.8,
+    "dominant": [
+      [
+        "#F8F6FC",
+        46.9
+      ],
+      [
+        "#E3DAF4",
+        38.0
+      ],
+      [
+        "#1D1033",
+        5.7
+      ],
+      [
+        "#3D1089",
+        2.3
+      ]
+    ],
+    "roles": {},
+    "other": null,
+    "clashes": []
+  },
+  "density": {
+    "budget_words": 60,
+    "dense": false,
+    "viewports": {
+      "1920": {
+        "words": 53,
+        "texts": 8,
+        "over_stage": 0,
+        "over_focal": 0,
+        "stage": true,
+        "dense": false
+      },
+      "1280": {
+        "words": 53,
+        "texts": 8,
+        "over_stage": 0,
+        "over_focal": 0,
+        "stage": true,
+        "dense": false
+      },
+      "390": {
+        "words": 53,
+        "texts": 8,
+        "over_stage": 0,
+        "over_focal": 0,
+        "stage": true,
+        "dense": false
+      }
+    }
+  }
+}
