@@ -1,5 +1,114 @@
 @import "tailwindcss";
 
+/* Tipografías locales (OFL, ver web/DESIGN.md): la demo corre sin internet. */
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("/fuentes/BebasNeue-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Sans";
+  src: url("/fuentes/FiraSans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Sans";
+  src: url("/fuentes/FiraSans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* Tokens de Pulso Urbano (dirección R2 v1, lámina de espécimen). Únicos colores literales de la app. */
+:root {
+  --bg: #f8f6fc;
+  --surface: #ffffff;
+  --tint: #e4dbf5;
+  --line: #d6cbeb;
+  --text: #1d1033;
+  --text-2: #554b6c;
+  --accent: #3e108a;
+  --accent-ink: #ffffff;
+  --accent-hover: #2f0b6b;
+  --coral: #f2685a;
+  --coral-ink: #1d1033;
+  --disabled: #cfc8dc;
+  --disabled-ink: #554b6c;
+
+  /* Semáforo: reservado a los estados medidos. Ningún otro elemento usa verde, amarillo ni rojo. */
+  --estado-gris: #5f5a70;
+  --estado-verde: #17703d;
+  --estado-amarillo: #f0b400;
+  --estado-rojo: #b5102b;
+  --estado-gris-ink: #ffffff;
+  --estado-verde-ink: #ffffff;
+  --estado-amarillo-ink: #1d1033;
+  --estado-rojo-ink: #ffffff;
+  --ok: var(--estado-verde);
+  --warn: var(--estado-amarillo);
+  --bad: var(--estado-rojo);
+  --ok-ink: var(--estado-verde-ink);
+  --warn-ink: var(--estado-amarillo-ink);
+  --bad-ink: var(--estado-rojo-ink);
+
+  --shadow: 0 1px 2px rgb(29 16 51 / 0.06), 0 8px 24px rgb(29 16 51 / 0.06);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  --body: "Fira Sans", system-ui, sans-serif;
+}
+
 @theme {
-  --font-sans: ui-sans-serif, system-ui, sans-serif; /* provisional: el design lock fija las tipografías */
+  --font-sans: "Fira Sans", system-ui, sans-serif;
+  --font-display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-coral: var(--coral);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media print {
+  body {
+    background: #fff; /* design-lint: ok, impresión en blanco */
+    font-size: 12pt;
+  }
+  .no-print {
+    display: none !important;
+  }
 }
