@@ -183,13 +183,15 @@ Format rules (the CLI parses them):
 - **Priority:** P0
 - **Estimate:** 60 min
 - **Rubric / Spec:** C2 · `/uak-design-lock` pasos 5 y 6
-- **Depends on:** PU-001, PU-003
+- **Depends on:** PU-001
+- **Uses contract:** PU-003
 - **Related:** PU-020, PU-021, PU-022, PU-023, PU-024
 - **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/screens/, web/public/fuentes/
 - **Freeze-Allowed:** no
 - **Test-First:** no (design lock: se verifica con capturas y `design-critic`)
 - **Acceptance:**
   - Las tipografías van como archivos locales (woff2 con licencia abierta, citada en `web/DESIGN.md`) en `web/public/fuentes/` y `@font-face` en `web/src/index.css`: la demo corre sin internet y `web/package.json` es de PU-001, no se toca.
+  - No se empieza hasta que PU-003 haya entregado y registrado su decisión; sus rondas se leen de su rama (`git show origin/feat/pu-003:…`) si aún no está integrada.
   - Parte de la variante que eligió PU-003 (su genoma llena `web/DESIGN.md`, todos los campos). No se elige otra dirección aquí.
   - `web/DESIGN.md` trae la tabla pantalla → receta → héroe para: mapa (map + panel), ficha (detail), medición (flow), informe (detail), landing; y los colores del semáforo como tokens propios (`--estado-gris`, `--estado-verde`, `--estado-amarillo`, `--estado-rojo`) con contraste AA y un segundo canal además del color (texto o forma), para daltonismo y proyector.
   - Kit en `web/src/lib/ui/`: AppShell, NavBar, PageHeader, PageLayout por receta, botón, superficie, chip de estado (con texto), stat con origen del número, leyenda, envoltura de gráfica y un componente fijo `AvisoTamizaje` que el armazón muestra en todas las pantallas.
@@ -205,7 +207,7 @@ Format rules (the CLI parses them):
 - **Priority:** P0
 - **Estimate:** 60 min
 - **Rubric / Spec:** C3 · `IDEA.md` §5 pasos 1 y 3
-- **Depends on:** PU-001, PU-004
+- **Depends on:** PU-004
 - **Related:** PU-011
 - **Paths:** pulso/seguimiento.py, pulso/compensacion.py, pulso/tests/test_seguimiento.py, pulso/tests/test_compensacion.py
 - **Reads:** pulso/sintetico.py, pulso/espectro.py
@@ -216,7 +218,7 @@ Format rules (the CLI parses them):
   - Con el video sintético de PU-004 (edificio a 4.2 Hz con golpes, cámara senoidal a 1.3 Hz con mayor amplitud): la señal cruda del último piso da su pico en 1.3 ± 0.1 Hz y la compensada en 4.2 ± 0.05 Hz. Con cámara de movimiento aleatorio de baja frecuencia y con una rotación pura, la compensada conserva 4.2 ± 0.05 Hz.
   - Con menos de tres zonas de referencia la compensación se niega con un mensaje claro; no devuelve la señal cruda como si fuera compensada.
 - **Tests:** la_senal_cruda_marca_la_frecuencia_de_la_camara, la_compensada_recupera_4_2_hz, la_compensada_aguanta_movimiento_aleatorio_de_camara, una_rotacion_de_camara_no_deja_residuo_en_el_movimiento_relativo, zona_sin_textura_se_marca_perdida, sin_tres_referencias_no_compensa
-- **Verify:** `uv run pytest -q pulso/tests/test_seguimiento.py pulso/tests/test_compensacion.py`
+- **Verify:** `uv run --no-project --with numpy --with scipy --with opencv-python-headless --with pytest python -m pytest -q pulso/tests/test_seguimiento.py pulso/tests/test_compensacion.py`
 - **Next step:** genera el video sintético y escribe `la_senal_cruda_marca_la_frecuencia_de_la_camara`
 
 ## PU-011 · Motor: de un video a una medición completa con calidad y motivo de rechazo
@@ -394,8 +396,8 @@ Format rules (the CLI parses them):
 - **Priority:** P0
 - **Estimate:** 40 min
 - **Rubric / Spec:** C1 · `docs/CONTRATO.md`
-- **Depends on:** PU-001, PU-002
-- **Uses contract:** PU-014, PU-015, PU-013, PU-016
+- **Depends on:** PU-001
+- **Uses contract:** PU-002, PU-014, PU-015, PU-013, PU-016
 - **Related:** PU-020, PU-021, PU-022, PU-023
 - **Paths:** web/src/lib/datos/, web/vitest.config.ts
 - **Reads:** docs/CONTRATO.md, web/src/lib/api.ts
