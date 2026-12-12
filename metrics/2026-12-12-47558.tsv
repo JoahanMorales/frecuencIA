@@ -2,6 +2,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797078817	board	-	0	-	1000	-	claude-code
 1797078717	digest	-	0	-	1000	-	other
 1797078817	graph	-	0	-	1000	-	claude-code
@@ -147,3 +148,16 @@
 1797080310	review	PU-009	0	-	5000	cris-2	claude-code
 1797080320	wait	PU-009	0	-	312000	cris-1	claude-code
 1797080342	next	-	0	-	2000	cris-2	claude-code
+1797080384	merge	PU-009	0	-	59000	cris-1	claude-code
+1797080395	next	-	0	-	2000	cris-1	claude-code
+1797080770	board	-	0	-	1000	-	claude-code
+1797080406	status	PU-020	0	-	2000	cris-1	claude-code
+1797080409	claim	PU-020	0	-	4000	cris-1	claude-code
+1797080413	inbox	-	0	-	2000	cris-1	claude-code
+1797080469	heartbeat	PU-020	0	-	4000	cris-1	claude-code
+1797080770	red	PU-020	0	-	1000	cris-1	claude-code
+1797080770	red	PU-020	0	-	7000	cris-1	claude-code
+1797080630	heartbeat	PU-020	0	-	3000	cris-1	claude-code
+1797080691	heartbeat	PU-020	0	-	3000	cris-1	claude-code
+1797080695	hook-digest	-	0	-	1000	-	claude-code
+1797080731	heartbeat	PU-020	0	-	3000	cris-1	claude-code
