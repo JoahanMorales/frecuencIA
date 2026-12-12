@@ -4,4 +4,4 @@ Medidos por `e2e/test_demo_navegador.py` (Playwright, 1280×720, movimiento redu
 
 | Tramo | Segundos |
 |---|---:|
-| De pulsar «Registrar sismo» a ver «Revisar primero» en la lista del mapa | 2.5 |
+| De pulsar «Registrar sismo» a ver «Revisar primero» en la lista del mapa | 2.6 |

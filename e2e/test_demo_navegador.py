@@ -157,7 +157,9 @@ def recorrido(servidor, tmp_path_factory):
         # Paso 3: registrar el sismo → pendiente; medir la torre dañada → cambia de color.
         pagina.get_by_role("button", name="Registrar sismo").click()
         inicio = time.monotonic()
-        expect(pagina.get_by_text("Pendiente de medir tras el sismo").first).to_be_visible()
+        # «Cerrar sismo» y la lista de pendientes solo existen con el evento ya abierto.
+        expect(pagina.get_by_role("button", name="Cerrar sismo")).to_be_visible()
+        expect(pagina.get_by_role("list", name="Sin medir después del sismo").get_by_text(TORRE)).to_be_visible()
         visto["tras_sismo"] = api.get(f"/api/edificios/{torre['id']}").json()["estado"]
         paso("3-sismo-registrado-pendiente")
         nodo_local.reiniciar(nodo_local.ProveedorSintetico("rojo"))
