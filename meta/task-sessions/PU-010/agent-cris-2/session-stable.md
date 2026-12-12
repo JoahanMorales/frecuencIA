@@ -2,4 +2,4 @@ Agent: cris-2
 Session: stable
 Started: 1797079134
 Harness: claude-code
-Model: claude-opus-5-5
+Model: claude-sonnet-5-5
