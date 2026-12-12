@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { reiniciarDatosParaPruebas } from "../../lib/datos";
+import { separarEncimados } from "./marcador";
 import {
   crearFetchDoble,
   EDIFICIO_SIN_LINEA_BASE,
@@ -168,4 +169,19 @@ test("elementos_simulados_llevan_la_palabra_simulado", async () => {
   expect(within(lista).getAllByRole("listitem")[1].textContent).toContain("simulado");
   expect(within(lista).getAllByRole("listitem")[0].textContent).not.toContain("simulado");
   screen.getByRole("button", { name: /Edificio simulado 07.*simulado/ });
+});
+
+test("dos_edificios_en_el_mismo_punto_no_se_tapan", () => {
+  const d = separarEncimados(
+    [
+      { id: "a", x: 100, y: 100 },
+      { id: "b", x: 102, y: 101 },
+      { id: "lejos", x: 400, y: 300 },
+    ],
+    44,
+  );
+  const [ax, ay] = d.get("a")!;
+  const [bx, by] = d.get("b")!;
+  expect(Math.hypot(100 + ax - (102 + bx), 100 + ay - (101 + by))).toBeGreaterThanOrEqual(40);
+  expect(d.get("lejos")).toEqual([0, 0]);
 });

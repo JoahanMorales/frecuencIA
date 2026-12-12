@@ -1,12 +1,14 @@
 import { FormaEstadoG } from "../../lib/ui";
 import { anillos, type GeoCdmx } from "./geo";
-import { ordenDeDibujo, type Marcador } from "./marcador";
+import { ordenDeDibujo, separarEncimados, type Marcador } from "./marcador";
 
 // Mapa sin internet: el contorno local de la CDMX en SVG con los edificios encima.
 const CAJA = { oeste: -99.37, este: -98.94, sur: 19.04, norte: 19.6 };
 const COS = Math.cos((19.4 * Math.PI) / 180);
 const W = 900;
 const H = 640;
+// Diámetro del marcador más grande (34 + el aro de 4 por lado) y un poco de aire.
+const SEPARACION = 46;
 
 function proyectar(lon: number, lat: number): [number, number] {
   const ancho = (CAJA.este - CAJA.oeste) * COS;
@@ -24,6 +26,13 @@ export function MapaContorno({
   marcadores: Marcador[];
   alAbrir: (id: string) => void;
 }) {
+  const desplazados = separarEncimados(
+    marcadores.map((m) => {
+      const [x, y] = proyectar(m.lon, m.lat);
+      return { id: m.id, x, y };
+    }),
+    SEPARACION,
+  );
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -45,7 +54,10 @@ export function MapaContorno({
         )),
       )}
       {[...marcadores].sort(ordenDeDibujo).map((m) => {
-        const [x, y] = proyectar(m.lon, m.lat);
+        const [x0, y0] = proyectar(m.lon, m.lat);
+        const [dx, dy] = desplazados.get(m.id) ?? [0, 0];
+        const x = x0 + dx;
+        const y = y0 + dy;
         const t = m.destacado ? 34 : 24;
         return (
           <g
