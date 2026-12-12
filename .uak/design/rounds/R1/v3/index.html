@@ -1,0 +1,620 @@
+<!-- motif: papel picado (papel de china recortado, la artesanía de las fiestas mexicanas) cuelga en banderines sobre el escenario, y sus recortes dibujan lo que mide el producto: el pico del espectro y la torre de tres pisos; todo el banderín se mece apenas con cada golpecito y fuerte con el sismo. -->
+<!--
+Mundo del tema (objetos que toca la gente de IDEA.md):
+  1. Palitos de paleta con pegamento blanco: la torre de 3 pisos, ~35 cm (se dibuja con palitos y puntos de pegamento).
+  2. El tripié con la cámara y las zonas rectangulares marcadas sobre la imagen (una por piso, 3 o más de referencia).
+  3. El golpecito: cinco por pulso, la torre oscila sola entre uno y otro.
+  4. El pico del espectro que se corre a la izquierda cuando baja la frecuencia (Hz).
+  5. El punto «Torre A · maqueta» sobre el contorno de la CDMX, con su semáforo.
+Se usan los cinco: la torre, el tripié con sus zonas, el golpecito, el pico y el punto.
+
+Adaptación de genes que chocan con las reglas de la ronda:
+  - imagery «product screenshot» y stage «real video with a live overlay»: el producto aún no existe y no hay captura ni video reales.
+    Se cumple la regla: el escenario es un dibujo vectorial (SVG) de la torre, el tripié y la mesa, con una capa viva encima
+    (zonas, puntos de seguimiento, mapa, espectro) que se lee como la superposición de una cámara. Nada es un tablero falso de divs.
+  - components «glass»: el vidrio vive en UN solo lugar, las dos fichas de datos sobre el escenario (blanco translúcido con filo
+    fino, sin desenfoque). El resto de la página es papel plano.
+-->
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso Urbano: después del sismo, qué edificio revisar primero</title>
+<meta name="description" content="Pulso Urbano le dice a Protección Civil de la CDMX qué edificios revisar primero después de un sismo, midiendo con una cámara cuánto bajó la frecuencia natural de cada uno.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Spline+Sans:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#F3F1F7;      /* papel */
+  --ink:#241B3E;        /* tinta morada oscura */
+  --purple:#3E108A;     /* marca */
+  --coral:#F2685A;      /* acento de marca */
+  --lav:#D5C9EA;        /* papel de china claro, mesa */
+  --white:#FFFFFF;
+  /* semáforo: solo se usan en el semáforo y en el punto del mapa */
+  --nd:#8C86A3; --ok:#2E9D5B; --warn:#EFB52A; --bad:#D4302F;
+  /* palitos (medios) */
+  --wood:#DDBE8C; --wood-d:#A98150;
+  --mono:'Space Mono',ui-monospace,monospace;
+  --sans:'Spline Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.wrap{width:min(1360px,100% - 8vw);margin-inline:auto}
+
+/* ---------- héroe ---------- */
+.hero{min-height:100vh;min-height:max(100svh,700px);display:flex;flex-direction:column;background:var(--paper)}
+.stage{position:relative;flex:1;min-height:470px;overflow:hidden;font-size:clamp(14px,1.1vw,20px);background:var(--paper)}
+.brand{position:absolute;left:3vw;top:20px;z-index:4;display:flex;align-items:center;gap:10px;font:700 20px/1 var(--mono);text-decoration:none;color:var(--ink)}
+.flags{position:absolute;left:0;top:50px;width:100%;height:190px;z-index:1;pointer-events:none}
+.flags .fl{position:absolute;top:0;transform-origin:50% 0;will-change:transform}
+.flags .str{position:absolute;left:0;top:0}
+.scene{position:absolute;left:0;top:0;width:66%;height:100%;z-index:1}
+.scene svg{width:100%;height:100%;overflow:visible;display:block}
+.cap{position:absolute;left:3vw;top:clamp(162px,11.4vw,214px);z-index:3;font:700 clamp(18px,1.55vw,30px)/1.25 var(--mono);width:12.5em;color:var(--ink)}
+.hud{position:absolute;right:3vw;top:clamp(168px,10.6vw,214px);bottom:26px;width:min(38vw,720px);display:grid;grid-template-columns:.8fr 1.2fr;gap:12px;z-index:3}
+.card{background:rgba(255,255,255,.74);border:1.5px solid rgba(62,16,138,.6);border-radius:3px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.card h2{font:700 1em/1.2 var(--mono);margin:0;max-width:none;letter-spacing:0}
+.map{flex:1;min-height:0;display:flex;justify-content:center}
+.map svg{height:100%;max-height:100%;width:auto;max-width:100%}
+.who{display:flex;flex-direction:column;gap:4px;line-height:1.3}
+.who b{font:700 1em/1.2 var(--mono)}
+.state{display:flex;align-items:center;gap:8px;margin:0;font-weight:600;line-height:1.25}
+.sw{flex:none;width:14px;height:14px;border-radius:50%;background:var(--st);border:3px solid var(--st)}
+.hud[data-s=gris]{--st:var(--nd)} .hud[data-s=gris] .sw{background:transparent}
+.hud[data-s=verde]{--st:var(--ok)}
+.hud[data-s=rojo]{--st:var(--bad)} .hud[data-s=rojo] .sw{border-radius:2px}
+.note{margin:0;font-size:1em;line-height:1.3;opacity:.85}
+.spec{flex:1;min-height:0;width:100%}
+.legend{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;line-height:1.2}
+.legend span.k{display:inline-flex;align-items:center;gap:6px;margin-right:10px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--purple)}
+.legend i.d{border-top:3px dashed var(--ink);opacity:.7}
+.ill{margin:0;font-weight:600;line-height:1.25}
+#dotring{transform-box:fill-box;transform-origin:center}
+.pulse #dotring{animation:ring .9s ease-out 1}
+@keyframes ring{from{transform:scale(.6);opacity:.9}to{transform:scale(2.2);opacity:0}}
+
+.band{background:var(--paper);padding:clamp(22px,2.4vw,40px) 0 clamp(24px,2.6vw,44px);position:relative;z-index:5}
+.band .wrap{width:calc(100% - 6vw);display:grid;grid-template-columns:1.35fr 1fr;gap:5vw;align-items:end}
+h1{font:700 clamp(30px,3.55vw,76px)/1.08 var(--mono);margin:0;max-width:16em;text-wrap:balance;letter-spacing:-.01em}
+.lede{font-size:clamp(18px,1.35vw,24px);line-height:1.45;margin:0 0 18px;max-width:34em}
+.actions{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:50px;padding:0 24px;background:var(--purple);color:var(--paper);font:600 17px/1 var(--sans);text-decoration:none;border-radius:3px;border:2px solid var(--purple)}
+.btn:hover{background:var(--ink);border-color:var(--ink)}
+.link{font:600 17px/1.2 var(--sans);color:var(--purple);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+
+/* entrada del héroe (única orquestación) */
+.js .scene svg{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+.js .hud{animation:rise .8s .3s cubic-bezier(.2,.7,.2,1) both}
+.js .cap{animation:fade .6s .5s both}
+.js .band h1,.js .band .col{animation:rise .7s .15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- secciones ---------- */
+section{padding:clamp(64px,7vw,120px) 0}
+h2{font:700 clamp(28px,3vw,52px)/1.1 var(--mono);margin:0 0 20px;max-width:14em;text-wrap:balance}
+.how .wrap{display:grid;grid-template-columns:minmax(280px,.75fr) 1.6fr;gap:6vw;align-items:start}
+.how .head{position:sticky;top:40px}
+.how .head p{max-width:24em;margin:0}
+.step{display:grid;grid-template-columns:76px 1fr 160px;gap:28px;padding:30px 0;border-top:2px solid var(--ink);align-items:start}
+.step:last-child{border-bottom:2px solid var(--ink)}
+.num{font:700 46px/1 var(--mono);color:var(--purple)}
+.step h3{font:600 clamp(20px,1.6vw,26px)/1.25 var(--sans);margin:0 0 8px}
+.step p{margin:0;max-width:40em}
+.step svg{width:160px;height:100px;color:var(--purple)}
+
+.sem{background:var(--purple);color:var(--paper)}
+.sem .wrap{display:grid;grid-template-columns:minmax(280px,.8fr) 1.5fr;gap:6vw;align-items:start}
+.sem p{max-width:28em}
+.sem .fine{font-weight:600;margin-top:28px;border-top:2px solid var(--paper);padding-top:16px}
+.row{display:grid;grid-template-columns:56px 1fr;gap:20px;padding:22px 0;border-top:1px solid rgba(255,255,255,.4)}
+.row:last-child{border-bottom:1px solid rgba(255,255,255,.4)}
+.row svg{width:44px;height:44px}
+.row ul{list-style:none;margin:0 0 6px;padding:0}
+.row li,.row .lbl{font:700 clamp(19px,1.7vw,26px)/1.3 var(--mono)}
+.row p{margin:0;opacity:.92}
+
+.es .wrap{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:start}
+.aviso{border:2px solid var(--ink);padding:26px 28px;font:700 clamp(19px,1.7vw,26px)/1.4 var(--mono);margin:0;background:var(--white)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:0}
+.cols h3{font:700 22px/1.2 var(--mono);margin:0 0 14px}
+.cols ul{margin:0;padding:0;list-style:none}
+.cols li{padding:12px 0;border-top:2px solid var(--ink)}
+.pilot{grid-column:1/-1;margin:8px 0 0;max-width:46em}
+
+.who-s dl{margin:0}
+.who-s .p{display:grid;grid-template-columns:minmax(260px,.6fr) 1.4fr;gap:32px;padding:24px 0;border-top:2px solid var(--ink)}
+.who-s .p:last-child{border-bottom:2px solid var(--ink)}
+.who-s dt{font:700 clamp(20px,1.7vw,26px)/1.25 var(--mono)}
+.who-s dd{margin:0;font-size:18px}
+.who-s .wrap > h2{margin-bottom:36px}
+
+.end{background:var(--lav)}
+.end .wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:6vw;align-items:end}
+.end h2{font-size:clamp(32px,4.2vw,72px);max-width:11em;margin:0}
+.end p{margin:0 0 20px;max-width:28em}
+footer{background:var(--ink);color:var(--paper);padding:34px 0}
+footer .wrap{display:grid;grid-template-columns:auto 1fr;gap:6vw;align-items:start}
+footer b{font:700 18px/1.3 var(--mono)}
+footer p{margin:0;max-width:52em}
+
+@media (max-width:1100px){
+  .band .wrap,.how .wrap,.sem .wrap,.es .wrap,.end .wrap,footer .wrap{grid-template-columns:1fr}
+  .how .head{position:static}
+  .step{grid-template-columns:60px 1fr}
+  .step svg{display:none}
+  .who-s .p{grid-template-columns:1fr;gap:6px}
+}
+@media (max-width:900px){
+  .hero{min-height:0}
+  .stage{display:flex;flex-direction:column;min-height:0;padding-bottom:20px}
+  .brand{position:relative;left:auto;top:auto;margin:18px 5vw 0}
+  .flags{position:relative;top:0;height:130px;margin-top:6px}
+  .cap{position:relative;left:auto;top:auto;width:auto;margin:0 5vw 10px;font-size:17px;min-height:2.6em}
+  .scene{position:relative;width:100%;height:80vw;overflow:hidden;order:4}
+  .scene svg{position:absolute;bottom:0;left:-43vw;width:200vw;max-width:none;height:112vw}
+  .brand{order:1}.flags{order:2}.cap{order:3}.hud{order:5}
+  .hud{position:relative;right:auto;top:auto;bottom:auto;width:90vw;margin:8px 5vw 0;grid-template-columns:1fr;font-size:15px}
+  .map{height:200px;flex:none}
+  .spec{height:110px;flex:none}
+  .band .wrap{gap:20px}
+  h1{max-width:none}
+  .cols{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .step{grid-template-columns:1fr;gap:10px}
+  .num{font-size:36px}
+  .row{grid-template-columns:44px 1fr;gap:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .scene svg,.js .hud,.js .cap,.js .band h1,.js .band .col{animation:none}
+  .pulse #dotring{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="inicio">
+  <div class="stage" id="stage" aria-label="Ilustración de la demostración: una torre de palitos de paleta recibe golpecitos, se mide, se sacude y se vuelve a medir; su punto cambia de color en el mapa de la CDMX.">
+    <a class="brand" href="#inicio" aria-label="Pulso Urbano">
+      <svg width="18" height="24" viewBox="0 0 18 24" aria-hidden="true"><g fill="#3E108A"><rect x="1" y="1" width="16" height="5" rx="2.5"/><rect x="1" y="9.5" width="16" height="5" rx="2.5"/><rect x="1" y="18" width="16" height="5" rx="2.5"/></g></svg>
+      Pulso Urbano
+    </a>
+
+    <div class="flags" id="flags" aria-hidden="true"></div>
+
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMax meet">
+        <!-- mesa -->
+        <rect x="-3000" y="440" width="7000" height="400" fill="#D5C9EA"/>
+        <rect x="-3000" y="440" width="7000" height="3" fill="#3E108A" opacity=".35"/>
+
+        <!-- tripié y cámara -->
+        <g stroke="#241B3E" stroke-linecap="round" fill="none">
+          <path d="M108 342 L66 502 M108 342 L108 512 M108 342 L150 502" stroke-width="6"/>
+        </g>
+        <rect x="94" y="334" width="28" height="14" rx="3" fill="#241B3E"/>
+        <rect x="64" y="282" width="98" height="56" rx="7" fill="#241B3E"/>
+        <rect x="82" y="270" width="30" height="14" rx="3" fill="#241B3E"/>
+        <circle cx="166" cy="310" r="19" fill="#241B3E"/>
+        <circle cx="166" cy="310" r="11" fill="#3E108A"/>
+        <circle cx="166" cy="310" r="4" fill="#D5C9EA"/>
+        <!-- campo de visión -->
+        <path d="M184 304 L316 170 M184 316 L316 420" stroke="#3E108A" stroke-width="2" stroke-dasharray="7 6" opacity=".5" fill="none"/>
+
+        <!-- zonas de referencia (fijas, fuera de la plataforma) -->
+        <g fill="rgba(62,16,138,.07)" stroke="#3E108A" stroke-width="2.5" stroke-dasharray="7 5">
+          <rect x="196" y="452" width="86" height="44"/>
+          <rect x="592" y="452" width="86" height="44"/>
+        </g>
+
+        <!-- torre -->
+        <g id="tower">
+          <rect x="262" y="84" width="0" height="0"/>
+          <ellipse cx="420" cy="437" rx="132" ry="4" fill="#3E108A" opacity=".18"/>
+          <rect x="296" y="424" width="248" height="14" rx="4" fill="#C9A56F" stroke="#A98150" stroke-width="1.2"/>
+          <g id="f1"></g><g id="f2"></g><g id="f3"></g>
+        </g>
+
+        <!-- zonas por piso (fijas sobre la imagen) -->
+        <g fill="rgba(62,16,138,.06)" stroke="#3E108A" stroke-width="2.5" stroke-dasharray="7 5">
+          <rect x="314" y="170" width="212" height="82"/>
+          <rect x="314" y="254" width="212" height="82"/>
+          <rect x="314" y="338" width="212" height="82"/>
+        </g>
+        <g font-family="Spline Sans" font-weight="600" font-size="18" fill="#3E108A">
+          <text x="534" y="226">Piso 3</text>
+          <text x="534" y="310">Piso 2</text>
+          <text x="534" y="394">Piso 1</text>
+        </g>
+
+        <!-- palito golpeador -->
+        <g id="tap">
+          <g transform="rotate(-4 700 182)"><rect x="548" y="178" width="150" height="9" rx="4.5" fill="#3E108A"/>
+          <rect x="534" y="173" width="22" height="19" rx="8" fill="#241B3E"/></g>
+        </g>
+        <g id="hit" stroke="#F2685A" stroke-width="3" stroke-linecap="round" opacity="0">
+          <path d="M512 160 L506 150 M520 164 L520 150 M526 172 L536 164"/>
+        </g>
+      </svg>
+    </div>
+
+    <p class="cap" id="cap" role="status" aria-live="off">Cámara y zonas listas</p>
+
+    <div class="hud" id="hud" data-s="gris">
+      <section class="card" aria-label="Mapa">
+        <div class="map">
+          <svg viewBox="0 0 100 130" role="img" aria-label="Esquema del contorno de la CDMX con el punto de la Torre A, maqueta">
+            <path d="M52 3 L62 7 L72 15 L70 25 L77 33 L74 43 L83 51 L91 61 L88 71 L82 79 L87 89 L80 99 L84 109 L76 119 L66 125 L52 127 L40 121 L30 125 L20 117 L16 105 L24 97 L18 89 L10 77 L14 65 L8 55 L16 45 L26 41 L30 31 L40 23 L44 13 Z" fill="#E7DFF4" stroke="#241B3E" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M44 13 L52 30 L48 48 M26 41 L48 48 L74 43 M48 48 L50 70 L82 79 M50 70 L40 96 L24 97 M40 96 L52 127" fill="none" stroke="#241B3E" stroke-width=".7" opacity=".28"/>
+            <circle id="dotring" cx="52" cy="66" r="6" fill="none" stroke="#8C86A3" stroke-width="1.6"/>
+            <circle id="dot" cx="52" cy="66" r="5" fill="#8C86A3" stroke="#fff" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="who">
+          <b>Torre A · maqueta</b>
+          <p class="state"><span class="sw"></span><span id="stxt">Sin línea base</span></p>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Vibración y espectro">
+        <h2>Piso 3</h2>
+        <svg id="wave" viewBox="0 0 300 56" width="100%" height="44" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="28" x2="300" y2="28" stroke="#241B3E" stroke-width="1" opacity=".3"/>
+          <path id="wp" d="" fill="none" stroke="#3E108A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <svg class="spec" id="spec" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="112" x2="300" y2="112" stroke="#241B3E" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+          <path id="sb" d="" fill="none" stroke="#241B3E" stroke-width="2" stroke-dasharray="6 5" opacity=".7" vector-effect="non-scaling-stroke"/>
+          <path id="sl" d="" fill="rgba(62,16,138,.16)" stroke="#3E108A" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <line id="mk" x1="0" y1="112" x2="0" y2="20" stroke="#F2685A" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <p class="legend"><span><span class="k"><i class="d"></i>antes</span><span class="k"><i></i>después</span></span><span>frecuencia</span></p>
+        <p class="ill">Ilustración del método, no una medición</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h1>Después del sismo, qué edificio revisar primero</h1>
+      <div class="col">
+        <p class="lede">Una cámara mide cuánto bajó la frecuencia de cada edificio frente a su estado sano.</p>
+        <div class="actions">
+          <a class="btn" href="#/mapa">Abrir el centro de mando</a>
+          <a class="link" href="#pasos">Ver cómo se toma el pulso</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="how" id="pasos">
+  <div class="wrap">
+    <div class="head">
+      <h2>Así se toma el pulso a una torre</h2>
+      <p>Cinco golpecitos, una ventana de 20 s y una frecuencia. El mismo procedimiento antes y después del sismo.</p>
+    </div>
+    <div>
+      <article class="step">
+        <div class="num">1</div>
+        <div>
+          <h3>Marca las zonas y abre el centro de mando</h3>
+          <p>Apuntas la cámara y dibujas una zona por piso y tres o más de referencia. El nodo avisa si la cámara, la luz y los cuadros por segundo alcanzan. En el mapa, un edificio sin línea base queda en gris: «Sin línea base».</p>
+        </div>
+        <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <g stroke-dasharray="6 4"><rect x="46" y="8" width="68" height="24"/><rect x="46" y="36" width="68" height="24"/><rect x="46" y="64" width="68" height="24"/><rect x="4" y="72" width="26" height="16"/><rect x="130" y="72" width="26" height="16"/></g>
+        </svg>
+      </article>
+      <article class="step">
+        <div class="num">2</div>
+        <div>
+          <h3>Toma el pulso con cinco golpecitos</h3>
+          <p>Pulsas «Tomar pulso» y golpeas la torre cinco veces, dejándola oscilar sola entre uno y otro. Ves la vibración de cada piso, el espectro y el resultado con su incertidumbre. Si alguien mueve el tripié, la curva compensada conserva el pico del edificio.</p>
+        </div>
+        <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 50 C10 50 12 20 18 20 S26 80 32 78 S38 40 44 42 S50 62 54 60 S58 50 62 50 H66 C70 50 72 24 78 24 S86 76 92 74 S98 42 104 44 S110 60 114 58 S118 50 122 50 H126 C130 50 132 32 136 34 S142 66 146 64 S152 50 156 50"/>
+        </svg>
+      </article>
+      <article class="step">
+        <div class="num">3</div>
+        <div>
+          <h3>Registra el sismo y vuelve a medir</h3>
+          <p>Con «Registrar sismo» todos pasan a gris: «Pendiente de medir tras el sismo». Sacudes y dañas la torre y tomas el pulso otra vez: la frecuencia cae en la gráfica de antes y después, el punto cambia de color sin recargar y la lista de prioridad se reordena.</p>
+        </div>
+        <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 88 H154" stroke-width="2"/>
+          <path d="M70 88 C90 88 96 84 102 56 C106 36 110 30 112 30 C114 30 118 36 122 56 C128 84 134 88 154 88" stroke-dasharray="6 5" opacity=".6"/>
+          <path d="M6 88 C26 88 32 84 38 56 C42 36 46 30 48 30 C50 30 54 36 58 56 C64 84 70 88 90 88"/>
+        </svg>
+      </article>
+      <article class="step">
+        <div class="num">4</div>
+        <div>
+          <h3>Abre el informe para Protección Civil</h3>
+          <p>Sale la orden de inspección con el porqué de cada edificio en lenguaje llano, las cifras con su origen y el aviso de tamizaje. Queda listo para imprimir.</p>
+        </div>
+        <svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M50 6 H100 L116 22 V94 H50 Z"/><path d="M100 6 V22 H116"/>
+          <path d="M60 40 H106 M60 54 H106 M60 68 H92"/>
+        </svg>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sem" id="semaforo">
+  <div class="wrap">
+    <div>
+      <h2>El color es el que se midió</h2>
+      <p>El centro de mando pinta lo que sale de la medición y no lo fuerza. Si la caída da amarillo, es amarillo. Cada estado lleva texto y forma además del color.</p>
+      <p class="fine">Umbrales de demostración, sin calibrar. Una medición imprecisa queda en gris, nunca en verde.</p>
+    </div>
+    <div>
+      <div class="row">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="15" fill="none" stroke="#CFC8E0" stroke-width="5"/></svg>
+        <div>
+          <ul><li>«Sin línea base»</li><li>«Pendiente de medir tras el sismo»</li><li>«Medición no concluyente»</li></ul>
+          <p>Todavía no hay una medición confiable que comparar.</p>
+        </div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="#2E9D5B"/></svg>
+        <div><p class="lbl">«Sin cambio medible»</p><p>La caída de frecuencia es menor a 5 % o no supera la incertidumbre.</p></div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4 L41 38 H3 Z" fill="#EFB52A" stroke="#EFB52A" stroke-width="3" stroke-linejoin="round"/></svg>
+        <div><p class="lbl">«Revisar pronto»</p><p>Cae 5 % o más y la caída supera la incertidumbre.</p></div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="5" width="34" height="34" rx="3" fill="#D4302F"/></svg>
+        <div><p class="lbl">«Revisar primero»</p><p>Cae más de 15 % aun descontando la incertidumbre.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="es" id="alcance">
+  <div class="wrap">
+    <div>
+      <h2>Tamizaje, no certificado</h2>
+      <p class="aviso">Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Qué es</h3>
+        <ul>
+          <li>Una lista que ordena qué edificios revisar primero.</li>
+          <li>Un prototipo que demuestra el principio en una torre a escala de palitos de paleta, excitada a mano.</li>
+          <li>Un nodo del que solo salen números: no guarda ni sube video.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Qué no es</h3>
+        <ul>
+          <li>Un certificado de que un edificio sea seguro.</li>
+          <li>Un reemplazo del ingeniero estructural.</li>
+          <li>Una medición ya probada en edificios reales con cámaras existentes: eso lo validaría el piloto.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="who-s" id="para-quien">
+  <div class="wrap">
+    <h2>Para quién es</h2>
+    <dl>
+      <div class="p"><dt>Coordinadora de Protección Civil</dt><dd>Saber a dónde mandar primero a los pocos ingenieros que tiene, minutos después de un sismo.</dd></div>
+      <div class="p"><dt>Operador del nodo</dt><dd>Tomar el pulso de un edificio sin instalar nada y saber si la medición fue buena.</dd></div>
+      <div class="p"><dt>Ingeniero estructural</dt><dd>Ver qué cambió, cuánto y con qué confianza, sin que el sistema finja un diagnóstico.</dd></div>
+      <div class="p"><dt>Jefa de Gobierno y su equipo</dt><dd>Entender la idea sin tecnicismos y verla funcionar.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="end" id="cierre">
+  <div class="wrap">
+    <h2>Le tomamos el pulso a los edificios.</h2>
+    <div>
+      <p>Abre el centro de mando y mira el mapa, la lista de prioridad y el informe.</p>
+      <a class="btn" href="#/mapa">Abrir el centro de mando</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Pulso Urbano</b>
+    <p>Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural. Prototipo de demostración a escala; las gráficas de esta página son ilustraciones del método, no mediciones.</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+document.documentElement.classList.add('js');
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const T=14, STILL=12.05;
+const TA=[1.0,1.9,2.8,3.7,4.6], TB=[8.3,9.15,10.0,10.85,11.7];
+const fA=2.6, fB=1.85, pA=196, pB=122;
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---- torre de palitos ---- */
+function rr(x,y,w,h){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="#DDBE8C" stroke="#A98150" stroke-width="1.2"/>`}
+function vr(x,y,w,h){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" fill="#DDBE8C" stroke="#A98150" stroke-width="1.2"/>`}
+function glue(x,y){return `<circle cx="${x}" cy="${y}" r="3.2" fill="#fff" stroke="#CFC6B6" stroke-width=".8"/>`}
+function floor(yt,dir){
+  const yb=yt+84; let s='';
+  // diagonal
+  const x1=dir>0?344:488, x2=dir>0?488:344;
+  s+=`<line x1="${x1}" y1="${yt+22}" x2="${x2}" y2="${yb-3}" stroke="#A98150" stroke-width="10.5" stroke-linecap="round"/><line x1="${x1}" y1="${yt+22}" x2="${x2}" y2="${yb-3}" stroke="#DDBE8C" stroke-width="8" stroke-linecap="round"/>`;
+  // columnas
+  for(const cx of [329,491]){ s+=vr(cx,yt+16,10,36)+vr(cx,yt+48,10,36); }
+  // cubierta
+  s+=rr(322,yt,98,9)+rr(416,yt,98,9)+rr(322,yt+9,52,9)+rr(370,yt+9,100,9)+rr(466,yt+9,48,9);
+  // pegamento blanco
+  for(const [x,y] of [[334,yt+13],[418,yt+4],[372,yt+13],[468,yt+13],[496,yt+13],[334,yb-3],[496,yb-3],[334,yt+50],[496,yt+50]]) s+=glue(x,y);
+  // uniones aflojadas (aparecen tras el sismo)
+  s+=`<g class="dmg" stroke="#241B3E" stroke-width="1.6" stroke-linecap="round" opacity="0"><path d="M327 ${yt+51} l12 -2 M489 ${yt+51} l12 2 M368 ${yt+9} l0 9 M468 ${yt+9} l0 9"/></g>`;
+  // puntos de seguimiento
+  for(const x of [352,420,488]) s+=`<circle cx="${x}" cy="${yt+9}" r="4" fill="#F2685A" stroke="#fff" stroke-width="1.8"/>`;
+  return s;
+}
+$('f3').innerHTML=floor(172,1);
+$('f2').innerHTML=floor(256,-1);
+$('f1').innerHTML=floor(340,1);
+const dmgs=[...document.querySelectorAll('.dmg')];
+const fTr=(yb,dxb,dxt)=>{const k=(dxt-dxb)/84;return `matrix(1 0 ${-k.toFixed(5)} 1 ${(dxb+k*yb).toFixed(3)} 0)`};
+
+/* ---- papel picado ---- */
+const flagsBox=$('flags');
+let flagEls=[];
+const HOLES=[
+ 'M0 16 L15 38 L0 60 L-15 38 Z M0 26 L7 38 L0 50 L-7 38 Z M-23 18 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M23 18 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M-23 58 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M23 58 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0',
+ 'M-25 66 C-14 66 -10 61 -6 42 C-3 26 -1 18 0 18 C1 18 3 26 6 42 C10 61 14 66 25 66 Z M-20 14 h7 v5 h-7 Z M13 14 h7 v5 h-7 Z',
+ 'M-15 14 h30 v14 h-30 Z M-15 32 h30 v14 h-30 Z M-15 50 h30 v14 h-30 Z M-26 24 h6 v6 h-6 Z M20 24 h6 v6 h-6 Z M-26 56 h6 v6 h-6 Z M20 56 h6 v6 h-6 Z'
+];
+const BODY='M-33 0 H33 V76 L27.5 88 L22 76 L16.5 88 L11 76 L5.5 88 L0 76 L-5.5 88 L-11 76 L-16.5 88 L-22 76 L-27.5 88 L-33 76 Z';
+function buildFlags(){
+  const W=flagsBox.clientWidth||innerWidth, H=flagsBox.clientHeight||190;
+  const fs=W<600?.72:W>1600?1.15:.95;
+  const gap=84*fs, n=Math.ceil((W+20)/gap)+1;
+  let s=`<svg class="str" width="${W}" height="40" viewBox="0 0 ${W} 40"><path d="M-10 10 Q${W/2} 26 ${W+10} 10" fill="none" stroke="#241B3E" stroke-width="1.6" opacity=".55"/></svg>`;
+  const cols=['#3E108A','#CDBDE8'];
+  for(let i=0;i<n;i++){
+    const x=gap*.5+i*gap-6, u=(x+10)/(W+20), y=10+16*2*u*(1-u)*.5*2/2*1;
+    const yy=10+16*u*(1-u)*2;
+    const col=cols[i%2], dk=i%2?'#B7A4DB':'#2A0B63';
+    s+=`<svg class="fl" data-i="${i}" style="left:${(x-33*fs).toFixed(1)}px;top:${(yy-1).toFixed(1)}px" width="${(66*fs).toFixed(1)}" height="${(92*fs).toFixed(1)}" viewBox="-33 -2 66 92"><path d="${BODY} ${HOLES[i%3]}" fill="${col}" fill-rule="evenodd"/><rect x="-33" y="-2" width="66" height="7" fill="${dk}"/></svg>`;
+  }
+  flagsBox.innerHTML=s;
+  flagEls=[...flagsBox.querySelectorAll('.fl')];
+}
+
+/* ---- modelo del ciclo ---- */
+function tapSum(t,list,f,amp){let s=0;for(const ti of list){const tau=t-ti;if(tau>0)s+=amp*Math.exp(-3.4*tau)*Math.sin(2*Math.PI*f*tau);}return s}
+const qEnv=t=>{const u=(t-6.2)/1.8;return u<=0||u>=1?0:Math.sin(Math.PI*u)};
+const topDisp=t=>tapSum(t,TA,fA,4.2)+tapSum(t,TB,fB,4.6)+5*qEnv(t)*Math.sin(2*Math.PI*2.3*t);
+const count=(t,l)=>l.filter(x=>x<=t).length;
+function strike(t){let m=0;for(const ti of [...TA,...TB]){const tau=t-ti;let s=0;
+  if(tau>-.25&&tau<=0)s=ease((tau+.25)/.25); else if(tau>0&&tau<=.1)s=1; else if(tau>.1&&tau<.35)s=1-ease((tau-.1)/.25);
+  m=Math.max(m,s);}return m}
+function hitOp(t){let m=0;for(const ti of [...TA,...TB]){const tau=t-ti;if(tau>0&&tau<.25)m=Math.max(m,1-tau/.25);}return m}
+
+const gauss=(x,p,w,h)=>h*Math.exp(-Math.pow((x-p)/w,2));
+const base=x=>4+3*Math.sin(x*.045+1)+2*Math.sin(x*.11);
+function curve(p,w,h){
+  let d='';
+  for(let x=0;x<=300;x+=5){
+    const v=base(x)+gauss(x,p,w,h)+gauss(x,p*1.62,14,h*.12);
+    d+=(x?'L':'M')+x+' '+(112-v).toFixed(1);
+  }
+  return d;
+}
+const peakY=(p,h)=>112-(base(p)+gauss(p,p,1,h)+gauss(p,p*1.62,14,h*.12));
+function wavePath(t){
+  let d='';const N=64,W=4.6;
+  for(let i=0;i<=N;i++){
+    const tt=t-W+W*i/N; const v=tt<0?0:topDisp(tt);
+    const y=28-clamp(v*4.6,-25,25);
+    d+=(i?'L':'M')+(i/N*300).toFixed(1)+' '+y.toFixed(1);
+  }
+  return d;
+}
+
+const CAPS=[
+ [0,'Cámara y zonas listas'],
+ [1.0,n=>`Tomando el pulso: golpecito ${n} de 5`],
+ [5.15,'Línea base guardada'],
+ [6.0,'Sismo registrado'],
+ [8.1,n=>n?`Midiendo de nuevo: golpecito ${n} de 5`:'Midiendo de nuevo'],
+ [11.9,'La frecuencia bajó']
+];
+let last={cap:'',s:'',};
+const cap=$('cap'),hud=$('hud'),stxt=$('stxt'),dot=$('dot'),ring=$('dotring');
+const COL={gris:'#8C86A3',verde:'#2E9D5B',rojo:'#D4302F'};
+function stateAt(t){
+  if(t<5.2)return['gris','Sin línea base'];
+  if(t<6.0)return['verde','Sin cambio medible'];
+  if(t<11.9)return['gris','Pendiente de medir tras el sismo'];
+  return['rojo','Revisar primero'];
+}
+const sb=$('sb'),sl=$('sl'),mk=$('mk'),wp=$('wp'),tw=$('tower'),tap=$('tap'),hit=$('hit');
+const f1=$('f1'),f2=$('f2'),f3=$('f3');
+
+function render(t){
+  const q=qEnv(t), lean=ease((t-7.2)/.8);
+  const top=topDisp(t);
+  const d3=top+2.4*lean, d2=.62*top+1.4*lean, d1=.28*top+.5*lean;
+  f1.setAttribute('transform',fTr(424,0,d1));
+  f2.setAttribute('transform',fTr(340,d1,d2));
+  f3.setAttribute('transform',fTr(256,d2,d3));
+  tw.setAttribute('transform',`translate(${(3.2*q*Math.sin(2*Math.PI*6*t)).toFixed(2)} 0)`);
+  const dm=t>7.6?1:0; dmgs.forEach(g=>g.setAttribute('opacity',dm));
+  tap.setAttribute('transform',`translate(${(-14*strike(t)).toFixed(2)} 0)`);
+  hit.setAttribute('opacity',hitOp(t).toFixed(2));
+  // papel picado
+  for(const g of flagEls){
+    const i=+g.dataset.i;
+    const a=(1.4+.5*Math.sin(i))*Math.sin(2*Math.PI*(t*.45+i*.31))+ (top*.55) + 7*q*Math.sin(2*Math.PI*(1.5*t+i*.25));
+    g.style.transform=`rotate(${a.toFixed(2)}deg)`;
+  }
+  // onda
+  wp.setAttribute('d',wavePath(t));
+  // espectro
+  const nA=count(t,TA), nB=count(t,TB);
+  let liveOp=1, p=pA, w=24, h=84*(.16+.168*nA);
+  if(t>=5.2){ h=84; w=11; }
+  if(t>=6.0){ liveOp=1-ease((t-6.0)/.4); }
+  if(t>=8.3){ liveOp=ease((t-8.3)/.3); p=pA+(pB-pA)*ease((t-8.3)/3.6); w=24-2.6*nB; h=84*(.16+.168*nB); if(nB>=5){w=11;h=84;p=pB+(p-pB)*0} }
+  else if(t<5.2){ w=24-2.6*nA; }
+  const showBefore=t>=5.2;
+  sb.setAttribute('d',curve(pA,11,84)); sb.setAttribute('opacity',showBefore?.7:0);
+  sl.setAttribute('d',curve(p,w,Math.max(h,1))); sl.setAttribute('opacity',liveOp.toFixed(2));
+  const mkOn=liveOp>.05&&h>14;
+  mk.setAttribute('x1',p);mk.setAttribute('x2',p);mk.setAttribute('y2',peakY(p,h).toFixed(1)-6);
+  mk.setAttribute('opacity',mkOn?liveOp.toFixed(2):0);
+  // caption y estado
+  let c=CAPS[0][1];
+  for(const [t0,v] of CAPS){ if(t>=t0) c=typeof v==='function'?v(t<8?Math.max(nA,1):nB):v; }
+  if(c!==last.cap){cap.textContent=c;last.cap=c}
+  const [s,txt]=stateAt(t);
+  if(s!==last.s){
+    last.s=s; hud.dataset.s=s; stxt.textContent=txt;
+    dot.setAttribute('fill',COL[s]); ring.setAttribute('stroke',COL[s]);
+    if(s==='gris'&&txt.startsWith('Sin')){dot.setAttribute('fill','#F3F1F7');dot.setAttribute('stroke',COL.gris);dot.setAttribute('stroke-width','3')}
+    else if(s==='gris'){dot.setAttribute('fill','#F3F1F7');dot.setAttribute('stroke',COL.gris);dot.setAttribute('stroke-width','3')}
+    else{dot.setAttribute('stroke','#fff');dot.setAttribute('stroke-width','1.6')}
+    hud.classList.remove('pulse'); void hud.offsetWidth; hud.classList.add('pulse');
+  }
+}
+
+buildFlags();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){ render(STILL); }
+else{
+  let t0=performance.now(), lastF=0;
+  const loop=now=>{
+    if(!document.hidden && now-lastF>=33){ lastF=now; render(((now-t0)/1000)%T); }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{buildFlags();if(reduce)render(STILL)},120)});
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{buildFlags();if(reduce)render(STILL)});
+})();
+</script>
+</body>
+</html>
