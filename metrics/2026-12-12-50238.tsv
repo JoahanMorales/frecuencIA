@@ -9,6 +9,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797083714	next	-	0	-	14575	devmoraless-1	claude-code
 1797083727	status	PU-015	0	-	6522	devmoraless-1	claude-code
 1797083751	claim	PU-015	0	-	19606	devmoraless-1	claude-code
@@ -157,3 +158,24 @@
 1797091223	status	-	0	-	11765	devmoraless-2	claude-code
 1797091235	status	PU-024	0	-	11851	devmoraless-2	claude-code
 1797091241	status	PU-028	0	-	4978	devmoraless-2	claude-code
+1797091321	review	PU-028	0	-	43454	devmoraless-2	claude-code
+1797091340	status	-	0	-	8540	devmoraless-2	claude-code
+1797091345	status	PU-024	0	-	5103	devmoraless-2	claude-code
+1797091351	status	PU-028	0	-	4801	devmoraless-2	claude-code
+1797091402	wait	PU-024	4	-	544665	devmoraless-1	claude-code
+1797091449	status	-	0	-	8011	devmoraless-2	claude-code
+1797091460	status	PU-024	0	-	10926	devmoraless-2	claude-code
+1797091465	status	PU-028	0	-	3836	devmoraless-2	claude-code
+1797091564	status	-	0	-	8365	devmoraless-2	claude-code
+1797091574	status	PU-024	0	-	10304	devmoraless-2	claude-code
+1797091579	status	PU-028	0	-	4039	devmoraless-2	claude-code
+1797091678	status	-	0	-	8169	devmoraless-2	claude-code
+1797091683	status	PU-024	0	-	5028	devmoraless-2	claude-code
+1797091688	status	PU-028	0	-	4306	devmoraless-2	claude-code
+1797091793	status	-	0	-	14009	devmoraless-2	claude-code
+1797091799	status	PU-024	0	-	5529	devmoraless-2	claude-code
+1797091809	status	PU-028	0	-	10098	devmoraless-2	claude-code
+1797091909	status	-	0	-	9272	devmoraless-2	claude-code
+1797091914	status	PU-024	0	-	4814	devmoraless-2	claude-code
+1797091919	status	PU-028	0	-	4329	devmoraless-2	claude-code
+1797091949	wait	PU-024	4	-	540663	devmoraless-1	claude-code
