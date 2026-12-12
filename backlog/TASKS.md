@@ -13,3 +13,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - La ficha compara contra la medicion que uso el semaforo (calculado_con), no la ultima del historial
 - **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/ficha`
+
+## PU-031 · Con un sismo abierto, el resultado de Tomar pulso no ofrece «Guardar como línea base» como botón primario (un clic por error borra la comparación en plena demo) (follow-up of PU-022)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** PU-022
+- **Follow-up of:** PU-022
+- **Paths:** web/src/features/medicion/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Con un sismo abierto, el resultado de Tomar pulso no ofrece «Guardar como línea base» como botón primario (un clic por error borra la comparación en plena demo)
+- **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/medicion`

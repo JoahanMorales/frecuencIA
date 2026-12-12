@@ -25,3 +25,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797089693 | PU-030 | follow-up of PU-021 by cris-devin: La ficha compara contra la medicion que uso el semaforo (calculado_con), no la ultima del historial | Why: same Paths, no scope change
 - 1797089898 | PU-030 | el renglon del historial envuelve la cifra en un span | Why: la prueba existente se_actualiza_sola busca la cifra exacta y ahora la da el historial; la comparacion cambia al llegar estado
 - 1797090892 | PU-028 | sin skips: la prueba construye la web e instala Chromium si faltan | Why: done rechaza pytest.skip y el CI no trae Chromium
+- 1797090907 | PU-031 | follow-up of PU-022 by cris-devin: Con un sismo abierto, el resultado de Tomar pulso no ofrece «Guardar como línea base» como botón primario (un clic por error borra la comparación en plena demo) | Why: same Paths, no scope change
