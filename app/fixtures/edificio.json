@@ -1,0 +1,24 @@
+{
+  "nombre": "Torre de prueba · maqueta",
+  "tipo_uso": "otro",
+  "pisos": 3,
+  "lat": 19.4326,
+  "lon": -99.1332,
+  "es_maqueta": true,
+  "demo_data": true,
+  "id": "edi-prueba-a",
+  "linea_base_id": null,
+  "estado": {
+    "edificio_id": "edi-prueba-a",
+    "color": "gris",
+    "caida_pct": null,
+    "u_pct": null,
+    "texto": "Sin línea base",
+    "nota": null,
+    "prioridad": null,
+    "calculado_con": {
+      "linea_base_id": null,
+      "medicion_id": null
+    }
+  }
+}

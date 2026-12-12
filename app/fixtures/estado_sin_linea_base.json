@@ -1,0 +1,13 @@
+{
+  "edificio_id": "edi-prueba-a",
+  "color": "gris",
+  "caida_pct": null,
+  "u_pct": null,
+  "texto": "Sin línea base",
+  "nota": null,
+  "prioridad": null,
+  "calculado_con": {
+    "linea_base_id": null,
+    "medicion_id": null
+  }
+}
