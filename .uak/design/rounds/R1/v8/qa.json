@@ -1,0 +1,131 @@
+{
+  "1920": {
+    "w": 1920,
+    "gl": true,
+    "overflow": false,
+    "share": 85,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 17,
+    "fps": 59,
+    "longTasks": 0,
+    "heapMB": 10,
+    "texts": 15,
+    "words": 55,
+    "stage": false,
+    "overStage": 0,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.07,
+        0.29,
+        0.25,
+        0.55
+      ],
+      "stage": null,
+      "focal": [
+        0.16,
+        0.42
+      ],
+      "lum": 0.88,
+      "hue": 270,
+      "mass": {
+        "centroid": [
+          0.59,
+          0.56
+        ],
+        "box": [
+          0.15,
+          0.26,
+          0.93,
+          0.85
+        ],
+        "share": 0.11
+      }
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 20,
+    "heavy": false,
+    "dense": false
+  },
+  "1280": {
+    "w": 1280,
+    "gl": true,
+    "overflow": false,
+    "share": 92,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 17,
+    "fps": 59,
+    "longTasks": 0,
+    "heapMB": 10,
+    "texts": 15,
+    "words": 55,
+    "stage": false,
+    "overStage": 0,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.04,
+        0.19,
+        0.31,
+        0.58
+      ],
+      "stage": null,
+      "focal": [
+        0.18,
+        0.39
+      ],
+      "lum": 0.88,
+      "hue": 270
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 20,
+    "heavy": false,
+    "dense": false
+  },
+  "390": {
+    "w": 390,
+    "gl": true,
+    "overflow": false,
+    "share": 90,
+    "upscaled": [],
+    "distorted": [],
+    "frameMs": 17,
+    "fps": 59,
+    "longTasks": 0,
+    "heapMB": 10,
+    "texts": 7,
+    "words": 37,
+    "stage": true,
+    "overStage": 0,
+    "overFocal": 0,
+    "sig": {
+      "head": [
+        0.04,
+        0.09,
+        0.88,
+        0.23
+      ],
+      "stage": [
+        0.06,
+        0.59,
+        0.94,
+        1
+      ],
+      "focal": [
+        0.5,
+        0.8
+      ],
+      "lum": 0.88,
+      "hue": 270
+    },
+    "errors": 0,
+    "first": "",
+    "budget_ms": 20,
+    "heavy": false,
+    "dense": false
+  }
+}

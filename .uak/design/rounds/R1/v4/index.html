@@ -1,0 +1,587 @@
+<!-- motif: una torre de palitos de paleta de 3 pisos, dibujada grande, que recibe golpecitos de lápiz, oscila y se afloja, mientras su pico en el espectro se corre a la izquierda y su punto cambia de color sobre el contorno de la CDMX. -->
+<!--
+  Mundo del tema (cosas que toca la gente de IDEA.md):
+  1. el palito de paleta y el pegamento blanco de sus uniones (la torre, dibujada como palitos reales con vetas y gotas de pegamento);
+  2. la cámara en su tripié, con las zonas marcadas sobre la imagen (una por piso y de referencia en la mesa);
+  3. el golpecito (cinco por pulso) y la unidad Hz / el pico del espectro (eje «frecuencia», sin valores medidos);
+  4. el contorno de la CDMX con el punto «Torre A · maqueta» y el semáforo de cuatro estados;
+  5. la orden de inspección impresa (el informe).
+  Se usan 1, 2, 3 y 4 en el héroe; el 5 en el paso 4 de «cómo funciona».
+
+  Genes adaptados (reglas de la ronda mandan):
+  - imagery «type only»: no hay captura real del producto ni se finge una con divs. La página es tipografía y filetes;
+    el único dibujo es el escenario del héroe (gen stage «canvas 2D generative»), un dibujo vectorial generado en canvas.
+  - components «hairline»: filetes de 1 px, sin tarjetas ni sombras; los filetes se dibujan al llegar a la vista (gen motion «scroll»).
+  - Colores del semáforo (gris, verde, amarillo, rojo) viven en tokens aparte y solo se usan en el semáforo y en el punto del mapa del héroe.
+-->
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso Urbano · Después del sismo, qué edificio revisar primero</title>
+<meta name="description" content="Pulso Urbano mide con una cámara cuánto bajó la frecuencia natural de cada edificio y ordena las inspecciones de Protección Civil. Tamizaje para priorizar inspecciones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#F6F4F8;      /* papel con un dejo de lila */
+  --ink:#1D1233;        /* tinta morada oscura */
+  --purple:#3E108A;     /* marca */
+  --coral:#F2685A;      /* acento de marca, nunca como rojo */
+  --wood:#D8B98A;       /* palito de paleta */
+  --muted:#5A5170;      /* texto secundario sobre papel */
+  --rule:rgba(29,18,51,.24);
+  --sem-gris:#8C8799; --sem-verde:#1E9E5A; --sem-amarillo:#F0B323; --sem-rojo:#D42A3C;
+  --serif:'Young Serif',Georgia,serif;
+  --sans:'Be Vietnam Pro',system-ui,sans-serif;
+  --pad:clamp(20px,4.4vw,64px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--purple);transform:scaleX(0);transform-origin:left;z-index:20}
+
+.mast{display:flex;align-items:baseline;justify-content:space-between;gap:24px;height:64px;padding:0 var(--pad);border-bottom:1px solid var(--rule);align-items:center}
+.brand{font:400 26px/1 var(--serif);color:var(--purple);text-decoration:none;letter-spacing:.005em}
+.lema{font:400 16px/1 var(--serif);color:var(--muted)}
+
+/* héroe */
+.hero{display:grid;grid-template-columns:minmax(440px,37%) 1fr;height:clamp(600px,calc(100svh - 64px),920px);border-bottom:1px solid var(--rule)}
+.copy{padding:clamp(28px,4vh,56px) 8px clamp(24px,3vh,40px) var(--pad);display:flex;flex-direction:column;justify-content:center}
+h1{font:400 clamp(2.2rem,4.3vw,4.5rem)/1.04 var(--serif);letter-spacing:-.01em;color:var(--ink);max-width:11.5em}
+.lead{font-size:19px;line-height:1.5;margin-top:22px;max-width:25em;color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;height:48px;padding:0 22px;font:600 16px/1 var(--sans);text-decoration:none;border:1px solid var(--ink);border-radius:2px}
+.btn.p{background:var(--purple);border-color:var(--purple);color:var(--paper)}
+.btn.p:hover{background:var(--ink);border-color:var(--ink)}
+.btn.s{background:transparent;color:var(--ink)}
+.btn.s:hover{background:var(--ink);color:var(--paper)}
+.stats{display:flex;margin-top:clamp(28px,5vh,52px);border-top:1px solid var(--rule)}
+.stats div{padding:14px 22px 0 0;margin-right:22px;border-right:1px solid var(--rule)}
+.stats div:last-child{border-right:0;margin-right:0}
+.stats dt{font:400 clamp(34px,3.4vw,46px)/1 var(--serif);color:var(--purple)}
+.stats dd{font-size:15px;color:var(--muted);margin-top:6px}
+.stage{position:relative;min-width:0;border-left:1px solid var(--rule)}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* secciones */
+.wrap{width:min(100% - 2*var(--pad),1400px);margin:0 auto}
+.sec{padding:clamp(64px,9vw,120px) 0}
+.split{display:grid;grid-template-columns:minmax(260px,4fr) 8fr;gap:clamp(32px,6vw,96px);align-items:start}
+.split>h2{position:sticky;top:32px}
+h2{font:400 clamp(1.9rem,3.2vw,3rem)/1.08 var(--serif);letter-spacing:-.005em;max-width:9em}
+.row{position:relative;padding:30px 0;display:grid;grid-template-columns:clamp(96px,11vw,150px) 1fr;gap:24px}
+.row:last-child{border-bottom:1px solid var(--rule)}
+.row::before,.row:last-child::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--rule);transform-origin:left}
+.row:last-child::after{top:auto;bottom:0}
+.js .row::before{transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.js .row.in::before{transform:scaleX(1)}
+.row:last-child{border-bottom:0}
+.num{font:400 clamp(52px,6vw,84px)/.9 var(--serif);color:var(--purple)}
+.row h3{font:600 20px/1.3 var(--sans);margin-bottom:6px}
+.row p{max-width:34em}
+
+.sem .row{grid-template-columns:44px minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.sem svg{width:30px;height:30px;margin-top:4px;display:block}
+.sem .st{font:400 clamp(20px,1.8vw,25px)/1.25 var(--serif)}
+.sem .st span{display:block}
+.sem .st span+span{margin-top:6px}
+.sem b{font-weight:600}
+.note{margin-top:22px;color:var(--muted);font-size:16px;max-width:42em}
+
+.aviso{font:400 clamp(22px,2.3vw,32px)/1.3 var(--serif);padding:26px 0 26px 28px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);border-left:5px solid var(--coral);max-width:30em}
+.two{display:grid;grid-template-columns:1fr 1fr;margin-top:36px}
+.two>div{padding:0 32px 0 0}
+.two>div+div{padding:0 0 0 32px;border-left:1px solid var(--rule)}
+.two h3{font:600 18px/1.3 var(--sans);margin-bottom:8px}
+
+.who .row{grid-template-columns:minmax(220px,3fr) 5fr}
+.who h3{font:400 clamp(21px,2vw,27px)/1.2 var(--serif)}
+
+.close{background:var(--purple);color:var(--paper);padding:clamp(64px,9vw,112px) 0 36px}
+.close h2{max-width:12em}
+.close .btn.p{background:var(--paper);color:var(--purple);border-color:var(--paper)}
+.close .btn.p:hover{background:var(--wood);border-color:var(--wood);color:var(--ink)}
+.close p.lead{color:rgba(246,244,248,.92)}
+.foot{margin-top:72px;padding-top:22px;border-top:1px solid rgba(246,244,248,.4);display:grid;grid-template-columns:1fr 2fr;gap:32px;font-size:16px;color:var(--paper)}
+.foot .b{font:400 24px/1.1 var(--serif)}
+.foot small{display:block;margin-top:6px;font-size:16px}
+
+@media (max-width:1000px){
+  .hero{grid-template-columns:1fr;height:auto}
+  .copy{padding:36px var(--pad) 32px}
+  .stage{height:auto;aspect-ratio:420/700;border-left:0;border-top:1px solid var(--rule)}
+  .split{grid-template-columns:1fr}
+  .split>h2{position:static}
+  .lema{display:none}
+  .two{grid-template-columns:1fr}
+  .two>div,.two>div+div{padding:16px 0;border-left:0}
+  .two>div+div{border-top:1px solid var(--rule)}
+  .foot{grid-template-columns:1fr}
+  .sem .row{grid-template-columns:36px 1fr}
+  .sem .row p{grid-column:2}
+  .who .row{grid-template-columns:1fr;gap:6px}
+}
+@media (max-width:520px){
+  .row{grid-template-columns:72px 1fr;gap:14px}
+  .stats div{padding-right:14px;margin-right:14px}
+  .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .row::before{transform:scaleX(1);transition:none}
+  #prog{display:none}
+}
+</style>
+</head>
+<body>
+<div id="prog" aria-hidden="true"></div>
+
+<header class="mast">
+  <a class="brand" href="#inicio">Pulso Urbano</a>
+  <span class="lema">Le tomamos el pulso a los edificios.</span>
+</header>
+
+<main id="inicio">
+<section class="hero" aria-label="Pulso Urbano">
+  <div class="copy">
+    <h1>Después del sismo, qué edificio revisar primero</h1>
+    <p class="lead">Una cámara mide cuánto bajó la frecuencia de cada edificio y ordena las inspecciones.</p>
+    <div class="actions">
+      <a class="btn p" href="#/mapa">Abrir el centro de mando</a>
+      <a class="btn s" href="#pasos">Ver cómo se toma el pulso</a>
+    </div>
+    <dl class="stats">
+      <div><dt>5</dt><dd>golpecitos</dd></div>
+      <div><dt>20 s</dt><dd>de ventana</dd></div>
+      <div><dt>3</dt><dd>pisos</dd></div>
+    </dl>
+  </div>
+  <div class="stage">
+    <canvas id="stage" role="img" aria-label="Ilustración de la demostración: una torre de palitos de paleta de tres pisos recibe cinco golpecitos, se mide su frecuencia, se sacude y se vuelve a medir. El pico del espectro se corre a la izquierda y el punto Torre A, maqueta, cambia de color sobre el contorno de la Ciudad de México."></canvas>
+  </div>
+</section>
+
+<section class="sec" id="pasos" aria-labelledby="h-pasos">
+  <div class="wrap split">
+    <h2 id="h-pasos">Cómo se toma el pulso</h2>
+    <div>
+      <div class="row"><div class="num" aria-hidden="true">3+</div><div><h3>Marca las zonas</h3><p>Una por piso y tres o más de referencia. El nodo avisa si la luz y los cuadros por segundo alcanzan.</p></div></div>
+      <div class="row"><div class="num" aria-hidden="true">5</div><div><h3>Toma el pulso</h3><p>Cinco golpecitos; la torre oscila sola entre uno y otro. Si mueven el tripié, la curva compensada conserva el pico del edificio.</p></div></div>
+      <div class="row"><div class="num" aria-hidden="true">2</div><div><h3>Registra el sismo y vuelve a medir</h3><p>La frecuencia baja en la gráfica y el punto cambia de color en el mapa, sin recargar.</p></div></div>
+      <div class="row"><div class="num" aria-hidden="true">1</div><div><h3>Abre el informe</h3><p>Orden de inspección en lenguaje llano, con el aviso de tamizaje. Listo para imprimir.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sem" aria-labelledby="h-sem" style="padding-top:0">
+  <div class="wrap split">
+    <h2 id="h-sem">Cuatro estados, cada uno con su texto</h2>
+    <div>
+      <div class="row">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="10" fill="none" stroke="#8C8799" stroke-width="3"/></svg>
+        <div class="st"><span>Sin línea base</span><span>Pendiente de medir tras el sismo</span><span>Medición no concluyente</span></div>
+        <p>Falta una medición, o el margen de error pasa de 5&nbsp;%.</p>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="#1E9E5A"/></svg>
+        <div class="st"><span>Sin cambio medible</span></div>
+        <p>La caída es menor de 5&nbsp;% o no supera el margen de error.</p>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3 L28 26 H2 Z" fill="#F0B323" stroke="#1D1233" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <div class="st"><span>Revisar pronto</span></div>
+        <p>Caída de 5&nbsp;% o más, mayor que el margen de error.</p>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 L28 15 L15 28 L2 15 Z" fill="#D42A3C"/></svg>
+        <div class="st"><span>Revisar primero</span></div>
+        <p>La caída, descontado el margen de error, pasa de 15&nbsp;%.</p>
+      </div>
+      <p class="note">Umbrales de demostración, sin calibrar. Un edificio sin medir nunca aparece en el primer estado de color: queda en gris.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-labelledby="h-es">
+  <div class="wrap split">
+    <h2 id="h-es">Tamizaje, no veredicto</h2>
+    <div>
+      <p class="aviso">Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+      <div class="two">
+        <div><h3>Lo que demuestra el prototipo</h3><p>El principio, en una torre a escala de 3 pisos golpeada a mano. Del nodo solo salen números: no se guarda ni se sube video.</p></div>
+        <div><h3>Lo que validaría un piloto</h3><p>Medir un edificio real con cámaras existentes. Aquí no está demostrado.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec who" style="padding-top:0" aria-labelledby="h-quien">
+  <div class="wrap split">
+    <h2 id="h-quien">Para quién es</h2>
+    <div>
+      <div class="row"><h3>Coordinadora de Protección Civil</h3><p>Saber a dónde mandar primero a los pocos ingenieros que tiene.</p></div>
+      <div class="row"><h3>Operador del nodo</h3><p>Tomar el pulso de un edificio sin instalar nada y saber si la medición fue buena.</p></div>
+      <div class="row"><h3>Ingeniero estructural</h3><p>Ver qué cambió, cuánto y con qué confianza, sin que el sistema decida por él.</p></div>
+      <div class="row"><h3>Jefa de Gobierno y su equipo</h3><p>Entender la idea sin tecnicismos y verla funcionar.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="close" aria-labelledby="h-fin">
+  <div class="wrap">
+    <h2 id="h-fin">Del golpecito al mapa</h2>
+    <p class="lead" style="max-width:26em">Toma el pulso, registra el sismo y mira cambiar el punto.</p>
+    <div class="actions">
+      <a class="btn p" href="#/mapa">Abrir el centro de mando</a>
+    </div>
+    <footer class="foot">
+      <div class="b">Pulso Urbano<small style="font:400 16px/1.4 var(--sans)">Le tomamos el pulso a los edificios.</small></div>
+      <p>Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+    </footer>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* filetes que se dibujan al llegar a la vista + barra de avance (gen scroll) */
+  var rows = [].slice.call(document.querySelectorAll('.row'));
+  if (reduce.matches || !('IntersectionObserver' in window)) {
+    rows.forEach(function(r){ r.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.25});
+    rows.forEach(function(r){ io.observe(r); });
+    var prog = document.getElementById('prog'), tick = false;
+    var upd = function(){
+      var h = document.documentElement.scrollHeight - innerHeight;
+      prog.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')';
+      tick = false;
+    };
+    addEventListener('scroll', function(){ if (!tick){ tick = true; requestAnimationFrame(upd); } }, {passive:true});
+  }
+
+  /* ---------- escenario del héroe: canvas 2D ---------- */
+  var cv = document.getElementById('stage'), ctx = cv.getContext('2d');
+  var cs = getComputedStyle(document.documentElement);
+  var K = {};
+  ['paper','ink','purple','coral','wood','muted','sem-gris','sem-verde','sem-amarillo','sem-rojo'].forEach(function(n){ K[n] = cs.getPropertyValue('--' + n).trim(); });
+  var SERIF = "'Young Serif', Georgia, serif", SANS = "'Be Vietnam Pro', system-ui, sans-serif";
+
+  var CYC = 12, STILL = 11.6;
+  var T1 = [0.9,1.6,2.3,3.0,3.7], T2 = [7.3,7.95,8.6,9.25,9.9];
+  var W1 = 2*Math.PI*1.9, K1 = 4.2, W2 = 2*Math.PI*1.35, K2 = 3.6;
+  var SHAPE = [0,.5,.87,1];
+
+  var WIDE = {W:760,H:640,wide:true,title:[36,62],sub:[36,92],num:[34,196],numSize:118,
+    cx:318,base:540,fh:90,tw:170,tbl:[20,480],tblY:552,cam:{x:40,y:452,s:1},
+    trace:[430,24,310,108],spec:[430,150,310,166],specBase:274,peakH:104,
+    cap:[740,336],map:{x:552,y:354,w:172,h:224},chip:[486,594],refs:[178,202,446,470],legend:[36,632]};
+  var NARROW = {W:420,H:700,wide:false,title:[16,40],sub:[16,66],num:[14,134],numSize:60,
+    cx:172,base:600,fh:70,tw:130,tbl:[6,414],tblY:612,cam:{x:6,y:520,s:.66},
+    trace:[16,150,388,74],spec:[16,236,388,128],specBase:340,peakH:84,
+    cap:[404,380],map:{x:264,y:402,w:138,h:186},chip:[16,656],refs:[78,252,276],legend:null};
+  var L = WIDE, sc = 1, ox = 0, oy = 0, dpr = 1, cw = 0, ch = 0;
+
+  function clamp(x,a,b){ a = a===undefined?0:a; b = b===undefined?1:b; return Math.min(b,Math.max(a,x)); }
+  function ease(x){ x = clamp(x); return x*x*(3-2*x); }
+
+  function osc(t){
+    var u = 0, i, d;
+    for (i = 0; i < 5; i++){ if (t > T1[i]){ d = t - T1[i]; u += Math.exp(-K1*d)*Math.sin(W1*d); } }
+    for (i = 0; i < 5; i++){ if (t > T2[i]){ d = t - T2[i]; u += Math.exp(-K2*d)*Math.sin(W2*d); } }
+    return u;
+  }
+  function shake(t){
+    if (t < 5.2 || t > 6.8) return 0;
+    var env = ease((t-5.2)/.2) * (1 - ease((t-6.0)/.8));
+    return env * 5 * Math.sin(2*Math.PI*8*(t-5.2));
+  }
+  function stateAt(t){ return t < 4.4 ? 'gris0' : t < 5.2 ? 'verde' : t < 10.4 ? 'pend' : 'rojo'; }
+  var STATE_TXT = {gris0:'Sin línea base', verde:'Sin cambio medible', pend:'Pendiente de medir tras el sismo', rojo:'Revisar primero'};
+  var STATE_COL = {gris0:K['sem-gris'], verde:K['sem-verde'], pend:K['sem-gris'], rojo:K['sem-rojo']};
+  var STATE_SHAPE = {gris0:'ring', verde:'dot', pend:'ring', rojo:'diamond'};
+
+  function tapGap(t, list){
+    var g = 38, i, ti;
+    for (i = 0; i < 5; i++){
+      ti = list[i];
+      if (t > ti-.2 && t <= ti) g = Math.min(g, 38*(1-ease((t-(ti-.2))/.2)));
+      else if (t > ti && t < ti+.3) g = Math.min(g, 38*ease((t-ti)/.3));
+    }
+    return g;
+  }
+
+  function stick(x1,y1,x2,y2,w){
+    var dx = x2-x1, dy = y2-y1, len = Math.sqrt(dx*dx+dy*dy);
+    ctx.save();
+    ctx.translate((x1+x2)/2,(y1+y2)/2); ctx.rotate(Math.atan2(dy,dx));
+    ctx.beginPath(); ctx.roundRect(-len/2,-w/2,len,w,w/2);
+    ctx.fillStyle = K.wood; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = K.ink; ctx.stroke();
+    ctx.globalAlpha = .28; ctx.lineWidth = .7; ctx.beginPath();
+    ctx.moveTo(-len/2+w*.6,-w*.18); ctx.lineTo(len/2-w*.9,-w*.18);
+    ctx.moveTo(-len/2+w*.9,w*.2); ctx.lineTo(len/2-w*.6,w*.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function shapeAt(kind,x,y,r,col){
+    ctx.save(); ctx.beginPath();
+    if (kind === 'ring'){ ctx.arc(x,y,r-1.4,0,7); ctx.fillStyle = K.paper; ctx.fill(); ctx.lineWidth = 2.8; ctx.strokeStyle = col; ctx.stroke(); }
+    else if (kind === 'dot'){ ctx.arc(x,y,r,0,7); ctx.fillStyle = col; ctx.fill(); }
+    else if (kind === 'diamond'){ ctx.moveTo(x,y-r*1.15); ctx.lineTo(x+r*1.15,y); ctx.lineTo(x,y+r*1.15); ctx.lineTo(x-r*1.15,y); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); }
+    ctx.restore();
+  }
+  function txt(s,x,y,font,col,align){ ctx.font = font; ctx.fillStyle = col; ctx.textAlign = align || 'left'; ctx.fillText(s,x,y); }
+
+  /* contorno esquemático de la CDMX: angosta al norte, ancha al sur */
+  var CDMX = [[.50,0],[.58,.04],[.63,.12],[.60,.19],[.66,.25],[.64,.31],[.72,.35],[.78,.42],[.88,.47],[.93,.56],[.86,.62],[.95,.70],[.90,.80],[.78,.86],[.70,.95],[.56,1],[.46,.93],[.40,.84],[.30,.78],[.24,.68],[.12,.60],[.14,.52],[.04,.44],[.10,.36],[.22,.32],[.30,.22],[.36,.12],[.42,.04]];
+  function cdmxPath(m){
+    var n = CDMX.length, P = CDMX.map(function(p){ return [m.x+p[0]*m.w, m.y+p[1]*m.h]; }), i, a, b, c, r = 2.5;
+    ctx.beginPath();
+    for (i = 0; i < n; i++){
+      a = P[(i+n-1)%n]; b = P[i]; c = P[(i+1)%n];
+      var d1 = Math.hypot(b[0]-a[0],b[1]-a[1]), d2 = Math.hypot(c[0]-b[0],c[1]-b[1]), rr = Math.min(r,d1/2,d2/2);
+      var sx = b[0]+(a[0]-b[0])*rr/d1, sy = b[1]+(a[1]-b[1])*rr/d1, ex = b[0]+(c[0]-b[0])*rr/d2, ey = b[1]+(c[1]-b[1])*rr/d2;
+      if (i === 0) ctx.moveTo(sx,sy); else ctx.lineTo(sx,sy);
+      ctx.quadraticCurveTo(b[0],b[1],ex,ey);
+    }
+    ctx.closePath();
+  }
+  function lor(x,c,w){ var z = (x-c)/w; return 1/(1+z*z); }
+  function spectrum(px,py,pw,ph,base,peakH,t){
+    var x0 = px+10, x1 = px+pw-10;
+    var cA = px+pw*.80, cB = px+pw*.55;
+    var gA = ease((t-.9)/3.3), gB = ease((t-7.3)/2.9);
+    ctx.lineWidth = 1; ctx.strokeStyle = K.ink; ctx.globalAlpha = .5;
+    ctx.beginPath(); ctx.moveTo(x0,base); ctx.lineTo(x1,base); ctx.stroke(); ctx.globalAlpha = 1;
+    function curve(c,w,g,col,dash,lw){
+      ctx.beginPath();
+      for (var x = x0; x <= x1; x += 2){
+        var y = base - 3*lor(x,px+pw*.2,18) - 9*lor(x,px+pw*.36,22)*(.4+.6*(g>0?1:0)) - g*peakH*lor(x,c,w);
+        if (x === x0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.setLineDash(dash); ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
+    }
+    var sw = px+pw > 700 ? 1 : .8;
+    if (gA > 0) curve(cA,13*sw,gA,K.ink,t >= 5.2 && gB > 0 ? [5,4] : [],t >= 5.2 && gB > 0 ? 1.2 : 2);
+    if (gB > 0) curve(cB,15*sw,gB,K.purple,[],2.6);
+    if (gA === 0 && gB === 0) curve(cA,13,0,K.ink,[],2);
+    var fs = L.wide ? '600 14px ' : '600 14px ';
+    if (gA > .6) txt('antes',cA,base-peakH*gA-9,fs+SANS,K.ink,'center');
+    if (gB > .6) txt('después',cB,base-peakH*gB-9,fs+SANS,K.purple,'center');
+    if (t > 10.0){
+      var p = ease((t-10.0)/.5), ya = base+16, xe = cA + (cB-cA)*p;
+      ctx.strokeStyle = K.purple; ctx.fillStyle = K.purple; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(cA,ya); ctx.lineTo(xe+4,ya); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xe,ya); ctx.lineTo(xe+7,ya-4.5); ctx.lineTo(xe+7,ya+4.5); ctx.closePath(); ctx.fill();
+      if (p > .8) txt('baja',cB-6,ya+5,'600 14px '+SANS,K.purple,'right');
+    }
+    txt('frecuencia',x1,py+ph-9,'400 14px '+SANS,K.muted,'right');
+  }
+
+  function drawScene(t){
+    var u = osc(t)*L.fh*.11, g = shake(t), cx = L.cx, tw = L.tw, fh = L.fh, base = L.base;
+    var pulse2 = t >= 7.2, taps = pulse2 ? T2 : T1;
+    var q = ease((t-6.0)/1.0);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+    /* título y contador (numerals primero) */
+    var title = t < 5.2 ? 'Antes del sismo' : t < 7.2 ? 'Sismo' : 'Después del sismo';
+    var sub = t < .9 ? 'La torre sana, sin línea base' : t < 4.4 ? 'Cinco golpecitos, la torre oscila sola' : t < 5.2 ? 'Línea base guardada' :
+              t < 7.2 ? 'La plataforma sacude la torre' : t < 10.4 ? 'Se vuelve a tomar el pulso' : 'Medición lista: el punto cambió de color';
+    var n = 0, i; var list = t >= 7.2 ? T2 : T1;
+    for (i = 0; i < 5; i++){ if (t >= list[i]) n++; }
+    if (t >= 5.2 && t < 7.3) n = (t < 7.2) ? 5 : 0;
+    txt(title,L.title[0],L.title[1],'400 '+(L.wide?28:22)+'px '+SERIF,K.ink);
+    txt(sub,L.sub[0],L.sub[1],'400 '+(L.wide?16:14)+'px '+SANS,K.muted);
+    txt(String(n),L.num[0],L.num[1],'400 '+L.numSize+'px '+SERIF,K.purple);
+    var nw = ctx.measureText(String(n)).width;
+    txt('de 5 golpecitos',L.num[0]+Math.max(nw,L.numSize*.52)+14,L.num[1]-(L.wide?4:2),'600 '+(L.wide?19:16)+'px '+SANS,K.ink);
+
+    /* mesa */
+    var t0 = L.tbl[0], t1 = L.tbl[1], ty = L.tblY;
+    ctx.fillStyle = 'rgba(29,18,51,.06)'; ctx.fillRect(t0,ty,t1-t0,13);
+    ctx.strokeStyle = K.ink; ctx.lineWidth = 1; ctx.strokeRect(t0,ty,t1-t0,13);
+    ctx.beginPath(); ctx.moveTo(t0+22,ty+13); ctx.lineTo(t0+22,ty+(L.wide?52:44)); ctx.moveTo(t1-22,ty+13); ctx.lineTo(t1-22,ty+(L.wide?52:44)); ctx.stroke();
+
+    /* cámara en su tripié */
+    var C = L.cam, s = C.s, lx = C.x+106*s, ly = C.y+21*s;
+    ctx.strokeStyle = K.ink; ctx.lineWidth = 1.2;
+    var hx = C.x+50*s, hy = C.y+62*s;
+    ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(C.x+6*s,ty); ctx.moveTo(hx,hy); ctx.lineTo(hx+4*s,ty); ctx.moveTo(hx,hy); ctx.lineTo(C.x+96*s,ty); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(C.x+36*s,C.y+44*s,28*s,12*s,2); ctx.fillStyle = K.paper; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(C.x,C.y,86*s,44*s,4); ctx.fillStyle = K.paper; ctx.fill(); ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(C.x+86*s,C.y+10*s); ctx.lineTo(C.x+106*s,C.y+7*s); ctx.lineTo(C.x+106*s,C.y+35*s); ctx.lineTo(C.x+86*s,C.y+32*s); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(C.x+14*s,C.y+12*s,3.4*s,0,7); ctx.fillStyle = K.ink; ctx.fill();
+    /* campo de visión */
+    var zx0 = cx-tw/2-16;
+    ctx.save(); ctx.setLineDash([2,5]); ctx.strokeStyle = K.ink; ctx.globalAlpha = .4; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(zx0,base-3*fh-8); ctx.moveTo(lx,ly); ctx.lineTo(zx0,ty-4); ctx.stroke(); ctx.restore();
+
+    /* nodos de la torre */
+    var N = [], k;
+    for (k = 0; k <= 3; k++) N.push({x:g+(k?u*SHAPE[k]:0), y:base-k*fh});
+    var side, px;
+    for (side = -1; side <= 1; side += 2){
+      px = cx + side*(tw/2-12);
+      for (k = 0; k < 3; k++) stick(px+N[k].x,N[k].y+3,px+N[k+1].x,N[k+1].y,8);
+    }
+    for (k = 1; k <= 3; k++){
+      var sy = N[k].y, sx = cx+N[k].x, half = tw/2+6, L1 = (tw+12)*.62;
+      stick(sx-half,sy,sx-half+L1,sy,9);
+      stick(sx+half-L1,sy+2.5,sx+half,sy+2.5,9);
+    }
+    for (side = -1; side <= 1; side += 2){
+      px = cx + side*(tw/2-12);
+      for (k = 1; k <= 3; k++){
+        var jx = px+N[k].x, jy = N[k].y+7.5;
+        ctx.beginPath(); ctx.arc(jx,jy,2.5,0,7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = .7; ctx.strokeStyle = K.ink; ctx.stroke();
+        if (q > 0){
+          ctx.save(); ctx.globalAlpha = q; ctx.strokeStyle = K.ink; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(jx-4,jy-2); ctx.lineTo(jx-1,jy+2); ctx.lineTo(jx-3,jy+6); ctx.lineTo(jx+2,jy+10); ctx.stroke(); ctx.restore();
+        }
+      }
+    }
+    stick(cx-tw/2-34+g,base+6,cx+tw/2+34+g,base+6,12);
+
+    /* zonas sobre la imagen: fijas, no se mueven con la torre */
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle = K.purple; ctx.lineWidth = 1.3;
+    var zw = tw+32;
+    for (k = 0; k < 3; k++){
+      var zy = base-(k+1)*fh-6;
+      ctx.strokeRect(zx0,zy,zw,fh-10);
+      ctx.setLineDash([]); txt(String(k+1),zx0+6,zy+16,'600 13px '+SANS,K.purple); ctx.setLineDash([5,4]);
+    }
+    ctx.restore();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = K.ink;
+    for (i = 0; i < L.refs.length; i++) ctx.strokeRect(L.refs[i],ty-22,13,19);
+
+    /* lápiz que da el golpecito */
+    var gap = tapGap(t,taps), tipX = cx-tw/2-5+N[3].x-gap, tipY = N[3].y, ang = -.13;
+    ctx.save(); ctx.translate(tipX,tipY); ctx.rotate(ang);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = K.ink;
+    ctx.beginPath(); ctx.moveTo(-18,-6); ctx.lineTo(0,0); ctx.lineTo(-18,6); ctx.closePath(); ctx.fillStyle = K.wood; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4.5,-1.7); ctx.lineTo(0,0); ctx.lineTo(-4.5,1.7); ctx.closePath(); ctx.fillStyle = K.ink; ctx.fill();
+    ctx.beginPath(); ctx.rect(-132,-6,114,12); ctx.fillStyle = K.purple; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(-146,-6,14,12); ctx.fillStyle = K.paper; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-160,-6,14,12,[5,2,2,5]); ctx.fillStyle = K.coral; ctx.fill(); ctx.stroke();
+    ctx.restore();
+    for (i = 0; i < 5; i++){
+      var dt = t - taps[i];
+      if (dt >= 0 && dt < .3){
+        ctx.save(); ctx.strokeStyle = K.coral; ctx.lineWidth = 1.8; ctx.globalAlpha = 1-dt/.3;
+        for (var rr = 0; rr < 2; rr++){ ctx.beginPath(); ctx.arc(tipX+gap,tipY,8+rr*7+dt*40,Math.PI*.62,Math.PI*1.38); ctx.stroke(); }
+        ctx.restore();
+      }
+    }
+
+    /* panel de vibración */
+    var tp = L.trace, ptx = tp[0], pty = tp[1], ptw = tp[2], pth = tp[3];
+    ctx.lineWidth = 1; ctx.strokeStyle = K.ink; ctx.globalAlpha = .55; ctx.strokeRect(ptx,pty,ptw,pth); ctx.globalAlpha = 1;
+    txt('vibración del piso 3',ptx+10,pty+19,'400 14px '+SANS,K.muted);
+    txt('tiempo',ptx+ptw-10,pty+19,'400 14px '+SANS,K.muted,'right');
+    var win = 3.6, cyy = pty+pth*.55, gain = L.wide ? 2.9 : 2.5, j, ts;
+    ctx.beginPath();
+    for (j = 0; j <= 150; j++){
+      ts = t - win*(1-j/150);
+      var yy = cyy - (ts > 0 ? osc(ts)*L.fh*.11 : 0)*gain/ (L.wide?1:1.3);
+      var xx = ptx+10+(j/150)*(ptw-20);
+      if (j === 0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+    }
+    ctx.lineWidth = 2; ctx.strokeStyle = K.purple; ctx.stroke();
+    var allT = T1.concat(T2);
+    for (i = 0; i < allT.length; i++){
+      var tx = ptx+10+((allT[i]-(t-win))/win)*(ptw-20);
+      if (tx > ptx+10 && tx < ptx+ptw-10){ ctx.strokeStyle = K.coral; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx,pty+pth-5); ctx.lineTo(tx,pty+pth-16); ctx.stroke(); }
+    }
+
+    /* panel de espectro */
+    var sp = L.spec;
+    ctx.lineWidth = 1; ctx.strokeStyle = K.ink; ctx.globalAlpha = .55; ctx.strokeRect(sp[0],sp[1],sp[2],sp[3]); ctx.globalAlpha = 1;
+    spectrum(sp[0],sp[1],sp[2],sp[3],L.specBase,L.peakH,t);
+    txt('Ilustración del método, no una medición',L.cap[0],L.cap[1],'400 14px '+SANS,K.muted,'right');
+
+    /* mapa */
+    var m = L.map;
+    cdmxPath(m); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = K.ink; ctx.stroke();
+    txt('CDMX',m.x-8+(L.wide?-6:-2),m.y+14,'600 14px '+SANS,K.muted,L.wide?'right':'left');
+    var st = stateAt(t), col = STATE_COL[st], dx = m.x+.46*m.w, dy = m.y+.42*m.h;
+    var changeT = st === 'gris0' ? 0 : st === 'verde' ? 4.4 : st === 'pend' ? 5.2 : 10.4;
+    var pop = changeT > 0 ? Math.exp(-(t-changeT)*7)*.5 : 0;
+    if (st === 'rojo'){
+      var rp = clamp((t-10.4)/.9);
+      if (rp < 1){ ctx.save(); ctx.globalAlpha = (1-rp)*.9; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(dx,dy,10+rp*26,0,7); ctx.stroke(); ctx.restore(); }
+    }
+    shapeAt(STATE_SHAPE[st],dx,dy,8*(1+pop),col);
+    var lw = ctx.measureText('Torre A').width;
+    ctx.font = '600 14px '+SANS; lw = ctx.measureText('Torre A').width;
+    ctx.fillStyle = K.paper; ctx.fillRect(dx-16-lw-4,dy-9,lw+8,19);
+    txt('Torre A',dx-16,dy+5,'600 14px '+SANS,K.ink,'right');
+
+    var cp = L.chip;
+    txt('Torre A · maqueta',cp[0],cp[1],'600 '+(L.wide?17:16)+'px '+SANS,K.ink);
+    shapeAt(STATE_SHAPE[st],cp[0]+9,cp[1]+24,7.5,col);
+    txt(STATE_TXT[st],cp[0]+26,cp[1]+30,'400 '+(L.wide?17:16)+'px '+SANS,K.ink);
+
+    if (L.legend){
+      var lg = L.legend;
+      ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle = K.purple; ctx.lineWidth = 1.3; ctx.strokeRect(lg[0],lg[1]-12,20,13); ctx.restore();
+      txt('zona por piso',lg[0]+28,lg[1]-1,'400 14px '+SANS,K.muted);
+      ctx.strokeStyle = K.ink; ctx.lineWidth = 1.2; ctx.strokeRect(lg[0]+150,lg[1]-12,10,13);
+      txt('referencia',lg[0]+168,lg[1]-1,'400 14px '+SANS,K.muted);
+    }
+  }
+
+  function fit(){
+    var r = cv.getBoundingClientRect(); cw = r.width; ch = r.height;
+    if (!cw || !ch) return false;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(cw*dpr); cv.height = Math.round(ch*dpr);
+    L = cw < 700 ? NARROW : WIDE;
+    sc = Math.min(cw/L.W, ch/L.H); ox = (cw-L.W*sc)/2; oy = Math.max(0,(ch-L.H*sc)/2);
+    return true;
+  }
+  function render(t){
+    if (!cw) return;
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.setTransform(dpr*sc,0,0,dpr*sc,ox*dpr,oy*dpr);
+    drawScene(t);
+  }
+
+  var start = performance.now(), last = 0, running = true, visible = true;
+  function loop(now){
+    requestAnimationFrame(loop);
+    if (!running || !visible || document.hidden || reduce.matches) return;
+    if (now-last < 33) return; last = now;
+    render(((now-start)/1000) % CYC);
+  }
+  function redrawStill(){ if (fit()) render(STILL); }
+  function setup(){
+    if (!fit()) return;
+    if (reduce.matches) render(STILL);
+  }
+  addEventListener('resize', function(){ if (fit() && reduce.matches) render(STILL); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; }, {threshold:0}).observe(cv);
+  if (reduce.addEventListener) reduce.addEventListener('change', function(){ fit(); render(reduce.matches ? STILL : 0); });
+  setup();
+  requestAnimationFrame(loop);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (fit() && reduce.matches) render(STILL); });
+  if (document.fonts && document.fonts.load){
+    Promise.all([document.fonts.load("28px 'Young Serif'"), document.fonts.load("600 16px 'Be Vietnam Pro'"), document.fonts.load("400 16px 'Be Vietnam Pro'")]).then(function(){ if (fit() && reduce.matches) render(STILL); });
+  }
+})();
+</script>
+</body>
+</html>

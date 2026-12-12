@@ -1,0 +1,44 @@
+{
+  "id": "R1-v7",
+  "round": "R1",
+  "variant": 7,
+  "seed": 66471,
+  "screen": "landing",
+  "genes": {
+    "type": "condensed",
+    "scale": "restrained",
+    "color": "ink + one accent",
+    "layout": "product screen first",
+    "components": "solid blocks",
+    "imagery": "3D cut-out",
+    "motion": "entrance",
+    "voice": "plain",
+    "stage": "SVG/CSS animation"
+  },
+  "recipe": "frontend-design",
+  "why": {
+    "type": "wildcard",
+    "scale": "wildcard",
+    "color": "wildcard · project colors #3E108A #F2685A",
+    "layout": "wildcard",
+    "components": "wildcard",
+    "imagery": "wildcard",
+    "motion": "wildcard",
+    "voice": "wildcard",
+    "stage": "wildcard"
+  },
+  "ground": "light",
+  "creativity": 3,
+  "composition": "stage left, copy right",
+  "motif": {
+    "family": "illustrated character",
+    "text": "un centro de mando de Protección Civil visto como diorama de papel recortado: una brigadista de trazo sobrio da cinco golpecitos a la torre de palitos de 3 pisos, y el punto «Torre A · maqueta» cambia de color sobre el contorno de la CDMX."
+  },
+  "fonts": {
+    "display": "Bebas Neue",
+    "display_weights": "400",
+    "body": "Fira Sans",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fira+Sans:wght@400;600&display=swap"
+  }
+}

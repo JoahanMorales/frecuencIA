@@ -1,0 +1,600 @@
+<!-- motif: un numeral de cartel (el 5 de los cinco golpecitos) crece detrás de una torre de palitos de paleta y cuenta cada golpecito; la letra es la imagen. -->
+<!--
+Pulso Urbano · landing R1 v1
+Mundo del tema (objetos reales de este proyecto): palitos de paleta (la torre de 3 pisos), el tripié con la cámara del nodo,
+el golpecito y la oscilación que se amortigua, el hercio (Hz) y el pico del espectro, el contorno de la CDMX con su punto «Torre A · maqueta»,
+la mesa de trabajo con la plataforma que tiembla y las marcas de referencia. Se usan: la torre, el tripié, las marcas, el contorno y el numeral.
+
+Plan en dos pasadas (resumen).
+Paleta: Morado #3E108A (campo saturado), Noche #2A0A66 (mesa y cierre), Coral #F2685A (acción y marcas de zona, nunca como estado),
+Papel #F6F2FC (fondo claro de la página), Tinta #1A1033 (texto), Madera #EBDDC4 (palitos). Verde, amarillo y rojo solo en el semáforo.
+Tipos: Poppins 700 (geométrica, titulares y numerales) + DM Sans 400/600 (texto). Escala audaz: numerales de 9 rem, titular del héroe hasta 72 px.
+Revisión contra rasgos de IA: se quitó el eyebrow en mayúsculas, el degradado, las tarjetas iguales en fila y el titular centrado; el titular va a la izquierda debajo del monumento.
+
+Genes que choca con las reglas de la ronda y cómo se adaptaron:
+- imagery «video loop»: no existe captura del producto. Se usa una escena three.js en bucle (13 s) dibujada con primitivas, sin video ni captura falsa.
+- components «glass»: vidrio en un solo lugar, los dos instrumentos del héroe (espectro y mapa). El resto de la página es plano.
+- motif «cartel tipográfico»: el titular no puede pasar de 96 px; el cartel es el numeral gigante dentro de la escena (textura), no un titular HTML.
+- motion «pointer»: el puntero inclina la cámara de la escena un poco, y un clic o toque en el escenario da un golpecito extra a la torre.
+Ilustración: el espectro y la onda no llevan valores medidos.
+-->
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso Urbano · Después del sismo, qué edificio revisar primero</title>
+<meta name="description" content="Pulso Urbano mide con una cámara cuánto bajó la frecuencia de cada edificio y ordena qué inspeccionar primero. Tamizaje para priorizar inspecciones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=DM+Sans:wght@400;600&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{
+  --morado:#3E108A; --noche:#2A0A66; --coral:#F2685A; --papel:#F6F2FC; --tinta:#1A1033; --madera:#EBDDC4;
+  --lila:#CBB8F5; --tenue:#4E4272; --blanco:#FFFFFF;
+  --s-gris:#9A92AD; --s-verde:#1E9E55; --s-amarillo:#F2C200; --s-rojo:#C8102E;
+  --display:'Poppins',system-ui,sans-serif; --texto:'DM Sans',system-ui,sans-serif;
+  --w:min(1640px,100% - 96px);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 18px/1.55 var(--texto);color:var(--tinta);background:var(--papel);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.wrap{width:var(--w);margin-inline:auto}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.08;letter-spacing:-.01em}
+
+/* botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:6px;font:600 17px/1 var(--texto);text-decoration:none;border:2px solid transparent;white-space:nowrap}
+.btn--main{background:var(--coral);color:var(--tinta)}
+.btn--main:hover{background:#F67D70}
+.btn--line{border-color:rgba(255,255,255,.85);color:var(--blanco)}
+.btn--line:hover{background:rgba(255,255,255,.12)}
+
+/* héroe */
+.hero{position:relative;display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100svh;background:var(--morado);color:var(--blanco);overflow:hidden}
+.bar{height:64px;display:flex;align-items:center;position:relative;z-index:3}
+.mark{display:inline-flex;align-items:center;gap:10px;font:700 21px/1 var(--display);text-decoration:none;color:var(--blanco)}
+.mark svg{width:38px;height:22px}
+.mid{position:relative;min-height:380px;transition:opacity .05s}
+.mid canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
+.mid.ok canvas{opacity:1}
+.still{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mid.ok .still{display:none}
+.panels{position:absolute;z-index:2;left:0;right:0;top:76px;pointer-events:none}
+.panels .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.panel{pointer-events:auto;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.34);border-radius:14px;padding:14px 16px;-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
+.spec{width:318px}
+.map{width:268px}
+.legend{display:flex;gap:18px;font:600 14px/1 var(--texto);margin-bottom:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--blanco);vertical-align:middle;margin-right:7px}
+.legend i.antes{border-top:2px solid var(--lila)}
+.spec svg{display:block;width:100%;height:auto}
+.rot{font:400 13px/1.35 var(--texto);color:rgba(255,255,255,.92);margin-top:6px}
+.map svg{display:block;width:150px;height:auto;margin:0 auto 4px}
+.map .who{font:600 16px/1.25 var(--texto)}
+.map .st{display:flex;align-items:center;gap:8px;font:400 15px/1.3 var(--texto);min-height:40px;margin-top:2px}
+.ping{transform-box:fill-box;transform-origin:center}
+@keyframes ping{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+.ping.go{animation:ping .9s ease-out 1}
+.band{background:var(--noche);padding:30px 0 40px;position:relative;z-index:2}
+.band .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:64px;align-items:end}
+.band h1{font-size:clamp(2.25rem,3.75vw,4.5rem);max-width:15.5em}
+.band p{font-size:18px;max-width:30em;margin-bottom:18px}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+
+/* secciones */
+.sec{padding:clamp(64px,8vw,128px) 0}
+.sec h2{font-size:clamp(2rem,3.4vw,3.6rem);max-width:16em}
+.como .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,5vw,96px);align-items:start}
+.como .izq{position:sticky;top:32px}
+.onda{margin-top:32px;background:var(--morado);color:var(--blanco);border-radius:6px;padding:20px 22px 14px}
+.onda svg{display:block;width:100%;height:auto}
+.onda .rot{color:rgba(255,255,255,.92)}
+.pasos{list-style:none;padding:0}
+.pasos li{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:28px;padding:28px 0 34px;border-top:3px solid var(--tinta)}
+.pasos li:first-child{border-top-color:var(--morado)}
+.cifra{font:700 clamp(5rem,9vw,9rem)/.82 var(--display);color:var(--morado)}
+.cifra small{display:block;font:600 17px/1.2 var(--texto);color:var(--tinta);margin-top:12px}
+.pasos h3{font-size:clamp(1.35rem,1.9vw,1.9rem);margin-bottom:10px}
+.pasos p{max-width:34em}
+.pasos p+p{margin-top:8px;color:var(--tenue)}
+
+.semaforo{background:var(--blanco)}
+.escala{margin-top:56px;position:relative;padding-bottom:84px}
+.barra{display:flex;height:84px;border-radius:6px;overflow:hidden}
+.barra div{display:flex;align-items:center;gap:12px;padding:0 20px;font:600 18px/1.2 var(--texto)}
+.barra svg{flex:none;width:26px;height:26px}
+.b-v{flex:2;background:var(--s-verde);color:var(--tinta)}
+.b-a{flex:3.5;background:var(--s-amarillo);color:var(--tinta)}
+.b-r{flex:4.5;background:var(--s-rojo);color:var(--blanco)}
+.umbral{position:absolute;top:96px;font:700 clamp(2.4rem,4vw,4.2rem)/1 var(--display);transform:translateX(-50%);padding-top:12px}
+.umbral:before{content:"";position:absolute;left:50%;top:-12px;height:24px;border-left:3px solid var(--tinta)}
+.u5{left:calc(2/10*100%)}
+.u15{left:calc(5.5/10*100%)}
+.nota{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:20px;color:var(--tenue);font-size:16px}
+.nota b{color:var(--tinta);font-weight:600}
+.grises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:40px;border-top:3px solid var(--tinta)}
+.grises div{padding:24px 28px 8px 0}
+.grises div+div{padding-left:28px;border-left:1px solid #C9C0DD}
+.grises h3{display:flex;align-items:center;gap:12px;font-size:1.25rem;margin-bottom:8px}
+.grises svg{flex:none;width:26px;height:26px}
+.grises p{font-size:17px;max-width:24em}
+.rechazo{margin-top:28px;max-width:46em}
+
+.limites .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,5vw,96px);align-items:stretch}
+.aviso{background:var(--morado);color:var(--blanco);padding:clamp(28px,3.2vw,56px);border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.aviso p{font:700 clamp(1.5rem,2.3vw,2.4rem)/1.2 var(--display)}
+.aviso span{font-size:16px;color:rgba(255,255,255,.92)}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.dos h3{font-size:1.5rem;margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--tinta)}
+.dos ul{list-style:none;padding:0}
+.dos li{padding:12px 0;border-bottom:1px solid #D4CBE6}
+.limites h2{margin-bottom:36px}
+
+.quien{background:var(--blanco)}
+.quien dl{margin-top:44px;border-top:3px solid var(--tinta)}
+.quien .fila{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,96px);padding:22px 0;border-bottom:1px solid #D4CBE6}
+.quien dt{font:700 clamp(1.2rem,1.7vw,1.7rem)/1.2 var(--display)}
+.quien dd{max-width:36em}
+
+.cierre{background:var(--morado);color:var(--blanco);padding:clamp(64px,8vw,120px) 0}
+.cierre .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:48px;flex-wrap:wrap}
+.cierre h2{font-size:clamp(2.2rem,4.4vw,4.8rem);max-width:12em}
+pie{display:block}
+footer{background:var(--noche);color:rgba(255,255,255,.92);padding:32px 0 40px;font-size:16px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:start}
+footer strong{font:700 18px/1.2 var(--display);color:var(--blanco);display:block;margin-bottom:6px}
+
+@media (max-width:1100px){
+  .spec{width:270px}.map{width:230px}
+  .band .wrap{gap:36px}
+}
+@media (max-width:900px){
+  :root{--w:calc(100% - 40px)}
+  body{font-size:17px}
+  .hero{min-height:0;display:flex;flex-direction:column}
+  .mid{height:min(94vw,420px);min-height:0}
+  .panels{position:static;order:3}
+  .panels .wrap{flex-direction:column;gap:12px;padding:18px 0 6px;background:var(--noche);width:100%;padding-inline:20px}
+  .spec,.map{width:100%}
+  .map{display:grid;grid-template-columns:96px 1fr;gap:0 14px;align-items:center}
+  .map svg{width:96px;grid-row:1/3;margin:0}
+  .map .st{min-height:0}
+  .band{padding:18px 0 40px}
+  .band .wrap{grid-template-columns:1fr;gap:20px}
+  .band h1{font-size:2rem}
+  .como .wrap,.limites .wrap,footer .wrap{grid-template-columns:1fr}
+  .como .izq{position:static}
+  .pasos li{grid-template-columns:90px 1fr;gap:16px}
+  .cifra{font-size:4.6rem}
+  .grises{grid-template-columns:1fr}
+  .grises div+div{padding-left:0;border-left:0;border-top:1px solid #C9C0DD}
+  .dos{grid-template-columns:1fr}
+  .quien .fila{grid-template-columns:1fr;gap:6px}
+  .barra{flex-direction:column;height:auto}
+  .barra div{padding:16px 18px;min-height:56px}
+  .escala{padding-bottom:0}
+  .umbral{position:static;transform:none;display:block;margin:10px 0 0;padding:0;font-size:2.2rem}
+  .umbral:before{display:none}
+  .umbral small{font:400 16px var(--texto);margin-left:8px}
+  .btn{white-space:normal;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .ping.go{animation:none}
+  .mid canvas{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="inicio">
+  <div class="bar wrap">
+    <a class="mark" href="#inicio" aria-label="Pulso Urbano">
+      <svg viewBox="0 0 38 22" aria-hidden="true"><path d="M1 11H8L11 3L16 19L20 6L23 14L25 11H37" fill="none" stroke="#F2685A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Pulso Urbano
+    </a>
+  </div>
+
+  <div class="mid" id="mid" role="img" aria-label="Una torre de palitos de paleta de tres pisos recibe cinco golpecitos y oscila sola; el pico del espectro se corre a la izquierda; el punto Torre A, maqueta, cambia de color sobre el contorno de la CDMX.">
+    <!-- cuadro fijo de respaldo (sin WebGL): la torre y el numeral dibujados -->
+    <svg class="still" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <rect y="300" width="1200" height="160" fill="#2A0A66"/>
+      <text x="600" y="400" text-anchor="middle" font-family="Poppins,sans-serif" font-weight="700" font-size="470" fill="#5A2AB4">5</text>
+      <rect y="316" width="1200" height="144" fill="#2A0A66"/>
+      <g fill="#EBDDC4">
+        <rect x="548" y="318" width="104" height="7"/><rect x="552" y="238" width="96" height="6"/><rect x="556" y="160" width="88" height="6"/><rect x="560" y="82" width="80" height="6"/>
+        <rect x="552" y="244" width="8" height="74"/><rect x="640" y="244" width="8" height="74"/>
+        <rect x="556" y="166" width="8" height="72"/><rect x="636" y="166" width="8" height="72"/>
+        <rect x="562" y="88" width="8" height="72"/><rect x="630" y="88" width="8" height="72"/>
+      </g>
+      <g fill="#F2685A"><rect x="592" y="236" width="16" height="9"/><rect x="592" y="158" width="16" height="9"/><rect x="592" y="80" width="16" height="9"/></g>
+    </svg>
+    <canvas id="gl" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="panels" aria-hidden="false">
+    <div class="wrap">
+      <div class="panel spec">
+        <div class="legend"><span><i class="antes"></i>antes</span><span><i></i>después</span></div>
+        <svg viewBox="0 0 260 118" role="img" aria-label="Espectro: el pico después del sismo queda a la izquierda del pico de antes">
+          <line x1="12" y1="96" x2="248" y2="96" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+          <path id="sp-antes" d="M12 94.3L14 94.4L16 94.4L18 94.4L20 94.5L22 94.5L24 94.6L26 94.6L28 94.6L30 94.6L32 94.7L34 94.7L36 94.7L38 94.8L40 94.8L42 94.8L44 94.8L46 94.8L48 94.9L50 94.9L52 94.9L54 94.9L56 94.9L58 94.9L60 94.9L62 94.9L64 94.9L66 94.9L68 94.9L70 94.9L72 94.9L74 94.9L76 94.9L78 94.9L80 94.9L82 94.9L84 94.8L86 94.8L88 94.8L90 94.8L92 94.7L94 94.7L96 94.6L98 94.6L100 94.5L102 94.5L104 94.4L106 94.3L108 94.2L110 94.1L112 94.0L114 93.8L116 93.7L118 93.5L120 93.3L122 93.0L124 92.8L126 92.4L128 92.0L130 91.5L132 91.0L134 90.3L136 89.4L138 88.3L140 87.0L142 85.3L144 83.0L146 80.1L148 76.2L150 70.9L152 63.9L154 54.9L156 44.7L158 35.6L160 31.9L162 35.6L164 44.7L166 54.9L168 63.9L170 70.9L172 76.2L174 80.1L176 83.1L178 85.3L180 87.1L182 88.4L184 89.5L186 90.4L188 91.1L190 91.7L192 92.2L194 92.6L196 92.9L198 93.2L200 93.5L202 93.7L204 93.9L206 94.1L208 94.2L210 94.3L212 94.5L214 94.6L216 94.7L218 94.8L220 94.8L222 94.9L224 95.0L226 95.0L228 95.1L230 95.1L232 95.2L234 95.2L236 95.3L238 95.3L240 95.3L242 95.4L244 95.4L246 95.4L248 95.4" fill="none" stroke="#CBB8F5" stroke-width="2.2" stroke-linejoin="round"/>
+          <path id="sp-ahora" d="M12 94.2L14 94.2L16 94.3L18 94.3L20 94.3L22 94.4L24 94.4L26 94.4L28 94.4L30 94.5L32 94.5L34 94.5L36 94.5L38 94.5L40 94.5L42 94.5L44 94.5L46 94.5L48 94.5L50 94.5L52 94.5L54 94.5L56 94.5L58 94.5L60 94.5L62 94.4L64 94.4L66 94.3L68 94.3L70 94.2L72 94.2L74 94.1L76 94.0L78 93.9L80 93.8L82 93.7L84 93.5L86 93.3L88 93.1L90 92.9L92 92.6L94 92.3L96 91.9L98 91.4L100 90.8L102 90.1L104 89.3L106 88.2L108 86.9L110 85.2L112 82.9L114 80.0L116 76.0L118 70.8L120 63.8L122 54.8L124 44.6L126 35.5L128 31.8L130 35.6L132 44.6L134 54.8L136 63.8L138 70.8L140 76.1L142 80.1L144 83.0L146 85.3L148 87.0L150 88.4L152 89.5L154 90.3L156 91.0L158 91.6L160 92.1L162 92.5L164 92.9L166 93.2L168 93.4L170 93.7L172 93.8L174 94.0L176 94.2L178 94.3L180 94.4L182 94.5L184 94.6L186 94.7L188 94.8L190 94.9L192 94.9L194 95.0L196 95.1L198 95.1L200 95.2L202 95.2L204 95.2L206 95.3L208 95.3L210 95.3L212 95.4L214 95.4L216 95.4L218 95.4L220 95.5L222 95.5L224 95.5L226 95.5L228 95.6L230 95.6L232 95.6L234 95.6L236 95.6L238 95.6L240 95.6L242 95.7L244 95.7L246 95.7L248 95.7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <g id="sp-bracket" stroke="#fff" stroke-width="1.6" fill="none"><path d="M128 20H160M128 15V25M160 15V25"/></g>
+          <text x="248" y="113" text-anchor="end" font-family="DM Sans,sans-serif" font-size="13" font-weight="600" fill="#fff">frecuencia</text>
+        </svg>
+        <p class="rot">Ilustración del método, no una medición</p>
+      </div>
+      <div class="panel map">
+        <svg viewBox="0 0 104 142" role="img" aria-label="Esquema del contorno de la CDMX con el punto Torre A, maqueta">
+          <path d="M50 3C52.5,2.3 55.2,5.8 57 8C58.8,10.2 60.0,13.0 61 16C62.0,19.0 62.2,23.0 63 26C63.8,29.0 65.2,31.0 66 34C66.8,37.0 66.0,41.3 68 44C70.0,46.7 74.7,48.0 78 50C81.3,52.0 85.3,53.3 88 56C90.7,58.7 93.3,62.3 94 66C94.7,69.7 91.5,74.0 92 78C92.5,82.0 96.0,86.0 97 90C98.0,94.0 98.8,98.0 98 102C97.2,106.0 94.7,110.7 92 114C89.3,117.3 85.7,119.7 82 122C78.3,124.3 73.7,125.7 70 128C66.3,130.3 63.7,134.2 60 136C56.3,137.8 51.7,139.3 48 139C44.3,138.7 41.0,136.5 38 134C35.0,131.5 33.0,127.0 30 124C27.0,121.0 23.3,119.0 20 116C16.7,113.0 12.0,109.7 10 106C8.0,102.3 7.3,97.7 8 94C8.7,90.3 12.7,87.7 14 84C15.3,80.3 14.3,75.7 16 72C17.7,68.3 21.3,65.0 24 62C26.7,59.0 30.3,57.3 32 54C33.7,50.7 33.3,45.7 34 42C34.7,38.3 35.0,35.3 36 32C37.0,28.7 39.0,25.3 40 22C41.0,18.7 40.3,15.2 42 12C43.7,8.8 47.5,3.7 50 3Z" fill="rgba(255,255,255,.16)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+          <g transform="translate(55 84)">
+            <circle class="ping" id="ping" r="9" fill="none" stroke="#fff" stroke-width="2"/>
+            <g id="marker"><path d="M0 -13L13 0L0 13L-13 0Z" fill="#C8102E" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M0 -6V2" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cy="7" r="1.7" fill="#fff"/></g>
+          </g>
+        </svg>
+        <div>
+          <div class="who">Torre A · maqueta</div>
+          <div class="st" id="estado">Revisar primero</div>
+          <p class="rot">Esquema de la CDMX</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h1>Después del sismo, qué edificio revisar primero</h1>
+      <div>
+        <p>5 golpecitos y una cámara, 20 s: medimos cuánto bajó la frecuencia de cada edificio.</p>
+        <div class="acts">
+          <a class="btn btn--main" href="#/mapa">Abrir el centro de mando</a>
+          <a class="btn btn--line" href="#pasos">Ver cómo se toma el pulso</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="sec como" id="pasos">
+  <div class="wrap">
+    <div class="izq">
+      <h2>Así se toma el pulso a un edificio</h2>
+      <div class="onda">
+        <svg viewBox="0 0 560 170" role="img" aria-label="Una línea continua que oscila y se amortigua después de cada uno de cinco golpecitos">
+          <line x1="0" y1="100" x2="560" y2="100" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+          <path d="M0 100.0L2 100.0L4 100.0L6 100.0L8 100.0L10 100.0L12 100.0L14 100.0L16 100.0L18 100.0L20 89.4L22 79.8L24 71.8L26 65.7L28 61.9L30 60.3L32 61.0L34 63.9L36 68.7L38 75.0L40 82.4L42 90.5L44 98.7L46 106.7L48 113.9L50 120.0L52 124.7L54 127.8L56 129.3L58 129.0L60 127.1L62 123.8L64 119.3L66 113.9L68 108.0L70 101.9L72 96.0L74 90.5L76 85.9L78 82.2L80 79.7L82 78.5L84 78.5L86 79.7L88 82.0L90 85.2L92 89.1L94 93.4L96 97.9L98 102.3L100 106.4L102 109.9L104 112.8L106 114.8L108 115.8L110 116.0L112 115.2L114 113.6L116 111.4L118 108.6L120 105.4L122 102.1L124 98.8L126 95.7L128 93.0L130 80.2L132 69.1L134 60.2L136 53.9L138 50.5L140 50.0L142 52.3L144 57.2L146 64.3L148 73.0L150 82.9L152 93.3L154 103.6L156 113.2L158 121.6L160 128.5L162 133.5L164 136.3L166 137.0L168 135.6L170 132.3L172 127.3L174 121.0L176 113.8L178 106.2L180 98.5L182 91.3L184 84.9L186 79.7L188 75.8L190 73.4L192 72.6L194 73.4L196 75.7L198 79.2L200 83.7L202 88.9L204 94.5L206 100.2L208 105.6L210 110.4L212 114.5L214 117.5L216 119.5L218 120.2L220 119.8L222 118.3L224 115.8L226 112.6L228 108.8L230 104.7L232 100.5L234 96.5L236 92.8L238 89.7L240 76.7L242 65.6L244 56.9L246 51.0L248 48.1L250 48.3L252 51.3L254 56.9L256 64.7L258 74.1L260 84.6L262 95.4L264 106.0L266 115.8L268 124.2L270 131.0L272 135.7L274 138.1L276 138.4L278 136.5L280 132.6L282 127.1L284 120.3L286 112.7L288 104.7L290 96.8L292 89.4L294 83.0L296 77.8L298 74.1L300 72.0L302 71.6L304 72.7L306 75.4L308 79.3L310 84.2L312 89.7L314 95.6L316 101.5L318 107.0L320 111.9L322 115.9L324 118.8L326 120.5L328 121.0L330 120.4L332 118.6L334 115.8L336 112.3L338 108.3L340 103.9L342 89.0L344 75.3L346 63.6L348 54.5L350 48.3L352 45.3L354 45.5L356 48.7L358 54.7L360 62.9L362 72.9L364 83.9L366 95.3L368 106.5L370 116.8L372 125.7L374 132.7L376 137.6L378 140.2L380 140.5L382 138.4L384 134.3L386 128.4L388 121.3L390 113.2L392 104.8L394 96.5L396 88.8L398 82.0L400 76.5L402 72.6L404 70.5L406 70.0L408 71.3L410 74.1L412 78.2L414 83.4L416 89.3L418 95.5L420 101.6L422 107.4L424 112.6L426 116.8L428 119.8L430 121.7L432 122.2L434 121.4L436 119.5L438 116.6L440 112.9L442 98.0L444 83.9L446 71.3L448 60.9L450 53.1L452 48.4L454 46.7L456 48.1L458 52.3L460 59.0L462 67.7L464 77.8L466 88.7L468 99.8L470 110.3L472 119.8L474 127.8L476 133.9L478 137.8L480 139.4L482 138.7L484 135.9L486 131.2L488 125.0L490 117.6L492 109.6L494 101.5L496 93.6L498 86.4L500 80.3L502 75.6L504 72.5L506 71.0L508 71.2L510 73.1L512 76.3L514 80.8L516 86.1L518 91.9L520 98.0L522 103.9L524 109.3L526 113.9L528 117.6L530 120.1L532 121.3L534 121.4L536 120.2L538 117.9L540 114.8L542 110.9L544 106.7L546 102.2L548 97.8L550 93.8L552 90.2L554 87.4L556 85.4L558 84.3L560 84.2" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+          <g fill="#F2685A"><rect x="16" y="10" width="4" height="18"/><rect x="126" y="10" width="4" height="18"/><rect x="236" y="10" width="4" height="18"/><rect x="338" y="10" width="4" height="18"/><rect x="438" y="10" width="4" height="18"/></g>
+          <g font-family="DM Sans,sans-serif" font-size="14" font-weight="600" fill="#fff" text-anchor="middle"><text x="18" y="44">1</text><text x="128" y="44">2</text><text x="238" y="44">3</text><text x="340" y="44">4</text><text x="440" y="44">5</text><text x="520" y="160" text-anchor="end">tiempo</text></g>
+        </svg>
+        <p class="rot">Ilustración del método, no una medición</p>
+      </div>
+    </div>
+    <ol class="pasos">
+      <li><div class="cifra">3<small>pisos</small></div><div><h3>Marca las zonas y abre el centro de mando</h3><p>Una zona por piso y tres o más de referencia. El mapa muestra cada edificio; sin línea base, está en gris, no en verde.</p></div></li>
+      <li><div class="cifra">5<small>golpecitos</small></div><div><h3>Toma el pulso</h3><p>Cinco golpecitos en 20 s, con la torre oscilando sola entre uno y otro. El resultado trae su incertidumbre y queda como línea base.</p><p>Si el tripié se mueve, la curva compensada conserva el pico del edificio.</p></div></li>
+      <li><div class="cifra">2<small>mediciones</small></div><div><h3>Registra el sismo y mide otra vez</h3><p>Al registrar el sismo todo pasa a gris. Se sacude la torre, se toma el pulso de nuevo y el punto cambia de color en el mapa.</p></div></li>
+      <li><div class="cifra">1<small>informe</small></div><div><h3>Abre el informe para Protección Civil</h3><p>Orden de inspección con el porqué de cada edificio, cifras con su origen y el aviso de tamizaje. Listo para imprimir.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec semaforo" id="semaforo">
+  <div class="wrap">
+    <h2>El semáforo tiene cuatro estados</h2>
+    <div class="escala">
+      <div class="barra">
+        <div class="b-v"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M7.5 13.5L11.5 17.5L18.5 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Sin cambio medible</div>
+        <div class="b-a"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3L24 23H2Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>Revisar pronto</div>
+        <div class="b-r"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2L24 13L13 24L2 13Z" fill="currentColor"/></svg>Revisar primero</div>
+      </div>
+      <span class="umbral u5">5 %<small></small></span>
+      <span class="umbral u15">15 %<small></small></span>
+    </div>
+    <div class="nota"><span><b>Caída de la frecuencia</b> respecto a su línea base, descontada la incertidumbre de la medición.</span><span><b>Umbrales de demostración, sin calibrar.</b></span></div>
+    <div class="grises">
+      <div><h3><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.5" fill="none" stroke="#9A92AD" stroke-width="3" stroke-dasharray="4 3.4"/></svg>Sin línea base</h3><p>Aún no se mide este edificio. No es verde.</p></div>
+      <div><h3><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.5" fill="none" stroke="#9A92AD" stroke-width="3" stroke-dasharray="4 3.4"/></svg>Pendiente de medir tras el sismo</h3><p>Hubo sismo y falta la nueva medición. No conserva el verde de antes.</p></div>
+      <div><h3><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10.5" fill="none" stroke="#9A92AD" stroke-width="3" stroke-dasharray="4 3.4"/></svg>Medición no concluyente</h3><p>La medición es demasiado imprecisa para decidir un color.</p></div>
+    </div>
+    <p class="rechazo">Se rechaza una medición con menos de 25 cuadros por segundo o menos de 3 golpes válidos. El color no cambia.</p>
+  </div>
+</section>
+
+<section class="sec limites" id="limites">
+  <div class="wrap">
+    <div class="aviso">
+      <p>Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+      <span>Del nodo solo salen números: no se guarda ni se sube video.</span>
+    </div>
+    <div>
+      <h2>Qué es y qué no es</h2>
+      <div class="dos">
+        <div><h3>Es</h3><ul><li>Un tamizaje para ordenar las inspecciones.</li><li>Un prototipo que demuestra el principio en una torre a escala.</li><li>Una lista que el ingeniero revisa y decide.</li></ul></div>
+        <div><h3>No es</h3><ul><li>Una certificación de que un edificio es seguro.</li><li>Un sustituto del ingeniero estructural.</li><li>Un método ya probado en edificios reales: eso lo validaría un piloto.</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec quien" id="quien">
+  <div class="wrap">
+    <h2>Para quién</h2>
+    <dl>
+      <div class="fila"><dt>Coordinadora de Protección Civil</dt><dd>Saber a dónde mandar primero a los pocos ingenieros que tiene.</dd></div>
+      <div class="fila"><dt>Operador del nodo, brigadista o técnico</dt><dd>Tomar el pulso de un edificio sin instalar nada y saber si la medición fue buena.</dd></div>
+      <div class="fila"><dt>Ingeniero estructural que recibe la lista</dt><dd>Ver qué cambió, cuánto y con qué confianza, sin que el sistema dicte un veredicto.</dd></div>
+      <div class="fila"><dt>Jefa de Gobierno y su equipo</dt><dd>Entender la idea sin tecnicismos y verla funcionar.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="cierre">
+  <div class="wrap">
+    <h2>Le tomamos el pulso a los edificios.</h2>
+    <div class="acts">
+      <a class="btn btn--main" href="#/mapa">Abrir el centro de mando</a>
+      <a class="btn btn--line" href="#pasos">Ver cómo se toma el pulso</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>Pulso Urbano</strong>Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</div>
+    <div>El mapa es un esquema del contorno de la CDMX. Los puntos son maquetas o edificios simulados.</div>
+  </div>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+
+const mid=document.getElementById('mid');
+const canvas=document.getElementById('gl');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CYCLE=14;
+const STILL_T=12.6;
+
+/* ---------- línea de tiempo (s) ---------- */
+const P1={taps:[.9,1.9,2.9,3.9,4.9],f:1.9,z:.07,A:.075,pull:.5,reb:.4};
+const P2={taps:[7.9,8.5,9.1,9.7,10.3],f:1.55,z:.07,A:.07,pull:.32,reb:.22};
+const T_BASE=5.3, T_QUAKE0=6.2, T_QUAKE1=7.6, T_RED=10.9;
+const PH=[0,.33,.72,1];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const sstep=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
+
+function ring(taps,f,z,A,t){let s=0;const w=2*Math.PI*f;for(const ti of taps){if(t>ti){const dt=t-ti;s+=A*Math.exp(-z*w*dt)*Math.sin(w*dt)}}return s}
+function swing(P,t,Th){
+  for(const ti of P.taps){
+    if(t>=ti-P.pull&&t<ti){const u=(t-(ti-P.pull))/P.pull;if(u<.4){return Th*Math.sin(Math.PI/2*u/.4)}return Th*Math.cos(Math.PI/2*(u-.4)/.6)}
+    if(t>=ti&&t<ti+P.reb){return .13*Math.sin(Math.PI*(t-ti)/P.reb)}
+  }
+  return 0;
+}
+
+/* ---------- escena ---------- */
+let renderer,scene,camera,inst,numTex,numCtx,numCv,numMesh,arm,zonas=[],slabStickIdx=[];
+let ok=false;
+const ptr={x:0,y:0,sx:0,sy:0};
+const userTaps=[];
+
+function build(){
+  renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'low-power'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(28,2,.1,80);
+
+  scene.add(new THREE.HemisphereLight(0xEFE6FF,0x5A32B0,1.35));
+  const sun=new THREE.DirectionalLight(0xFFF6E8,2.5);
+  sun.position.set(-5,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-5,right:5,top:6,bottom:-4,near:1,far:25});sun.shadow.bias=-.0006;
+  scene.add(sun);
+
+  /* mesa de trabajo: plano plano del color de la banda + sombra */
+  const tableMat=new THREE.MeshBasicMaterial({color:0x2A0A66});
+  const table=new THREE.Mesh(new THREE.PlaneGeometry(60,16),tableMat);
+  table.rotation.x=-Math.PI/2;table.position.set(0,-.1,5.8);scene.add(table);
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(60,16),new THREE.ShadowMaterial({opacity:.4}));
+  sh.rotation.x=-Math.PI/2;sh.position.set(0,-.098,5.8);sh.receiveShadow=true;scene.add(sh);
+
+  /* plataforma que tiembla */
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(2.2,.1,1.9),new THREE.MeshStandardMaterial({color:0xD9CBB3,roughness:.9,flatShading:true}));
+  plate.position.y=-.05;plate.castShadow=plate.receiveShadow=true;scene.add(plate);
+  window.__plate=plate;
+
+  /* palitos: 12 columnas + 4 pisos x 15 palitos, una sola InstancedMesh */
+  const N=12+60;
+  const geo=new THREE.BoxGeometry(1,1,1);
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0,flatShading:true});
+  inst=new THREE.InstancedMesh(geo,mat,N);inst.castShadow=true;inst.receiveShadow=true;
+  const base=new THREE.Color(0xEBDDC4),c=new THREE.Color();
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let i=0;i<N;i++){c.copy(base).offsetHSL((rnd()-.5)*.02,(rnd()-.5)*.08,(rnd()-.5)*.09);inst.setColorAt(i,c)}
+  scene.add(inst);
+
+  /* marcas de zona (coral) en cada piso y marcas de referencia en la mesa */
+  const coral=new THREE.MeshBasicMaterial({color:0xF2685A});
+  for(let k=1;k<=3;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.02),coral);scene.add(m);zonas.push(m)}
+  [[-1.6,.8],[1.45,.8],[1.45,-.75]].forEach(([x,z])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.02,.3),coral);m.position.set(x,-.085,z);scene.add(m)});
+
+  /* tripié y cámara del nodo */
+  const g=new THREE.Group();g.position.set(-2.55,0,1.15);g.rotation.y=.4;scene.add(g);
+  const paper=new THREE.MeshStandardMaterial({color:0xEDE8F7,roughness:.6,flatShading:true});
+  const ink=new THREE.MeshStandardMaterial({color:0x1A1033,roughness:.5,flatShading:true});
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2+.4;const leg=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,1.5,6),ink);
+    const dx=Math.cos(a)*.34,dz=Math.sin(a)*.34;leg.position.set(dx*.5,.72,dz*.5);leg.rotation.set(dz*1.0,0,-dx*1.0);
+    leg.rotation.order='ZXY';leg.rotation.z=-Math.atan2(dx,.75)*1;leg.rotation.x=Math.atan2(dz,.75);leg.castShadow=true;g.add(leg)}
+  const head=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.12,10),ink);head.position.y=1.45;g.add(head);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(.62,.36,.38),paper);body.position.set(.04,1.7,0);body.castShadow=true;g.add(body);
+  const lens=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.3,14),ink);lens.rotation.z=Math.PI/2;lens.position.set(.46,1.7,0);lens.castShadow=true;g.add(lens);
+  const glass=new THREE.Mesh(new THREE.CircleGeometry(.09,14),new THREE.MeshBasicMaterial({color:0x6B4BC4}));glass.position.set(.612,1.7,0);glass.rotation.y=Math.PI/2;g.add(glass);
+  const led=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.06),coral);led.position.set(-.18,1.84,.2);g.add(led);
+
+  /* golpeador: péndulo de palito con cuenta, colgado de un soporte */
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.09,4.0,.09),paper);post.position.set(2.15,1.95,-.1);post.castShadow=true;scene.add(post);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(1.4,.09,.09),paper);beam.position.set(1.5,3.95,-.1);beam.castShadow=true;scene.add(beam);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.6,.06,.6),paper);foot.position.set(2.15,-.05,-.1);scene.add(foot);
+  arm=new THREE.Group();arm.position.set(.8,3.9,-.1);scene.add(arm);
+  const rod=new THREE.Mesh(new THREE.BoxGeometry(.05,1.2,.05),paper);rod.position.y=-.6;rod.castShadow=true;arm.add(rod);
+  const bead=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),ink);bead.position.y=-1.2;bead.castShadow=true;arm.add(bead);
+  arm.userData.L=1.7;
+
+  /* numeral de cartel detrás de la torre (textura) */
+  numCv=document.createElement('canvas');numCv.width=640;numCv.height=800;numCtx=numCv.getContext('2d');
+  numTex=new THREE.CanvasTexture(numCv);numTex.colorSpace=THREE.SRGBColorSpace;
+  numMesh=new THREE.Mesh(new THREE.PlaneGeometry(4.8,6),new THREE.MeshBasicMaterial({map:numTex,transparent:true,depthWrite:false}));
+  numMesh.position.set(0,2.9,-3.2);scene.add(numMesh);
+  drawNum(5,true);
+}
+let curNum=-1;
+function drawNum(n,force){
+  if(n===curNum&&!force)return;curNum=n;
+  numCtx.clearRect(0,0,640,800);
+  numCtx.fillStyle='#6636C0';numCtx.font='700 760px Poppins, sans-serif';numCtx.textAlign='center';numCtx.textBaseline='alphabetic';
+  numCtx.fillText(String(n),320,640);
+  numTex.needsUpdate=true;
+}
+
+/* ---------- pose por tiempo ---------- */
+const dummy=new THREE.Object3D();
+const COLX=[-.62,.62], COLZ=[-.62,.62];
+function pose(t,calm,abs){
+  const q=(t>T_QUAKE0&&t<T_QUAKE1)?.085*Math.sin(2*Math.PI*3.2*(t-T_QUAKE0))*Math.sin(Math.PI*(t-T_QUAKE0)/(T_QUAKE1-T_QUAKE0)):0;
+  const D=sstep(6.5,7.3,t);
+  const r1=calm?0:ring(P1.taps,P1.f,P1.z,P1.A,t), r2=calm?0:ring(P2.taps,P2.f,P2.z,P2.A,t);
+  let ru=0;
+  if(abs!==undefined)for(const u of userTaps){ru+=ring([u],1.9,.07,.075,abs)}
+  const lean=[0,.012,.045,.08];
+  const d=[0,1,2,3].map(k=>PH[k]*(r1+r2+ru)+q*(k===0?1:.55+.45*PH[k])+lean[k]*D);
+  let idx=0;const m=(x,y,z,sx,sy,sz,rz)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,0,rz||0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();inst.setMatrixAt(idx++,dummy.matrix)};
+  /* columnas: 3 pisos x 4 */
+  for(let s=1;s<=3;s++){
+    const dx=d[s]-d[s-1],h=.94;
+    for(const cx of COLX)for(const cz of COLZ){
+      let rz=Math.atan2(dx,h);let extraZ=0,extraX=0;
+      if(s===1&&cx>0&&cz>0){rz+=.11*D;extraX=.025*D}
+      m(cx+(d[s]+d[s-1])/2+extraX,s-.5,cz+extraZ,.09,h/Math.cos(rz)+.0,.03,-rz);
+    }
+  }
+  /* pisos: 4 x 15 palitos a lo largo de x, uno junto a otro en z */
+  for(let k=0;k<=3;k++){
+    for(let j=0;j<15;j++){
+      let zz=-.65+j*.0929,xs=d[k],lz=0;
+      if(k===2&&j===5){xs+=.16*D;lz=0}
+      m(xs,k+.0,zz,1.4,.035,.088,0);
+    }
+  }
+  inst.instanceMatrix.needsUpdate=true;
+  if(window.__plate)window.__plate.position.x=d[0];
+  zonas.forEach((z,i)=>{const k=i+1;z.position.set(d[k],k+.0,.7)});
+  /* golpeador */
+  let th=Math.max(swing(P1,t,.62),swing(P2,t,.62));
+  if(calm)th=0;
+  if(abs!==undefined){for(const u of userTaps){const v=swingUser(abs-u);if(v>th)th=v}}
+  arm.rotation.z=th;
+  /* numeral */
+  const n=t<7.9?(t<P1.taps[0]?0:Math.min(5,P1.taps.filter(x=>t>=x).length)):Math.max(1,P2.taps.filter(x=>t>=x).length);
+  drawNum(calm?5:(t<P1.taps[0]?0:(t>=7.9?n:Math.max(n,5)>0&&t>=P1.taps[4]?5:n)));
+}
+function swingUser(dt){ /* dt: segundos desde el impacto */
+  if(dt>=-.5&&dt<0){const u=(dt+.5)/.5;return u<.4?.62*Math.sin(Math.PI/2*u/.4):.62*Math.cos(Math.PI/2*(u-.4)/.6)}
+  if(dt>=0&&dt<.4)return .13*Math.sin(Math.PI*dt/.4);
+  return 0;
+}
+
+/* ---------- panel: espectro y punto ---------- */
+const spA=document.getElementById('sp-antes'),spN=document.getElementById('sp-ahora'),spB=document.getElementById('sp-bracket');
+const marker=document.getElementById('marker'),estado=document.getElementById('estado'),ping=document.getElementById('ping');
+function pk(c,h,w){let d='';for(let x=12;x<=248;x+=2){const y=96-h/(1+Math.pow((x-c)/w,2))-1.5*Math.exp(-(x-12)/60);d+=(x===12?'M':'L')+x+' '+y.toFixed(1)}return d}
+const MK={
+ gris:'<circle r="11" fill="#9A92AD" stroke="#fff" stroke-width="2.6" stroke-dasharray="5 4"/>',
+ verde:'<circle r="12" fill="#1E9E55" stroke="#fff" stroke-width="2.6"/><path d="M-5.5 .5L-1.5 4.5L6 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+ rojo:'<path d="M0 -13L13 0L0 13L-13 0Z" fill="#C8102E" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M0 -6V2" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cy="7" r="1.7" fill="#fff"/>'
+};
+const TXT={sinbase:['gris','Sin línea base'],verde:['verde','Sin cambio medible'],pend:['gris','Pendiente de medir tras el sismo'],rojo:['rojo','Revisar primero']};
+let curSt='';
+function ui(t,calm){
+  const nT=a=>a.taps.filter(x=>t>=x).length;
+  let a=0,c=160;
+  if(t<T_QUAKE0){a=nT(P1)/5}
+  else if(t<T_QUAKE1+.2){a=1-sstep(T_QUAKE0,T_QUAKE0+.6,t)}
+  else{a=nT(P2)/5;c=128}
+  if(calm){a=1;c=128}
+  spN.setAttribute('d',pk(c,64*a,8));
+  spA.style.opacity=(t>=T_BASE)?1:0;
+  spB.style.opacity=(calm||t>=P2.taps[3])?1:0;
+  const st=calm?'rojo':t<T_BASE?'sinbase':t<T_QUAKE0+.1?'verde':t<T_RED?'pend':'rojo';
+  if(st!==curSt){
+    const first=curSt==='';curSt=st;
+    marker.innerHTML=MK[TXT[st][0]];estado.textContent=TXT[st][1];
+    if(!first&&!calm){ping.classList.remove('go');void ping.getBoundingClientRect();ping.classList.add('go')}
+  }
+}
+
+/* ---------- bucle ---------- */
+let t0=performance.now()/1000-8.9,last=0,vis=true,hidden=false,slow=0,frames=0,acc=0;
+function size(){
+  const w=mid.clientWidth,h=mid.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h,false);camera.aspect=w/h;
+  const need=w<700?5.3:7.2, vspan=5.0;
+  const tf=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  camera._dist=Math.max(vspan/(2*tf),need/(2*tf*camera.aspect));
+  camera.updateProjectionMatrix();
+}
+function place(){
+  const R=camera._dist,yaw=ptr.sx*.1,pit=.3+ptr.sy*.04;
+  const tg=new THREE.Vector3(0,1.75,0);
+  camera.position.set(tg.x+R*Math.sin(yaw)*Math.cos(pit),tg.y+R*Math.sin(pit),tg.z+R*Math.cos(yaw)*Math.cos(pit));
+  camera.lookAt(tg);
+}
+function frame(now){
+  const abs=now/1000;
+  const t=(abs-t0)%CYCLE;
+  ptr.sx+=(ptr.x-ptr.sx)*.06;ptr.sy+=(ptr.y-ptr.sy)*.06;
+  for(let i=userTaps.length-1;i>=0;i--)if(abs-userTaps[i]>6)userTaps.splice(i,1);
+  pose(t,false,abs);ui(t,false);place();
+  const fade=Math.min(sstep(0,.45,t),1-sstep(CYCLE-.5,CYCLE,t));
+  mid.style.opacity=.15+.85*fade;
+  renderer.render(scene,camera);
+}
+function loop(now){
+  requestAnimationFrame(loop);
+  if(hidden||!vis)return;
+  if(now-last<33)return;
+  const dt=now-last;last=now;
+  acc+=dt;frames++;
+  if(acc>1000){const avg=acc/frames;if(avg>40){slow++;if(slow>=4&&renderer.getPixelRatio()>1){renderer.setPixelRatio(1);size()}}else slow=0;acc=0;frames=0}
+  frame(now);
+}
+function stillFrame(){
+  size();pose(STILL_T,true);ui(STILL_T,true);ptr.sx=ptr.sy=0;place();
+  mid.style.opacity=1;renderer.render(scene,camera);
+}
+
+async function start(){
+  try{build();}catch(e){return}
+  if(!renderer||!renderer.getContext()){return}
+  try{await Promise.race([document.fonts.load('700 100px Poppins'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  drawNum(5,true);
+  size();ok=true;mid.classList.add('ok');
+  new ResizeObserver(()=>{size();if(reduce)stillFrame()}).observe(mid);
+  if(reduce){stillFrame();return}
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(mid);
+  document.addEventListener('visibilitychange',()=>{hidden=document.hidden});
+  mid.addEventListener('pointermove',e=>{const r=mid.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width-.5)*2;ptr.y=((e.clientY-r.top)/r.height-.5)*2});
+  mid.addEventListener('pointerleave',()=>{ptr.x=ptr.y=0});
+  mid.addEventListener('pointerdown',()=>{userTaps.push(performance.now()/1000+.5)});
+  requestAnimationFrame(loop);
+}
+/* el panel de instrumentos también debe quedar completo sin WebGL */
+ui(STILL_T,true);
+start();
+</script>
+</body>
+</html>
