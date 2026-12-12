@@ -185,10 +185,11 @@ Format rules (the CLI parses them):
 - **Rubric / Spec:** C2 · `/uak-design-lock` pasos 5 y 6
 - **Depends on:** PU-001, PU-003
 - **Related:** PU-020, PU-021, PU-022, PU-023, PU-024
-- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/screens/, web/package.json, web/package-lock.json
+- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/screens/, web/public/fuentes/
 - **Freeze-Allowed:** no
 - **Test-First:** no (design lock: se verifica con capturas y `design-critic`)
 - **Acceptance:**
+  - Las tipografías van como archivos locales (woff2 con licencia abierta, citada en `web/DESIGN.md`) en `web/public/fuentes/` y `@font-face` en `web/src/index.css`: la demo corre sin internet y `web/package.json` es de PU-001, no se toca.
   - Parte de la variante que eligió PU-003 (su genoma llena `web/DESIGN.md`, todos los campos). No se elige otra dirección aquí.
   - `web/DESIGN.md` trae la tabla pantalla → receta → héroe para: mapa (map + panel), ficha (detail), medición (flow), informe (detail), landing; y los colores del semáforo como tokens propios (`--estado-gris`, `--estado-verde`, `--estado-amarillo`, `--estado-rojo`) con contraste AA y un segundo canal además del color (texto o forma), para daltonismo y proyector.
   - Kit en `web/src/lib/ui/`: AppShell, NavBar, PageHeader, PageLayout por receta, botón, superficie, chip de estado (con texto), stat con origen del número, leyenda, envoltura de gráfica y un componente fijo `AvisoTamizaje` que el armazón muestra en todas las pantallas.
