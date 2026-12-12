@@ -4,7 +4,7 @@ import L from "leaflet";
 import { useEffect, useRef } from "react";
 
 import { ATRIBUCION_LOCAL, CENTRO_CDMX, URL_ATRIBUCION_LOCAL, ZOOM_INICIAL, type GeoCdmx } from "./geo";
-import { formaSvg, ordenDeDibujo, separarEncimados, type Marcador } from "./marcador";
+import { htmlMarcador, ordenDeDibujo, separarEncimados, tamMarcador, type Marcador } from "./marcador";
 
 // Diámetro del marcador más grande (30 + 10 de aro) y un poco de aire, en pixeles.
 const SEPARACION = 44;
@@ -82,13 +82,13 @@ export function MapaLeaflet({
       );
       capa.clearLayers();
       for (const mk of [...marcadores].sort(ordenDeDibujo)) {
-        const t = mk.destacado ? 30 : 22;
+        const t = tamMarcador(mk);
         const [dx, dy] = desplazados.get(mk.id) ?? [0, 0];
         const icono = L.divIcon({
           className: "",
           iconSize: [t + 10, t + 10],
           iconAnchor: [(t + 10) / 2 - dx, (t + 10) / 2 - dy],
-          html: `<button type="button" class="marcador-mapa" data-estado="${mk.color}" aria-label="${mk.etiqueta.replace(/"/g, "&quot;")}" title="${mk.etiqueta.replace(/"/g, "&quot;")}" style="width:${t + 10}px;height:${t + 10}px;display:grid;place-items:center;border-radius:999px;background:var(--surface);border:${mk.destacado ? "2px solid var(--text)" : `1px ${mk.simulado ? "dashed" : "solid"} var(--line)`};cursor:pointer;padding:0">${formaSvg(mk.color, t)}</button>`,
+          html: htmlMarcador(mk),
         });
         L.marker([mk.lat, mk.lon], { icon: icono, keyboard: false, zIndexOffset: mk.color === "rojo" ? 1000 : 0 })
           .on("click", () => alAbrir(mk.id))
