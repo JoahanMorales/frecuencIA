@@ -1,0 +1,253 @@
+/* Landing (PU-024). Tokens del design lock; Bebas Neue solo en el titular, la cifra y los números de paso. */
+.landing {
+  color: var(--text);
+}
+.landing-contenedor {
+  max-width: 1232px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- Héroe: titular a la izquierda, captura real del centro de mando como visual dominante ---------- */
+.landing-heroe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1232px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 24px 32px;
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .landing-heroe {
+    gap: 20px;
+    padding: 20px 24px 32px;
+  }
+  .landing-heroe-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .landing-heroe-fila .landing-bajada {
+    margin: 0;
+    max-width: 56ch;
+  }
+}
+.landing-h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--accent);
+  font-size: 44px;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  margin: 0 0 16px;
+}
+@media (min-width: 1024px) {
+  .landing-h1 {
+    font-size: 64px;
+    margin-bottom: 12px;
+  }
+}
+.landing-bajada {
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 0 0 24px;
+  max-width: 38ch;
+}
+.landing-heroe-captura {
+  margin: 0;
+  animation: landing-entrada 600ms ease-out both;
+}
+.landing-heroe-captura img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.landing-heroe-captura figcaption,
+.landing-captura figcaption {
+  font-size: 14px;
+  color: var(--text-2);
+  margin-top: 8px;
+}
+@keyframes landing-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Secciones ---------- */
+.landing-seccion {
+  padding: 64px 0;
+  border-top: 1px solid var(--line);
+}
+.landing-h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 0 0 32px;
+  max-width: 28ch;
+}
+.landing-h3 {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.landing-parrafo {
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 52ch;
+}
+.landing-fuente {
+  font-size: 14px;
+  color: var(--text-2);
+  margin: 16px 0 0;
+  max-width: 70ch;
+}
+.landing a {
+  color: var(--accent);
+}
+
+/* ---------- La cifra ---------- */
+.landing-dolor {
+  background: var(--surface);
+}
+.landing-dolor-rejilla {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .landing-dolor-rejilla {
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+.landing-cifra {
+  font-family: var(--display);
+  color: var(--accent);
+  font-size: 96px;
+  line-height: 0.9;
+  margin: 0;
+}
+.landing-dolor .landing-h2 {
+  margin-bottom: 16px;
+}
+
+/* ---------- Cómo funciona: lado de la imagen alternado ---------- */
+.landing-pasos,
+.landing-pedidos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.landing-paso {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+}
+.landing-paso:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+@media (min-width: 1024px) {
+  .landing-paso {
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 48px;
+  }
+  .landing-paso-invertido {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+  .landing-paso-invertido .landing-paso-texto {
+    order: 2;
+  }
+}
+.landing-paso-n {
+  display: block;
+  font-family: var(--display);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.landing-captura {
+  margin: 0;
+}
+.landing-captura img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* ---------- Límites ---------- */
+.landing-dos {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 1024px) {
+  .landing-dos {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+}
+.landing-lista {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 12px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* ---------- Pedido ---------- */
+.landing-pedidos li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.landing-pedidos li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* ---------- Cierre y pie ---------- */
+.landing-cierre {
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 64px 0;
+}
+.landing-cierre .landing-h2 {
+  color: var(--accent-ink);
+  margin-bottom: 24px;
+}
+.landing-cierre .boton-primario {
+  background: var(--surface) !important;
+  color: var(--accent) !important;
+}
+.landing-pie {
+  padding: 24px 0 32px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.landing-pie p {
+  margin: 0 0 8px;
+  max-width: 90ch;
+}
