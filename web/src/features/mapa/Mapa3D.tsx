@@ -56,7 +56,8 @@ export function Mapa3D({
         mapa.addControl(new gl.NavigationControl({ visualizePitch: true }), "top-left");
         mapa.addControl(
           new gl.AttributionControl({
-            compact: false,
+            // En pantalla angosta la atribución completa taparía el mapa: queda plegada tras su botón.
+            compact: caja.current.clientWidth < 640,
             customAttribution: `${ATRIBUCION_3D} · <a href="${URL_ATRIBUCION_LOCAL}">${ATRIBUCION_LOCAL}</a>`,
           }),
           "bottom-right",
@@ -110,7 +111,7 @@ export function Mapa3D({
     if (este - oeste < TRAMO_CERCANO && norte - sur < TRAMO_CERCANO) {
       listo.mapa.jumpTo({ center: [(oeste + este) / 2, (sur + norte) / 2], ...CAMARA });
     } else {
-      listo.mapa.fitBounds([[oeste, sur], [este, norte]], { padding: 90, pitch: 45, bearing: CAMARA.bearing, animate: false });
+      listo.mapa.fitBounds([[oeste, sur], [este, norte]], { padding: 48, pitch: 30, bearing: CAMARA.bearing, animate: false });
     }
   }, [listo, tramo]);
 
