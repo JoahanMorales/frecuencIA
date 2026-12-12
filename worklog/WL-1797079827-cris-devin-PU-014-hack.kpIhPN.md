@@ -6,7 +6,7 @@
 - Why: el plan B envia mediciones grabadas con tomada_en anterior al evento
 - Failing: ninguno
 - Commands: bash .uak/bin/q uv run pytest -q app/tests/test_edificios.py app/tests/test_mediciones.py
-- Next: al aprobar: uak merge PU-014
+- Next: Integrated in main: daa11d6464538d1489bf7edb7095b02794bf2611
 
 ## History
 - 1797079827 | CLAIMED | cris-devin | claim; next: tras revisar PU-011: escribir tests de edificios y mediciones, uak red | Harness: devin | Model: claude-fable-5.2
@@ -16,3 +16,4 @@
 - 1797083187 | REVIEW | cris-2 | review; approve; SHA cafa511a08965d75c3b979bbdc9f5876242e489d; reviewer cris-2 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797083196 | REVIEW | cris-devin | heartbeat; lease until 1797097596 | Harness: devin | Model: claude-fable-5.2
 - 1797083213 | REVIEW | cris-devin | heartbeat; lease until 1797097613 | Harness: devin | Model: claude-fable-5.2
+- 1797083280 | INTEGRATED | cris-devin | merge; smoke and Verify PASS (smoke: full); commit daa11d6464538d1489bf7edb7095b02794bf2611; reviewer cris-2 | Harness: devin | Model: claude-fable-5.2
