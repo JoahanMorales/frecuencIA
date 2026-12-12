@@ -5,17 +5,16 @@ An owner is not a prerequisite for everyone: consumers work on published contrac
 
 | Pattern | Owner task |
 |---|---|
-| pyproject.toml | HACK-001 |
-| uv.lock | HACK-001 |
-| package.json | HACK-001 |
-| package-lock.json | HACK-001 |
-| web/package.json | HACK-001 |
-| web/package-lock.json | HACK-001 |
-| app/main.py | HACK-001 |
-| web/src/App.tsx | HACK-001 |
-| app/schemas/ | HACK-002 |
-| web/DESIGN.md | HACK-002 |
-| .github/workflows/ | HACK-001 |
-| .uak/PROJECT.md | HACK-001 |
-
-Delete rows for technologies you don't use. `/uak-plan` creates HACK-001 (setup) and HACK-002 (contract).
+| pyproject.toml | PU-001 |
+| uv.lock | PU-001 |
+| app/main.py | PU-001 |
+| app/config.py | PU-001 |
+| .github/workflows/ | PU-001 |
+| .uak/PROJECT.md | PU-001 |
+| app/schemas/ | PU-002 |
+| docs/CONTRATO.md | PU-002 |
+| web/DESIGN.md | PU-009 |
+| web/src/lib/ui/ | PU-009 |
+| web/src/lib/datos/ | PU-019 |
+| app/services/almacen.py | PU-014 |
+| pulso/config.py | PU-004 |
