@@ -9,6 +9,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -33,13 +34,13 @@ TORRE = "Torre A · maqueta"
 
 
 def _web_construida() -> Path:
-    """`web/dist`, construyéndolo si falta. Sin Node.js no hay recorrido que probar."""
+    """`web/dist`, construyéndolo si falta."""
     dist = WEB / "dist"
     if not (dist / "index.html").is_file():
         npm = shutil.which("npm")
         if npm is None:
-            pytest.skip("no hay web/dist ni npm para construirlo")
-        if not (WEB / "node_modules").is_dir():
+            raise RuntimeError("no hay web/dist ni npm para construirlo: instale Node.js 22 o posterior")
+        if not (WEB / "node_modules" / ".bin").is_dir():
             subprocess.run([npm, "--prefix", str(WEB), "ci", "--no-audit", "--no-fund"], cwd=RAIZ, check=True)
         subprocess.run([npm, "--prefix", str(WEB), "run", "build"], cwd=RAIZ, check=True)
     # `app.main` solo monta la web si ya existía al importarse.
@@ -117,8 +118,10 @@ def recorrido(servidor, tmp_path_factory):
     with sync_playwright() as p:
         try:
             navegador = p.chromium.launch()
-        except ErrorPlaywright as error:
-            pytest.skip(f"falta el navegador de Playwright (uv run playwright install chromium): {error}")
+        except ErrorPlaywright:
+            # Primera vez en esta máquina: se descarga el Chromium de Playwright y se reintenta.
+            subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
+            navegador = p.chromium.launch()
         contexto = navegador.new_context(
             viewport={"width": ANCHO, "height": ALTO}, reduced_motion="reduce", locale="es-MX"
         )
