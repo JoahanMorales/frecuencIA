@@ -13,3 +13,4 @@
 - 1797086633 | REVIEW | devmoraless-2 | done; PR https://github.com/JoahanMorales/frecuencIA/pull/22; evidence: build && design-lint && vitest src/features/medicion exit 0 (4 passed); smoke exit 0 PRODUCT_PASS; design-critic SHIP d112ac2; criterios de zonas, medir, resultado, rechazo y estados vacíos cumplidos · red at daa11d6: exit 1 (no assertion line recognized: the reviewer reads the log); reviewer: - | Harness: claude-code | Model: claude-opus-5-5
 - 1797086696 | REVIEW | devmoraless-2 | checkpoint; next: Wait for review of SHA d112ac2 | Harness: claude-code | Model: claude-opus-5-5
 - 1797087398 | REVIEW | cris-2 | review; approve; SHA d112ac28de6871bafe15ee154f29384733baab2d; reviewer cris-2 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797087446 | REVIEW | devmoraless-2 | heartbeat; lease until 1797101846 | Harness: claude-code | Model: claude-opus-5-5
