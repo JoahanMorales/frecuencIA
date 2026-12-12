@@ -7,7 +7,7 @@
 ## Direction
 - Name: `Lámina de espécimen (R2 v1)` · Intent: `un centro de mando claro y sobrio donde cada edificio se lee como una pieza rotulada y medida antes y después`
 - The one memorable element: `el titular en Bebas Neue morado y la marca con su trazo coral de pulso; todo lo demás es calmo: superficies blancas sobre lavanda, una sola línea fina`
-- References: `web/public/design-lock/refs/` (no hubo capturas de referencia en esta ejecución; las rondas están en `.uak/design/rounds/R1` y `R2`)
+- References: `web/public/design-lock/refs/` (`usgs-mapa-sismos-1280.png`: lista de prioridad junto al mapa · `ssn-unam-sismicidad-1280.png` · `atlas-riesgos-cdmx-1280.png`; fuentes en `refs/FUENTES.md`)
 
 ## Type
 - Families: display `Bebas Neue` (solo títulos de página, la marca y números de orden) · body `Fira Sans` 400/600
