@@ -75,7 +75,7 @@ export default function Ficha({ params }: { params: Record<string, string> }) {
 
 function FichaCompleta({ edificio }: { edificio: EdificioDetalle }) {
   const { estado, mediciones } = edificio;
-  const { base, actual } = elegirComparacion(mediciones, edificio.linea_base_id);
+  const { base, actual } = elegirComparacion(mediciones, edificio.linea_base_id, estado.calculado_con.medicion_id);
   const validacion = useValidacion(edificio.id, mediciones.length);
 
   const fMax = (base?.f0_hz ?? 0) > 7 || (actual?.f0_hz ?? 0) > 7 ? 12 : 8;
@@ -193,7 +193,7 @@ function Renglon({ m, esBase }: { m: Medicion; esBase: boolean }) {
       <div className="flex justify-between gap-3">
         <span style={{ color: "var(--text-2)" }}>{fechaLegible(m.tomada_en)}</span>
         <span className="num" style={{ fontWeight: 600 }} title="Mediana entre golpes ± 1 desviación estándar entre golpes">
-          {frecuenciaConIncertidumbre(m) ? `${frecuenciaConIncertidumbre(m)} Hz` : "—"}
+          {frecuenciaConIncertidumbre(m) ? <><span>{frecuenciaConIncertidumbre(m)}</span> Hz</> : "—"}
         </span>
       </div>
       <div style={{ color: m.aceptada ? "var(--text)" : "var(--text-2)", overflowWrap: "anywhere" }}>{nota}</div>
