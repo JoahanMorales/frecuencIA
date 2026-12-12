@@ -1,0 +1,171 @@
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+
+import { reiniciarDatosParaPruebas } from "../../lib/datos";
+import {
+  crearFetchDoble,
+  EDIFICIO_SIN_LINEA_BASE,
+  ESTADO_ROJO,
+  EVENTO_ABIERTO,
+  ok,
+  StreamDoble,
+} from "../../lib/datos/dobles";
+import type { Edificio, Estado, Prioridad } from "../../lib/datos/tipos";
+import PantallaMapa from "./PantallaMapa";
+
+const CONTORNO = {
+  type: "FeatureCollection",
+  features: [
+    {
+      type: "Feature",
+      properties: { tipo: "contorno", nombre: "Ciudad de México" },
+      geometry: { type: "Polygon", coordinates: [[[-99.3, 19.1], [-99.0, 19.1], [-99.0, 19.5], [-99.3, 19.5], [-99.3, 19.1]]] },
+    },
+  ],
+};
+
+const sinTeselas = () => Promise.resolve(false);
+
+function edificio(id: string, nombre: string, estado: Partial<Estado>, extra: Partial<Edificio> = {}): Edificio {
+  return {
+    ...EDIFICIO_SIN_LINEA_BASE,
+    id,
+    nombre,
+    linea_base_id: "med-base",
+    demo_data: false,
+    ...extra,
+    estado: { ...EDIFICIO_SIN_LINEA_BASE.estado, edificio_id: id, ...estado },
+  };
+}
+
+function renglon(id: string, nombre: string, color: "rojo" | "amarillo", caida: number, prioridad: number) {
+  return {
+    prioridad,
+    edificio_id: id,
+    nombre,
+    tipo_uso: "otro" as const,
+    demo_data: false,
+    color,
+    texto: color === "rojo" ? ("Revisar primero" as const) : ("Revisar pronto" as const),
+    caida_pct: caida,
+    u_pct: 1.7,
+    f_base_hz: 4.2,
+    incertidumbre_base_hz: 0.05,
+    f_actual_hz: 4.2 * (1 - caida / 100),
+    incertidumbre_actual_hz: 0.05,
+  };
+}
+
+beforeEach(() => {
+  StreamDoble.reiniciar();
+  vi.stubGlobal("EventSource", StreamDoble);
+});
+
+afterEach(() => {
+  cleanup();
+  reiniciarDatosParaPruebas();
+  vi.unstubAllGlobals();
+});
+
+test("un_estado_rojo_por_el_stream_mueve_el_edificio_al_primer_lugar", async () => {
+  const a = edificio("edi-a", "Torre A · maqueta", { color: "amarillo", texto: "Revisar pronto", caida_pct: 8, prioridad: 1 });
+  const b = edificio("edi-b", "Torre B · maqueta", { color: "verde", texto: "Sin cambio medible", caida_pct: 1, prioridad: null });
+  const antes: Prioridad = { evento_id: EVENTO_ABIERTO.id, orden: [renglon("edi-a", a.nombre, "amarillo", 8, 1)], sin_medir: [] };
+  const despues: Prioridad = {
+    evento_id: EVENTO_ABIERTO.id,
+    orden: [renglon("edi-b", b.nombre, "rojo", 19, 1), renglon("edi-a", a.nombre, "amarillo", 8, 2)],
+    sin_medir: [],
+  };
+  const fetchDoble = crearFetchDoble({
+    "GET /api/edificios": ok([a, b]),
+    "GET /api/eventos/abierto": ok(EVENTO_ABIERTO),
+    [`GET /api/eventos/${EVENTO_ABIERTO.id}/prioridad`]: ok(antes),
+    "GET /mapa/cdmx.geojson": ok(CONTORNO),
+  });
+  vi.stubGlobal("fetch", fetchDoble);
+
+  render(<PantallaMapa probarTeselas={sinTeselas} />);
+  const lista = await screen.findByRole("list", { name: "Orden de inspección" });
+  await waitFor(() => expect(within(lista).getAllByRole("listitem")[0].textContent).toContain("Torre A · maqueta"));
+
+  fetchDoble.responder(`GET /api/eventos/${EVENTO_ABIERTO.id}/prioridad`, ok(despues));
+  act(() =>
+    StreamDoble.actual.emitir("estado", { ...ESTADO_ROJO, edificio_id: "edi-b", caida_pct: 19, prioridad: 1 }),
+  );
+
+  await waitFor(() => expect(within(lista).getAllByRole("listitem")[0].textContent).toContain("Torre B · maqueta"));
+  expect(within(lista).getAllByRole("listitem")[0].textContent).toContain("Revisar primero");
+  expect(within(lista).getAllByRole("listitem")[1].textContent).toContain("Torre A · maqueta");
+});
+
+test("edificio_sin_linea_base_se_rotula_sin_linea_base", async () => {
+  vi.stubGlobal(
+    "fetch",
+    crearFetchDoble({
+      "GET /api/edificios": ok([{ ...EDIFICIO_SIN_LINEA_BASE, demo_data: false }]),
+      "GET /api/eventos/abierto": ok(null),
+      "GET /mapa/cdmx.geojson": ok(CONTORNO),
+    }),
+  );
+
+  render(<PantallaMapa probarTeselas={sinTeselas} />);
+
+  const marcador = await screen.findByRole("button", { name: /Torre de prueba · maqueta/ });
+  const nombre = marcador.getAttribute("aria-label") ?? "";
+  expect(nombre).toContain("Sin línea base");
+  // Nunca en verde: un edificio sin línea base no se pinta como «sin cambio».
+  expect(nombre).not.toContain("Sin cambio medible");
+  expect(marcador.getAttribute("data-estado")).toBe("gris");
+  screen.getByRole("button", { name: "Registrar sismo" });
+});
+
+test("sin_teselas_se_dibuja_el_contorno_local", async () => {
+  const fetchDoble = crearFetchDoble({
+    "GET /api/edificios": ok([]),
+    "GET /api/eventos/abierto": ok(null),
+    "GET /mapa/cdmx.geojson": ok(CONTORNO),
+  });
+  vi.stubGlobal("fetch", fetchDoble);
+
+  render(<PantallaMapa probarTeselas={sinTeselas} />);
+
+  const mapa = await screen.findByRole("img", { name: /contorno local/i });
+  await waitFor(() => expect(mapa.querySelectorAll("path").length).toBeGreaterThan(0));
+  expect(fetchDoble.llamadas).toContain("GET /mapa/cdmx.geojson");
+  screen.getByText(/INEGI, Marco Geoestadístico 2020/);
+  expect(screen.queryByText(/OpenStreetMap/)).toBeNull();
+});
+
+test("elementos_simulados_llevan_la_palabra_simulado", async () => {
+  const real = edificio("edi-a", "Torre A · maqueta", { color: "rojo", texto: "Revisar primero", caida_pct: 19, prioridad: 1 });
+  const sim = edificio(
+    "sim-07",
+    "Edificio simulado 07",
+    { color: "amarillo", texto: "Revisar pronto", caida_pct: 8, prioridad: 2 },
+    { demo_data: true, es_maqueta: false },
+  );
+  const prioridad: Prioridad = {
+    evento_id: EVENTO_ABIERTO.id,
+    orden: [renglon("edi-a", real.nombre, "rojo", 19, 1), { ...renglon("sim-07", sim.nombre, "amarillo", 8, 2), demo_data: true }],
+    sin_medir: [],
+  };
+  vi.stubGlobal(
+    "fetch",
+    crearFetchDoble({
+      "GET /api/edificios": ok([real, sim]),
+      "GET /api/eventos/abierto": ok(EVENTO_ABIERTO),
+      [`GET /api/eventos/${EVENTO_ABIERTO.id}/prioridad`]: ok(prioridad),
+      "GET /mapa/cdmx.geojson": ok(CONTORNO),
+    }),
+  );
+
+  render(<PantallaMapa probarTeselas={sinTeselas} />);
+
+  const interruptor = await screen.findByRole("switch", { name: "Simulacro de ciudad" });
+  await waitFor(() => expect(interruptor.getAttribute("aria-checked")).toBe("true"));
+  const lista = await screen.findByRole("list", { name: "Orden de inspección" });
+  await waitFor(() => expect(within(lista).getAllByRole("listitem")).toHaveLength(2));
+  expect(within(lista).getAllByRole("listitem")[1].textContent).toContain("simulado");
+  expect(within(lista).getAllByRole("listitem")[0].textContent).not.toContain("simulado");
+  screen.getByRole("button", { name: /Edificio simulado 07.*simulado/ });
+});
