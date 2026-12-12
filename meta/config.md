@@ -1,10 +1,10 @@
 # Verifiable config
-Config-Source: b294166a2c81ff80147def35bf7311f8bf55844e
+Config-Source: 3cbb11e7a69c86485bce3c08c0ca8b5c05500d09
 Backlog-Proposed-Epoch: 1797063934
 Backlog-Approved: yes
 Autonomy: yes
 Auto-Merge: yes
-Freeze-Epoch: 1797093000
+Freeze-Epoch: 1797096600
 Events-Per-Session: 100
 Checkpoint-Percent: 60
 Review-Mode: claims
