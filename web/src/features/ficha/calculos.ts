@@ -54,7 +54,7 @@ export function suavizar(pares: [number, number][], paso = 0.02): [number, numbe
     h.push(pares[i + 1][0] - pares[i][0]);
     d.push((pares[i + 1][1] - pares[i][1]) / h[i]);
   }
-  const m: number[] = new Array(n).fill(0);
+  const m: number[] = Array.from({ length: n }, () => 0);
   m[0] = d[0];
   m[n - 1] = d[n - 2];
   for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
