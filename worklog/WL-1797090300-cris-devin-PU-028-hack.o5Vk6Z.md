@@ -17,3 +17,4 @@
 - 1797091478 | REVIEW | cris-devin | heartbeat; lease until 1797105878 | Harness: devin | Model: claude-fable-5.2
 - 1797091485 | REVIEW | cris-devin | heartbeat; lease until 1797105885 | Harness: devin | Model: claude-fable-5.2
 - 1797093497 | REVIEW | cris-devin | done; PR https://github.com/JoahanMorales/frecuencIA/pull/29; evidence: uv run pytest -q e2e/test_demo_navegador.py exit 0 (2 passed) en ae79452; captura 3-sismo-registrado-pendiente.png regenerada: Cerrar sismo visible, Torre A y B en 'Sin medir despues del sismo' · no red: prueba de integracion sobre pantallas ya integradas; reviewer: -; reads changed: web/src/features by PU-024 (devmoraless-1) | Harness: devin | Model: claude-fable-5.2
+- 1797093899 | REVIEW | cris-devin | heartbeat; lease until 1797108299 | Harness: devin | Model: claude-fable-5.2
