@@ -43,7 +43,7 @@ export default function MuestraMapa() {
               alAbrir={(id) => ir(`/edificio/${id}`)}
             />
             <div className="absolute left-3 top-3" style={{ background: "var(--surface)", padding: "8px 12px", borderRadius: "var(--radius-sm)", border: "1px solid var(--line)" }}>
-              <Leyenda conteos={conteos} tam="sm" />
+              <Leyenda conteos={conteos} textos={{ gris: "Sin medir tras el sismo" }} tam="sm" />
             </div>
           </>
         }
@@ -63,7 +63,7 @@ export default function MuestraMapa() {
                         {i + 1}
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate" style={{ fontWeight: 600, fontSize: 17 }}>
+                        <span className="block" style={{ fontWeight: 600, fontSize: 17, overflowWrap: "anywhere" }}>
                           {e.nombre}
                           {e.simulado && <span style={{ fontWeight: 400, color: "var(--text-2)" }}> · simulado</span>}
                         </span>
@@ -90,7 +90,7 @@ export default function MuestraMapa() {
                       {e.nombre}
                       {e.simulado && <span style={{ color: "var(--text-2)" }}> · simulado</span>}
                     </span>
-                    <ChipEstado color="gris" texto="Pendiente" tam="sm" />
+                    <ChipEstado color="gris" texto="Sin medir" tam="sm" />
                   </li>
                 ))}
               </ul>

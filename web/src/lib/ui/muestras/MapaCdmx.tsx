@@ -54,7 +54,7 @@ export function MapaCdmx({ puntos, alAbrir }: { puntos: PuntoMapa[]; alAbrir?: (
         )}
         {puntos.map((p) => {
           const [x, y] = proyectar(p.lon, p.lat, W, H);
-          const t = p.destacado ? 30 : 20;
+          const t = p.destacado ? 34 : 24;
           return (
             <g
               key={p.id}
@@ -76,7 +76,7 @@ export function MapaCdmx({ puntos, alAbrir }: { puntos: PuntoMapa[]; alAbrir?: (
           No se pudo cargar el contorno local de la ciudad.
         </p>
       )}
-      <p className="absolute bottom-2 right-3 m-0" style={{ fontSize: 14, color: "var(--text-2)", background: "var(--surface)", padding: "2px 6px", borderRadius: 4 }}>
+      <p className="absolute bottom-2 right-3 m-0" style={{ fontSize: 16, color: "var(--text-2)", background: "var(--surface)", padding: "2px 6px", borderRadius: 4, maxWidth: "calc(100% - 24px)" }}>
         Límites de alcaldías:{" "}
         <a href="https://datos.cdmx.gob.mx/dataset/alcaldias" style={{ color: "var(--text-2)" }}>
           INEGI, Marco Geoestadístico 2020, vía Datos Abiertos CDMX (CC BY 4.0), simplificados

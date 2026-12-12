@@ -39,7 +39,7 @@ export default function MuestraFicha() {
                 { nombre: "Línea base", estilo: "punteada" },
                 { nombre: "Última medición", estilo: "accent" },
               ]}
-              alto={212}
+              alto={300}
             >
               <EspectroSvg
                 fMax={8}
@@ -58,34 +58,34 @@ export default function MuestraFicha() {
         panel={
           <>
             <Superficie tam="sm">
-              <div className="flex flex-col gap-3">
-                <Stat etiqueta="Caída de frecuencia" valor="19.0" unidad="%" origen="(base − actual) / base · umbrales de demostración, sin calibrar" />
-                <Stat etiqueta="Línea base" valor="4.20 ± 0.05" unidad="Hz" origen="Cámara en vivo, hoy 05:40" tam="sm" />
-                <Stat etiqueta="Actual" valor="3.40 ± 0.06" unidad="Hz" origen="Cámara en vivo, hoy 06:24" tam="sm" />
+              <Stat etiqueta="Caída de frecuencia" valor="19.0" unidad="%" origen="(base − actual) / base · umbrales de demostración, sin calibrar" />
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Stat etiqueta="Línea base" valor="4.20 ± 0.05" unidad="Hz" origen="Cámara, hoy 05:40" tam="sm" />
+                <Stat etiqueta="Actual" valor="3.40 ± 0.06" unidad="Hz" origen="Cámara, hoy 06:24" tam="sm" />
               </div>
             </Superficie>
-            <Superficie tam="sm" aria-label="Validación">
-              <EncabezadoSeccion titulo="Validación" tam="sm" />
-              <Stat etiqueta="Cámara contra acelerómetro" valor={null} origen="Sin referencia registrada" tam="sm" />
+            <Superficie tam="sm" aria-label="Historial de mediciones">
+              <EncabezadoSeccion titulo="Historial" tam="sm" />
+              <ol className="m-0 flex list-none flex-col p-0">
+                {HISTORIAL.map((h) => (
+                  <li key={h.cuando} style={{ padding: "6px 0", borderTop: "1px solid var(--tint)", fontSize: 16 }}>
+                    <div className="flex justify-between gap-3">
+                      <span style={{ color: "var(--text-2)" }}>{h.cuando}</span>
+                      <span className="num" style={{ fontWeight: 600 }}>{h.f}</span>
+                    </div>
+                    <div style={{ color: h.rechazada ? "var(--text-2)" : "var(--text)", overflowWrap: "anywhere" }}>{h.nota}</div>
+                  </li>
+                ))}
+              </ol>
             </Superficie>
           </>
         }
       >
-        <Superficie tam="sm" aria-label="Historial de mediciones">
-          <EncabezadoSeccion titulo="Historial" tam="sm" />
-          <ol className="m-0 flex list-none flex-col p-0">
-            {HISTORIAL.map((h) => (
-              <li
-                key={h.cuando}
-                className="grid items-baseline gap-3"
-                style={{ gridTemplateColumns: "110px 150px 1fr", padding: "6px 0", borderTop: "1px solid var(--tint)", fontSize: 16 }}
-              >
-                <span style={{ color: "var(--text-2)" }}>{h.cuando}</span>
-                <span className="num" style={{ fontWeight: 600 }}>{h.f}</span>
-                <span style={{ color: h.rechazada ? "var(--text-2)" : "var(--text)" }}>{h.nota}</span>
-              </li>
-            ))}
-          </ol>
+        <Superficie tam="sm" aria-label="Validación">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <span style={{ fontSize: 17, fontWeight: 600 }}>Validación · cámara contra acelerómetro</span>
+            <span style={{ fontSize: 17, color: "var(--text-2)" }}>no medido · sin referencia registrada</span>
+          </div>
         </Superficie>
       </PageLayout>
     </>

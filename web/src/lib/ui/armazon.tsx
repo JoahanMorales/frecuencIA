@@ -29,7 +29,7 @@ export function NavBar({ entradas, extremo }: { entradas: EntradaNav[]; extremo?
       style={{ padding: "10px 24px", background: "var(--surface)", borderBottom: "1px solid var(--line)" }}
     >
       <Marca />
-      <nav aria-label="Vistas" className="order-3 w-full sm:order-none sm:w-auto">
+      <nav aria-label="Vistas" className="order-3 w-full min-w-0 sm:order-none sm:w-auto">
         <ul
           className="m-0 flex list-none gap-1 p-1"
           style={{ background: "var(--tint)", borderRadius: "var(--radius-sm)", overflowX: "auto" }}
@@ -141,16 +141,14 @@ export function PageLayout({
   if (receta === "detalle") {
     return (
       <div className="layout-detalle grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]" style={{ padding: "0 24px 16px", ...style }}>
-        <div className="flex min-w-0 flex-col gap-4">
-          {heroe}
-          {children}
-        </div>
-        {panel && <aside className="flex flex-col gap-3">{panel}</aside>}
+        <div className="min-w-0 lg:col-start-1">{heroe}</div>
+        {panel && <aside className="flex min-w-0 flex-col gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">{panel}</aside>}
+        {children && <div className="flex min-w-0 flex-col gap-4 lg:col-start-1">{children}</div>}
       </div>
     );
   }
   return (
-    <div className="layout-flujo mx-auto flex w-full max-w-[1200px] flex-col gap-4" style={{ padding: "0 24px 16px", ...style }}>
+    <div className="layout-flujo flex w-full flex-col gap-4" style={{ padding: "0 24px 16px", ...style }}>
       {children}
       {heroe}
     </div>

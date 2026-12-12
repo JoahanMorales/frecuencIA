@@ -50,7 +50,7 @@ export function Grafica({
         </ul>
       </figcaption>
       <div style={{ height: alto, position: "relative" }}>{children}</div>
-      <div className="flex flex-wrap justify-between gap-2" style={{ fontSize: 14, color: "var(--text-2)" }}>
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1" style={{ fontSize: 16, color: "var(--text-2)" }}>
         <span>{ejes}</span>
         <span>{origen}</span>
       </div>

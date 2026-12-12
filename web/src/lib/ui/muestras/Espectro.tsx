@@ -17,22 +17,24 @@ export function EspectroSvg({
   useEffect(() => {
     const el = caja.current;
     if (!el) return;
-    const medir = () => setTam({ W: Math.max(320, el.clientWidth), H: Math.max(160, el.clientHeight) });
+    const medir = () => setTam({ W: Math.max(200, el.clientWidth), H: Math.max(160, el.clientHeight) });
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
   const { W, H } = tam;
-  const dosFilas = picos.some((p) => p.fila === 1);
+  const angosto = W < 480;
+  const visibles = angosto ? picos.filter((p) => p.fila !== 1) : picos;
+  const dosFilas = visibles.some((p) => p.fila === 1);
   const m = { l: 44, r: 16, t: dosFilas ? 58 : 36, b: 36 };
   const yMax = Math.max(...curvas.flatMap((c) => c.puntos.map((p) => p[1]))) * 1.1;
   const x = (f: number) => m.l + ((f - 0.5) / (fMax - 0.5)) * (W - m.l - m.r);
   const y = (v: number) => H - m.b - (v / yMax) * (H - m.t - m.b);
-  const ticks = [1, 2, 3, 4, 5, 6, 8, 10, 12].filter((t) => t <= fMax);
+  const ticks = (W < 480 ? [1, 2, 4, 6, 8, 10, 12] : [1, 2, 3, 4, 5, 6, 8, 10, 12]).filter((t) => t <= fMax);
   return (
-    <div ref={caja} style={{ width: "100%", height: "100%" }}>
-    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Espectro de vibración" style={{ display: "block", fontFamily: "var(--body)" }}>
+    <div ref={caja} style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Espectro de vibración" style={{ position: "absolute", inset: 0, display: "block", fontFamily: "var(--body)" }}>
       <line x1={m.l} y1={H - m.b} x2={W - m.r} y2={H - m.b} stroke="var(--line)" strokeWidth="1.5" />
       {ticks.map((t) => (
         <g key={t}>
@@ -52,7 +54,7 @@ export function EspectroSvg({
           points={c.puntos.map(([f, v]) => `${x(f).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}
         />
       ))}
-      {picos.map((p) => (
+      {visibles.map((p) => (
         <g key={p.rotulo}>
           <line x1={x(p.f)} y1={m.t - 4} x2={x(p.f)} y2={H - m.b} stroke={COLOR_SERIE[p.estilo]} strokeWidth="1.5" strokeDasharray="3 3" />
           <text x={p.ancla === "end" ? x(p.f) - 6 : x(p.f) + 6} y={m.t - 10 - (p.fila === 1 ? 0 : dosFilas ? 22 : 0)} textAnchor={p.ancla ?? "start"} fontSize="18" fontWeight="600" fill="var(--text)" className="num">

@@ -67,14 +67,23 @@ export function ChipEstado({
   );
 }
 
-export function Leyenda({ conteos, tam = "md" }: { conteos?: Partial<Record<ColorEstado, number>>; tam?: "sm" | "md" }) {
+export function Leyenda({
+  conteos,
+  textos,
+  tam = "md",
+}: {
+  conteos?: Partial<Record<ColorEstado, number>>;
+  /** Para que la leyenda diga lo mismo que la lista (p. ej. gris = «Sin medir tras el sismo»). */
+  textos?: Partial<Record<ColorEstado, string>>;
+  tam?: "sm" | "md";
+}) {
   const orden: ColorEstado[] = ["rojo", "amarillo", "verde", "gris"];
   return (
     <ul className="leyenda m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0" aria-label="Leyenda del semáforo">
       {orden.map((c) => (
-        <li key={c} className="flex items-center gap-2" style={{ fontSize: tam === "sm" ? 14 : 16 }}>
+        <li key={c} className="flex items-center gap-2" style={{ fontSize: 16 }}>
           <FormaEstado color={c} tam={tam === "sm" ? 12 : 14} />
-          <span>{TEXTO_ESTADO[c]}</span>
+          <span>{textos?.[c] ?? TEXTO_ESTADO[c]}</span>
           {conteos?.[c] !== undefined && (
             <span className="num" style={{ fontWeight: 600 }}>
               {conteos[c]}
