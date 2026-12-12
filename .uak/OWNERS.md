@@ -19,4 +19,3 @@ An owner is not a prerequisite for everyone: consumers work on published contrac
 | web/src/lib/ui/ | PU-009 |
 | web/src/lib/datos/ | PU-019 |
 | app/services/almacen.py | PU-014 |
-| pulso/config.py | PU-004 |

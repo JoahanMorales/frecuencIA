@@ -1,0 +1,580 @@
+<!-- motif: un solo sujeto fotografiado como cuadro documental: la torre de palitos de paleta, centrada como monumento dentro de los marcos de visor de la cámara, con pie de foto, y la vibración que se amortigua tras cada golpecito. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso Urbano · Qué edificio revisar primero</title>
+<meta name="description" content="Pulso Urbano le dice a Protección Civil de la CDMX qué edificios revisar primero después de un sismo, midiendo con una cámara cuánto bajó la frecuencia natural de cada edificio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=Spline+Sans:wght@400;600&display=swap">
+<!--
+MUNDO DEL TEMA (lo que tocan las personas de IDEA.md):
+ 1. La torre a escala de palitos de paleta, 3 pisos, con uniones de pegamento blanco.
+ 2. Los cinco golpecitos con que se toma el pulso y la oscilación que se amortigua entre uno y otro.
+ 3. Los rectángulos de zona sobre el cuadro de la cámara: uno por piso y referencias sobre la mesa.
+ 4. El espectro en hertz (banda de 0.5 a 12 Hz) con su pico que se corre a la izquierda.
+ 5. El punto «Torre A · maqueta» sobre el contorno de la CDMX y las formas del semáforo.
+Usados como elementos visuales: 1 a 5 en el escenario del héroe; 5 otra vez en la sección del semáforo.
+
+GENES ADAPTADOS (reglas-ronda manda sobre el genoma):
+ - type «mono-led»: Space Mono solo en el titular, en las cifras y en el nombre; todo lo demás en Spline Sans a 18 px o más.
+ - imagery «type only» + motif «fotografía documental»: no hay foto ni captura real del producto. El «cuadro fotográfico» es un
+   dibujo en canvas 2D de la torre (visor, pie de foto, zonas de seguimiento), no un tablero falso.
+ - stage «canvas 2D generative»: tres canvas (torre con cámara, espectro, mapa) con un solo reloj de 14 s.
+ - ground «dark» + color «saturated field»: el campo es el morado de marca #3E108A, no casi negro.
+ - motion «pointer»: al pasar el puntero por la torre se marca la zona del piso que la cámara sigue; un clic da un golpecito.
+ - Estado final en cualquier instante: el espectro (antes y después), el punto amarillo con su texto y las marcas de la unión floja se
+   pintan siempre; el ciclo arranca en su tramo final y con prefers-reduced-motion se pinta el cuadro final fijo.
+-->
+<style>
+:root{
+  --field:#3E108A; --deep:#2A0A62; --bone:#F4EBDD; --lilac:#CDBDF3; --coral:#F2685A; --ink:#1B0545;
+  --hair:rgba(244,235,221,.32);
+  --mono:"Space Mono",ui-monospace,monospace; --sans:"Spline Sans",system-ui,sans-serif;
+  --pad:4vw;
+  /* semáforo: solo se usan en la sección del semáforo y en el punto del mapa */
+  --s-gray:#A9A2C4; --s-green:#38B77A; --s-yellow:#F2C230; --s-red:#E23B3B;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--field);color:var(--bone);font:400 18px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.mono{font-family:var(--mono);font-weight:700}
+.wrap{padding:0 var(--pad);max-width:1760px;margin:0 auto}
+
+/* ---------- héroe ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;padding-bottom:20px}
+.nav{display:flex;align-items:center;gap:14px;height:64px;padding-top:6px}
+.brand{font:700 22px/1 var(--mono);text-decoration:none;display:flex;align-items:center;gap:12px}
+.brand svg{width:44px;height:22px}
+.stagegrid{flex:1;display:grid;grid-template-columns:1.2fr auto 1fr;gap:3vw;align-items:center}
+.copy{align-self:center}
+h1{font:700 clamp(30px,3.05vw,62px)/1.1 var(--mono);letter-spacing:-.02em;margin-bottom:22px}
+.copy p{font-size:clamp(18px,1.3vw,24px)}
+.copy p.lede{max-width:30em;margin-bottom:26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:1px solid var(--bone);border-radius:2px;font:600 18px/1 var(--sans);text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
+.notice{border-top:1px solid var(--hair);padding-top:16px;max-width:30em}
+.mid{height:clamp(520px,calc(100svh - 112px),900px);aspect-ratio:400/650}
+.mid canvas,.fig canvas{width:100%;height:100%;display:block}
+.mid canvas{cursor:crosshair;touch-action:manipulation}
+.side{display:flex;flex-direction:column;gap:22px;align-self:center}
+.fig{border-top:1px solid var(--hair);padding-top:10px}
+.fig .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.fig .t span.mono{font-size:18px;color:var(--lilac)}
+.fig canvas{aspect-ratio:400/210}
+.fig.map canvas{aspect-ratio:400/250}
+.fig.map{padding-top:0}
+.fig .cap{color:var(--lilac)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- secciones ---------- */
+section.s{padding:96px 0;border-top:1px solid var(--hair)}
+section.deep{background:var(--deep)}
+.head{display:grid;grid-template-columns:5fr 7fr;gap:4vw;align-items:end;margin-bottom:56px}
+h2{font:700 clamp(28px,3.4vw,56px)/1.08 var(--mono);letter-spacing:-.02em}
+.head p{color:var(--lilac);max-width:34em}
+.row{display:grid;grid-template-columns:5fr 7fr;gap:4vw;padding:30px 0;border-top:1px solid var(--hair);align-items:start}
+.fig-n{display:flex;align-items:baseline;gap:14px}
+.fig-n b{font:700 clamp(56px,6.4vw,104px)/.9 var(--mono);color:var(--bone)}
+.fig-n span{font-weight:600;color:var(--lilac)}
+.row h3{font:600 24px/1.25 var(--sans);margin-bottom:8px}
+.row p{max-width:40em}
+.states .row{grid-template-columns:5fr 7fr;align-items:center}
+.state{display:flex;align-items:center;gap:22px}
+.state svg{width:44px;height:44px;flex:none}
+.state strong{font:600 clamp(22px,2vw,30px)/1.2 var(--sans)}
+.note{margin-top:28px;border-top:1px solid var(--hair);padding-top:20px;display:grid;grid-template-columns:5fr 7fr;gap:4vw;color:var(--lilac)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.cols2>div{padding:0 3vw 8px 0}
+.cols2>div+div{padding:0 0 8px 3vw;border-left:1px solid var(--hair)}
+.cols2 h3{font:700 clamp(24px,2.4vw,38px)/1.1 var(--mono);margin-bottom:18px}
+.cols2 ul{padding:0}
+.cols2 li{list-style:none;padding:14px 0;border-top:1px solid var(--hair)}
+.who{display:grid;grid-template-columns:repeat(4,1fr)}
+.who>div{padding:22px 2vw 8px 0;border-top:1px solid var(--hair)}
+.who>div+div{padding-left:2vw;border-left:1px solid var(--hair)}
+.who b{display:block;font:700 26px/1 var(--mono);color:var(--coral);margin-bottom:12px}
+.who h3{font:600 20px/1.3 var(--sans);margin-bottom:10px}
+.close{display:grid;grid-template-columns:7fr 5fr;gap:4vw;align-items:end}
+.close h2{margin-bottom:28px}
+footer{padding:36px 0 44px;border-top:1px solid var(--hair);color:var(--lilac)}
+footer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:4vw}
+footer strong{color:var(--bone);font-family:var(--mono)}
+
+@media (max-width:1000px){
+  .stagegrid{grid-template-columns:1fr;gap:28px;justify-items:center}
+  .mid{height:auto;width:min(100%,380px);order:1}
+  .copy{order:2;width:100%}
+  .side{order:3;width:100%;max-width:520px}
+  .hero{min-height:0}
+  h1{font-size:clamp(28px,9vw,44px)}
+  .head,.row,.note,.close,footer .wrap,.states .row{grid-template-columns:1fr;gap:14px}
+  .head{margin-bottom:32px}
+  section.s{padding:64px 0}
+  .cols2{grid-template-columns:1fr}
+  .cols2>div,.cols2>div+div{padding:0 0 24px;border-left:0}
+  .who{grid-template-columns:1fr 1fr}
+  .who>div,.who>div+div{padding:20px 12px 12px 0;border-left:0}
+}
+@media (max-width:1000px){
+  body{line-height:1.45}
+  .mid{width:min(100%,320px)}
+  .side .fig:first-child{display:none}
+  .hero{padding-bottom:0}
+  section.s{padding:28px 0}
+  .head{margin-bottom:18px;gap:8px}
+  h2{font-size:clamp(26px,7.4vw,34px)}
+  .row{padding:16px 0;gap:6px;grid-template-columns:96px 1fr;align-items:start}
+  .fig-n{flex-direction:column;gap:2px;align-items:flex-start}
+  .fig-n b{font-size:44px}
+  .fig-n span{font-size:16px;line-height:1.2}
+  .row h3{font-size:20px;margin-bottom:4px}
+  .states .row{grid-template-columns:150px 1fr;align-items:center;padding:12px 0}
+  .state{gap:10px}.state svg{width:28px;height:28px}.state strong{font-size:20px}
+  .note{margin-top:14px;padding-top:14px;gap:6px}
+  .cols2 h3{margin-bottom:6px;font-size:24px}.cols2 li{padding:10px 0}.cols2>div,.cols2>div+div{padding:0 0 10px}
+  .who{grid-template-columns:1fr 1fr}
+  .who>div,.who>div+div{padding:14px 10px 6px 0}
+  .who>div:nth-child(even){padding-left:10px;border-left:1px solid var(--hair)}
+  .who b{font-size:20px;margin-bottom:6px}.who h3{font-size:18px;margin-bottom:4px}.who p{font-size:17px;line-height:1.4}
+  .close h2{margin-bottom:18px}
+  .head p,.m,.close .notice,footer .wrap p+p{display:none}
+  .side{max-width:280px}
+  .fig.map{border-top:0;padding-top:0}
+  .nav{height:48px}
+  .stagegrid{gap:16px}
+  .mid{width:min(100%,300px)}
+  .btns{margin-bottom:18px}
+  h1{margin-bottom:14px}.copy p.lede{margin-bottom:16px}
+  footer{padding:22px 0 28px}footer .wrap{gap:10px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="inicio">
+ <div class="wrap" style="width:100%;flex:1;display:flex;flex-direction:column">
+  <nav class="nav" aria-label="Principal">
+   <a class="brand" href="#inicio">
+    <svg viewBox="0 0 44 22" aria-hidden="true"><path d="M1 11h10l3-8 5 16 4-12 3 4h17" fill="none" stroke="#F2685A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Pulso Urbano
+   </a>
+  </nav>
+  <div class="stagegrid">
+   <div class="copy">
+    <h1>Qué edificio revisar primero</h1>
+    <p class="lede">Una cámara mide cuánto bajó la frecuencia de cada edificio después de un sismo.</p>
+    <div class="btns">
+     <a class="btn primary" href="#/mapa">Abrir el centro de mando</a>
+     <a class="btn" href="#pasos">Ver cómo se toma el pulso</a>
+    </div>
+    <p class="notice">Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+   </div>
+
+   <div class="mid">
+    <canvas id="cStage" aria-label="Torre a escala de 3 pisos de palitos de paleta que recibe cinco golpecitos, oscila y se amortigua, sufre un sismo y se mide otra vez, con la cámara en su tripié."></canvas>
+   </div>
+
+   <div class="side">
+    <figure class="fig">
+     <div class="t"><span>Espectro</span></div>
+     <canvas id="cSpec" aria-label="Espectro: el pico después queda a la izquierda del pico antes."></canvas>
+     <figcaption class="cap">Ilustración del método, no una medición.</figcaption>
+    </figure>
+    <figure class="fig map">
+     <canvas id="cMap" aria-label="Contorno de la CDMX con el punto Torre A, maqueta, que pasó de Sin cambio medible a Revisar pronto."></canvas>
+    </figure>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="s" id="pasos">
+ <div class="wrap">
+  <div class="head">
+   <h2>5 golpecitos, 20 segundos, un pulso</h2>
+   <p>El prototipo mide una torre a escala de 3 pisos hecha de palitos de paleta. Así se toma el pulso.</p>
+  </div>
+  <div class="row">
+   <div class="fig-n"><b>3+</b><span>zonas de referencia</span></div>
+   <div><h3>Marcar las zonas</h3><p>Se apunta la cámara y se marcan zonas sobre la imagen: una por piso y 3 o más de referencia. <span class="m">El nodo avisa si la luz y los cuadros por segundo alcanzan.</span></p></div>
+  </div>
+  <div class="row">
+   <div class="fig-n"><b>5</b><span>golpecitos</span></div>
+   <div><h3>Tomar el pulso</h3><p>Se pulsa «Tomar pulso» y se dan 5 golpecitos; la torre oscila sola entre uno y otro. <span class="m">El resultado queda como línea base. Antes, el edificio está en gris, «Sin línea base».</span></p></div>
+  </div>
+  <div class="row">
+   <div class="fig-n"><b>2</b><span>mediciones</span></div>
+   <div><h3>Registrar el sismo y medir otra vez</h3><p>«Registrar sismo» deja todo en gris. Se daña la torre y se toma el pulso otra vez: la frecuencia cae en la gráfica y el edificio cambia de color en el mapa. <span class="m">Sale el informe para imprimir.</span></p></div>
+  </div>
+  <div class="row">
+   <div class="fig-n"><b>2</b><span>curvas</span></div>
+   <div><h3>Con el tripié en movimiento</h3><p>Una persona mueve suavemente el tripié mientras otra da los golpecitos. <span class="m">La curva cruda no muestra un pico claro; la compensada conserva el pico del edificio.</span></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="s deep" id="semaforo">
+ <div class="wrap">
+  <div class="head">
+   <h2>4 estados, cada uno con texto y forma</h2>
+   <p>El color es el que sale de la medición. Un edificio sin medir nunca aparece en verde.</p>
+  </div>
+  <div class="states">
+   <div class="row"><div class="state"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="15" fill="none" stroke="#A9A2C4" stroke-width="4" stroke-dasharray="5 4"/></svg><strong>Gris</strong></div>
+    <p>«Sin línea base»<br>«Pendiente de medir tras el sismo»<br>«Medición no concluyente»</p></div>
+   <div class="row"><div class="state"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="#38B77A"/></svg><strong>Verde</strong></div>
+    <p>«Sin cambio medible»</p></div>
+   <div class="row"><div class="state"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4 41 38H3z" fill="#F2C230"/></svg><strong>Amarillo</strong></div>
+    <p>«Revisar pronto»</p></div>
+   <div class="row"><div class="state"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="6" width="32" height="32" fill="#E23B3B"/></svg><strong>Rojo</strong></div>
+    <p>«Revisar primero»</p></div>
+  </div>
+  <div class="note">
+   <p class="mono" style="color:var(--bone);font-size:22px">5 % y 15 %</p>
+   <p>Desde 5 % de caída de la frecuencia, revisar pronto; con más de 15 %, descontado el error de medición, revisar primero. Son umbrales de demostración, sin calibrar. <span class="m">Se rechaza una medición con menos de 25 cuadros por segundo o con menos de 3 golpes válidos, y el color no cambia.</span></p>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="alcance">
+ <div class="wrap">
+  <div class="head">
+   <h2>Tamizaje, no veredicto</h2>
+   <p>Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+  </div>
+  <div class="cols2">
+   <div>
+    <h3>Qué es</h3>
+    <ul>
+     <li>Un prototipo que demuestra el principio en una estructura a escala de 3 pisos.</li>
+     <li>Un nodo del que solo salen números: no se guarda ni se sube video.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Qué no es</h3>
+    <ul>
+     <li>No es una prueba hecha en edificios reales con cámaras existentes: eso lo validaría un piloto.</li>
+     <li>No usa umbrales calibrados: los de ahora son de demostración.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="s deep" id="quien">
+ <div class="wrap">
+  <div class="head">
+   <h2>4 personas, una sola lista</h2>
+   <p>La misma información sirve en el centro de mando, en el campo y en el escenario.</p>
+  </div>
+  <div class="who">
+   <div><b>1</b><h3>Coordinadora de Protección Civil</h3><p>Saber a dónde mandar primero a los pocos ingenieros que tiene.</p></div>
+   <div><b>2</b><h3>Operador del nodo</h3><p>Brigadista o técnico: tomar el pulso de un edificio sin instalar nada y saber si la medición fue buena.</p></div>
+   <div><b>3</b><h3>Ingeniero estructural</h3><p>Recibe la lista: ve qué cambió, cuánto y con qué confianza, sin que el sistema aparente un dictamen.</p></div>
+   <div><b>4</b><h3>Jefa de Gobierno y su equipo</h3><p>Entender la idea sin tecnicismos y verla funcionar.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="s" id="cierre">
+ <div class="wrap close">
+  <div>
+   <h2>Abre la lista de qué revisar primero</h2>
+   <a class="btn primary" href="#/mapa">Abrir el centro de mando</a>
+  </div>
+  <p class="notice">Tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.</p>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <p><strong>Pulso Urbano.</strong> Le tomamos el pulso a los edificios.</p>
+  <p>Torre A · maqueta es la única estructura medida. Ningún edificio real aparece marcado.</p>
+ </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var C={field:"#3E108A",deep:"#2A0A62",bone:"#F4EBDD",lilac:"#CDBDF3",coral:"#F2685A",ink:"#1B0545",
+       gray:"#A9A2C4",green:"#38B77A",yellow:"#F2C230"};
+var LOOP=15, START=9.4;
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var TAPS_A=[0.4,1.0,1.6,2.2,2.8], TAPS_B=[5.9,6.5,7.1,7.7,8.3];
+var QUAKE=[3.9,5.3];
+
+function setup(cv,vw,vh){
+  var o={cv:cv,vw:vw,vh:vh,ctx:cv.getContext("2d")};
+  o.fit=function(){
+    var dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth||vw, h=cv.clientHeight||vh;
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    var s=Math.min(w/vw,h/vh); o.s=s;
+    o.dpr=dpr; o.ox=(w-vw*s)/2; o.oy=(h-vh*s)/2;
+  };
+  o.begin=function(){
+    o.ctx.setTransform(1,0,0,1,0,0); o.ctx.clearRect(0,0,cv.width,cv.height);
+    var k=o.dpr*o.s; o.ctx.setTransform(k,0,0,k,o.ox*o.dpr,o.oy*o.dpr);
+  };
+  o.fit(); return o;
+}
+var st=setup(document.getElementById("cStage"),400,650);
+var sp=setup(document.getElementById("cSpec"),400,210);
+var mp=setup(document.getElementById("cMap"),400,250);
+var all=[st,sp,mp];
+window.addEventListener("resize",function(){all.forEach(function(o){o.fit()});frame(true)});
+
+var extra=[]; var hoverFloor=-1; var t0=performance.now();
+function clock(now){ return reduce ? 11.2 : ((START+(now-t0)/1000)%LOOP); }
+
+/* desplazamiento horizontal de la cima (px virtuales), amortiguado y pequeño */
+function disp(T,now){
+  var d=0,i,tk,dt,f,a;
+  function tap(tk,f){ dt=T-tk; if(dt>0&&dt<3.2){ d+=5.2*Math.exp(-dt/0.95)*Math.sin(2*Math.PI*f*dt); } }
+  for(i=0;i<5;i++){ tap(TAPS_A[i],3.1); tap(TAPS_B[i],2.4); }
+  var q=T-QUAKE[0], qd=QUAKE[1]-QUAKE[0];
+  if(q>0&&q<qd){ d+=6*Math.sin(Math.PI*q/qd)*Math.sin(2*Math.PI*5.5*q); }
+  for(i=0;i<extra.length;i++){ dt=(now-extra[i])/1000; if(dt>0&&dt<3.2){ d+=5.2*Math.exp(-dt/0.95)*Math.sin(2*Math.PI*(T<4.5?3.1:2.4)*dt); } }
+  return d;
+}
+function baseShake(T){
+  var q=T-QUAKE[0], qd=QUAKE[1]-QUAKE[0];
+  return (q>0&&q<qd)? 3.2*Math.sin(Math.PI*q/qd)*Math.sin(2*Math.PI*5.5*q+1) : 0;
+}
+function stepOf(T){ return T<3.7?0: T<5.6?1: T<9.0?2:3; }
+
+function stick(c,x1,y1,x2,y2,w,alpha){
+  var dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+  c.save(); c.translate(x1,y1); c.rotate(Math.atan2(dy,dx)); c.globalAlpha=alpha==null?1:alpha;
+  c.beginPath(); rr(c,-w*0.5,-w/2,L+w,w,w/2); c.fillStyle=C.bone; c.fill();
+  c.lineWidth=1; c.strokeStyle="rgba(27,5,69,.55)"; c.stroke();
+  c.beginPath(); c.moveTo(w*0.4,0); c.lineTo(L-w*0.4,0); c.strokeStyle="rgba(27,5,69,.18)"; c.stroke();
+  c.restore();
+}
+function rr(c,x,y,w,h,r){ r=Math.min(r,w/2,h/2); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function glue(c,x,y){ c.beginPath(); c.arc(x,y,2.6,0,6.3); c.fillStyle="#fff"; c.fill(); }
+function txt(c,s,x,y,font,col,al){ c.font=font; c.fillStyle=col; c.textAlign=al||"left"; c.textBaseline="alphabetic"; c.fillText(s,x,y); }
+
+var CX=170, FH=88, YB=412;
+
+function drawStage(T,now){
+  var o=st,c=o.ctx; o.begin();
+  var D=disp(T,now), bx=baseShake(T), stp=stepOf(T);
+
+  /* HUD: contador y traza de la vibración de la cima */
+  var n= T<3.9 ? cnt(TAPS_A,T) : T<5.9 ? (T<5.3?5:0) : cnt(TAPS_B,T);
+  txt(c,String(n),0,62,"700 66px "+'"Space Mono",monospace',C.bone);
+  txt(c,"de 5",44,34,"600 19px "+'"Spline Sans",sans-serif',C.lilac);
+  txt(c,"golpecitos",44,58,"600 19px "+'"Spline Sans",sans-serif',C.lilac);
+  c.save(); c.beginPath(); c.rect(150,6,246,68); c.clip();
+  c.strokeStyle="rgba(244,235,221,.32)"; c.lineWidth=1; c.beginPath(); c.moveTo(150,40); c.lineTo(396,40); c.stroke();
+  c.beginPath(); c.strokeStyle=C.coral; c.lineWidth=2.2; c.lineJoin="round";
+  for(var i=0;i<=246;i+=2){
+    var tt=T-(246-i)/82; if(tt<0) tt+=LOOP;
+    var v=disp(tt,-1e9)*2.6; if(v>30)v=30; if(v<-30)v=-30;
+    if(i===0)c.moveTo(150+i,40-v); else c.lineTo(150+i,40-v);
+  }
+  c.stroke(); c.restore();
+
+  /* cono de visión de la cámara, de la lente al visor */
+  c.setLineDash([6,6]); c.strokeStyle="rgba(205,189,243,.5)"; c.lineWidth=1.4;
+  c.beginPath(); c.moveTo(296,318); c.lineTo(fx1,fy1+6); c.moveTo(296,328); c.lineTo(fx1,fy2-6); c.stroke(); c.setLineDash([]);
+
+  /* mesa y suelo */
+  c.strokeStyle="rgba(205,189,243,.5)"; c.lineWidth=1; c.beginPath(); c.moveTo(0,540.5); c.lineTo(400,540.5); c.stroke();
+  c.fillStyle=C.deep; c.strokeStyle=C.bone; c.lineWidth=1.5;
+  c.beginPath(); c.rect(20,420,270,13); c.fill(); c.stroke();
+  c.fillRect(36,433,9,107); c.fillRect(265,433,9,107);
+  c.strokeRect(36.5,433.5,8,106); c.strokeRect(265.5,433.5,8,106);
+  /* zonas de referencia sobre la mesa, fuera de la plataforma */
+  [70,246].forEach(function(x){
+    c.fillStyle=C.bone; c.fillRect(x+3,398,18,18);
+    c.fillStyle=C.ink; c.fillRect(x+3,398,9,9); c.fillRect(x+12,407,9,9);
+    c.setLineDash([4,3]); c.strokeStyle=C.coral; c.lineWidth=1.6; c.strokeRect(x-1,393,26,27); c.setLineDash([]);
+  });
+
+  /* visor: marcos de la cámara */
+  var fx1=55,fx2=285,fy1=100,fy2=452,a=24;
+  c.strokeStyle=C.lilac; c.lineWidth=2; c.lineCap="butt";
+  c.beginPath();
+  c.moveTo(fx1,fy1+a);c.lineTo(fx1,fy1);c.lineTo(fx1+a,fy1);
+  c.moveTo(fx2-a,fy1);c.lineTo(fx2,fy1);c.lineTo(fx2,fy1+a);
+  c.moveTo(fx1,fy2-a);c.lineTo(fx1,fy2);c.lineTo(fx1+a,fy2);
+  c.moveTo(fx2-a,fy2);c.lineTo(fx2,fy2);c.lineTo(fx2,fy2-a);
+  c.stroke();
+
+  /* plataforma que tiembla */
+  c.fillStyle=C.lilac; c.beginPath(); rr(c,CX-72+bx,YB,144,8,2); c.fill();
+
+  /* torre, piso por piso con cizalla */
+  var off=[bx, bx+D/3, bx+D*2/3, bx+D];
+  var dmg=T>QUAKE[0]+0.5 ? Math.min(1,(T-QUAKE[0]-0.5)/0.6):0;
+  var i2;
+  for(i2=0;i2<3;i2++){
+    var yb=YB-FH*i2, yt=yb-FH, ob=off[i2], ot=off[i2+1], k=(ot-ob)/FH;
+    c.save(); c.transform(1,0,-k,1,ob+k*yb,0);
+    /* capa de fondo */
+    stick(c,CX-40,yb-4,CX-40,yt+4,9,.45); stick(c,CX+58,yb-4,CX+58,yt+4,9,.45);
+    stick(c,CX-40,yt-2,CX+58,yt-2,8,.45);
+    /* postes frontales */
+    stick(c,CX-49,yb-4,CX-49,yt+4,10);
+    stick(c,CX+49,yb-4,CX+49,yt+4,10);
+    /* diagonales en X */
+    stick(c,CX-43,yb-8,CX+43,yt+8,7);
+    stick(c,CX+43,yb-8,CX-43,yt+8,7);
+    /* losa del piso */
+    stick(c,CX-56,yt,CX+56,yt,9);
+    glue(c,CX-49,yt); glue(c,CX+49,yt); glue(c,CX-49,yb-6); glue(c,CX+49,yb-6);
+    /* zona de seguimiento */
+    var hov=(hoverFloor===i2);
+    c.setLineDash(hov?[]:[7,5]); c.lineWidth=hov?2.4:1.6; c.strokeStyle=C.coral;
+    if(hov){ c.fillStyle="rgba(242,104,90,.16)"; c.fillRect(CX-64,yt+6,128,FH-10); }
+    c.strokeRect(CX-64,yt+6,128,FH-10); c.setLineDash([]);
+    c.fillStyle=C.coral; c.beginPath(); c.arc(CX+49,yt+FH/2,3.4,0,6.3); c.fill();
+    c.beginPath(); c.arc(CX-49,yt+FH/2,3.4,0,6.3); c.fill();
+    /* unión floja tras el sismo */
+    if(dmg>0 && i2===0){
+      c.globalAlpha=dmg; c.strokeStyle=C.coral; c.lineWidth=2.6; c.lineCap="round";
+      c.beginPath(); c.moveTo(CX-62,yb-20); c.lineTo(CX-54,yb-26); c.moveTo(CX-62,yb-28); c.lineTo(CX-54,yb-34); c.stroke();
+      c.globalAlpha=1;
+    }
+    c.restore();
+    if(hov) txt(c,"Piso "+(i2+1),CX+72+off[i2+1]*0.5,yt+FH/2+7,"600 19px "+'"Spline Sans",sans-serif',C.bone,"left");
+  }
+
+  /* martillo */
+  var hits=TAPS_A.concat(TAPS_B), dist=40, ph;
+  for(var h=0;h<hits.length;h++){ ph=T-hits[h]; if(ph>-0.3&&ph<0.3){ dist=Math.min(dist,40*Math.abs(ph)/0.3); } }
+  for(h=0;h<extra.length;h++){ ph=(now-extra[h])/1000; if(ph>-0.3&&ph<0.3){ dist=Math.min(dist,Math.abs(ph)/0.3*40); } }
+  var hy=YB-FH*2-FH/2, hx=CX-70-dist+off[3]*0.85;
+  c.strokeStyle=C.lilac; c.lineWidth=6; c.lineCap="round";
+  c.beginPath(); c.moveTo(hx-52,hy+30); c.lineTo(hx,hy); c.stroke();
+  c.fillStyle=C.coral; c.beginPath(); rr(c,hx-6,hy-13,13,26,4); c.fill();
+
+  /* cámara y tripié */
+  c.strokeStyle="rgba(244,235,221,.85)"; c.lineWidth=3.2; c.lineCap="round";
+  c.beginPath(); c.moveTo(339,352); c.lineTo(310,540); c.moveTo(339,352); c.lineTo(368,540); c.moveTo(339,352); c.lineTo(339,540); c.stroke();
+  c.fillStyle=C.ink; c.strokeStyle=C.bone; c.lineWidth=2.4;
+  c.beginPath(); rr(c,306,298,68,50,5); c.fill(); c.stroke();
+  c.beginPath(); rr(c,290,310,18,26,3); c.fill(); c.stroke();
+  c.beginPath(); rr(c,328,348,22,8,2); c.fillStyle=C.bone; c.fill();
+  var meas=(T<3.5)||(T>5.9&&T<9.0);
+  c.beginPath(); c.arc(364,308,4.2,0,6.3); c.fillStyle=(meas&&Math.floor(now/350)%2===0)?C.coral:"rgba(242,104,90,.35)"; c.fill();
+
+  /* riel de 4 pasos */
+  var labels=["Cinco golpecitos","Sismo","Se mide otra vez","Cambia de color"];
+  for(var s=0;s<4;s++){
+    c.fillStyle= s===stp? C.coral : s<stp? C.lilac : "rgba(205,189,243,.3)";
+    c.fillRect(s*100,562,90,5);
+  }
+  txt(c,String(stp+1),0,606,"700 30px "+'"Space Mono",monospace',C.coral);
+  txt(c,labels[stp],30,606,"600 22px "+'"Spline Sans",sans-serif',C.bone);
+  /* pie de foto */
+  txt(c,"Torre A · maqueta, palitos de paleta",0,642,"400 18px "+'"Spline Sans",sans-serif',C.lilac);
+}
+function cnt(arr,T){ var n=0; for(var i=0;i<arr.length;i++) if(T>=arr[i]) n++; return n; }
+
+/* ---------- espectro ---------- */
+function lor(x,c,g,h){ var u=(x-c)/g; return h/(1+u*u); }
+function drawSpec(T){
+  var c=sp.ctx; sp.begin();
+  var base=150, x0=16, x1=384;
+  var path=function(cx,g,h,fill,stroke,w){
+    c.beginPath(); c.moveTo(x0,base);
+    for(var x=x0;x<=x1;x+=2){ c.lineTo(x, base-lor(x,cx,g,h)-wob(x)); }
+    c.lineTo(x1,base); c.closePath(); c.fillStyle=fill; c.fill();
+    c.beginPath();
+    for(x=x0;x<=x1;x+=2){ var y=base-lor(x,cx,g,h)-wob(x); if(x===x0)c.moveTo(x,y); else c.lineTo(x,y); }
+    c.strokeStyle=stroke; c.lineWidth=w; c.lineJoin="round"; c.stroke();
+  };
+  function wob(x){ return 1.6*(Math.sin(x*0.31)+Math.sin(x*0.17+1))+2; }
+  path(262,15,108,"rgba(244,235,221,.16)",C.bone,2.6);
+  path(190,16,92,"rgba(242,104,90,.22)",C.coral,3);
+  /* eje */
+  c.strokeStyle="rgba(244,235,221,.6)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(x0,base+.5); c.lineTo(x1,base+.5);
+  c.moveTo(x0,base); c.lineTo(x0,base+7); c.moveTo(x1,base); c.lineTo(x1,base+7); c.stroke();
+  txt(c,"0.5 Hz",x0,176,"700 18px "+'"Space Mono",monospace',C.lilac,"left");
+  txt(c,"12 Hz",x1,176,"700 18px "+'"Space Mono",monospace',C.lilac,"right");
+  txt(c,"frecuencia",200,176,"400 18px "+'"Spline Sans",sans-serif',C.lilac,"center");
+  /* flecha del corrimiento */
+  c.strokeStyle=C.bone; c.lineWidth=2; c.beginPath(); c.moveTo(246,36); c.lineTo(206,36); c.moveTo(214,29); c.lineTo(206,36); c.lineTo(214,43); c.stroke();
+  txt(c,"antes",284,56,"600 19px "+'"Spline Sans",sans-serif',C.bone,"left");
+  txt(c,"después",172,72,"600 19px "+'"Spline Sans",sans-serif',C.coral,"right");
+  /* barrido de la ventana de análisis */
+  var sx=x0+((T*38)%(x1-x0));
+  c.strokeStyle="rgba(205,189,243,.55)"; c.lineWidth=1.4; c.setLineDash([3,4]); c.beginPath(); c.moveTo(sx,18); c.lineTo(sx,base); c.stroke(); c.setLineDash([]);
+}
+
+/* ---------- mapa ---------- */
+var CDMX=[[.50,0],[.60,.06],[.64,.16],[.70,.22],[.72,.30],[.80,.40],[.86,.50],[.84,.60],[.93,.66],[.97,.73],[.92,.80],[.96,.90],[.82,1],[.66,.96],[.52,.90],[.40,.88],[.30,.80],[.22,.70],[.16,.60],[.12,.50],[.04,.44],[.10,.36],[.20,.30],[.28,.22],[.34,.14],[.42,.06]];
+function mpt(p){ return [22+p[0]*136, 14+p[1]*222]; }
+function drawMap(T,now){
+  var c=mp.ctx; mp.begin();
+  var pts=CDMX.map(mpt), n=pts.length;
+  c.beginPath();
+  var m0=[(pts[n-1][0]+pts[0][0])/2,(pts[n-1][1]+pts[0][1])/2]; c.moveTo(m0[0],m0[1]);
+  for(var i=0;i<n;i++){ var a=pts[i], b=pts[(i+1)%n]; c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2); }
+  c.closePath(); c.fillStyle=C.deep; c.fill(); c.strokeStyle=C.bone; c.lineWidth=2; c.lineJoin="round"; c.stroke();
+  var dx=22+.46*136, dy=14+.47*222;
+  /* anillo que se expande */
+  var pr=T>9.0||reduce?((now/900)%1):-1;
+  if(pr>=0&&!reduce){ c.strokeStyle="rgba(244,235,221,"+(0.6*(1-pr))+")"; c.lineWidth=2; c.beginPath(); c.arc(dx,dy,10+pr*16,0,6.3); c.stroke(); }
+  txt(c,"Mapa de la CDMX",184,30,"600 19px \"Spline Sans\",sans-serif",C.bone,"left");
+  txt(c,"Contorno esquemático",184,236,"400 18px \"Spline Sans\",sans-serif",C.lilac,"left");
+  /* guía al texto */
+  c.strokeStyle=C.lilac; c.lineWidth=1.3; c.beginPath(); c.moveTo(dx+12,dy); c.lineTo(184,dy); c.stroke();
+  /* punto: triángulo amarillo */
+  c.beginPath(); c.moveTo(dx,dy-11); c.lineTo(dx+10.5,dy+8); c.lineTo(dx-10.5,dy+8); c.closePath();
+  c.fillStyle=C.yellow; c.fill(); c.strokeStyle=C.ink; c.lineWidth=2; c.stroke();
+  txt(c,"Torre A · maqueta",184,dy-22,"600 19px "+'"Spline Sans",sans-serif',C.bone,"left");
+  /* ficha del estado actual */
+  c.beginPath(); rr(c,184,dy-16,208,34,3); c.fillStyle=C.yellow; c.fill();
+  c.beginPath(); c.moveTo(201,dy-8); c.lineTo(209.5,dy+8); c.lineTo(192.5,dy+8); c.closePath(); c.fillStyle=C.ink; c.fill();
+  txt(c,"Revisar pronto",220,dy+7,"600 19px "+'"Spline Sans",sans-serif',C.ink,"left");
+  /* estado de antes */
+  txt(c,"antes",184,dy+50,"600 18px "+'"Spline Sans",sans-serif',C.lilac,"left");
+  c.beginPath(); c.arc(194,dy+76,7,0,6.3); c.strokeStyle=C.green; c.lineWidth=2.6; c.stroke();
+  txt(c,"Sin cambio medible",210,dy+82,"400 18px "+'"Spline Sans",sans-serif',C.lilac,"left");
+}
+
+function frame(force,ts){
+  var now=ts||performance.now(), T=clock(now);
+  drawStage(T,now); drawSpec(T); drawMap(T,now);
+}
+var last=0;
+function loop(ts){
+  if(!document.hidden && ts-last>=33){ last=ts; frame(false,ts); }
+  requestAnimationFrame(loop);
+}
+
+/* puntero: marca la zona del piso y un clic da un golpecito */
+var cv=document.getElementById("cStage");
+function floorAt(e){
+  var r=cv.getBoundingClientRect(), x=(e.clientX-r.left-st.ox)/st.s, y=(e.clientY-r.top-st.oy)/st.s;
+  if(x<CX-80||x>CX+80) return -1;
+  for(var i=0;i<3;i++){ var yb=YB-FH*i; if(y<=yb&&y>yb-FH) return i; }
+  return -1;
+}
+cv.addEventListener("pointermove",function(e){ hoverFloor=floorAt(e); });
+cv.addEventListener("pointerleave",function(){ hoverFloor=-1; });
+cv.addEventListener("click",function(){ if(!reduce) extra.push(performance.now()); });
+
+function start(){ st.fit();sp.fit();mp.fit(); if(reduce){ frame(true); } else { requestAnimationFrame(loop); } }
+if(document.fonts&&document.fonts.load){
+  Promise.all([document.fonts.load('700 20px "Space Mono"'),document.fonts.load('600 20px "Spline Sans"'),document.fonts.load('400 20px "Spline Sans"')])
+   .then(start,start);
+} else start();
+window.addEventListener("load",function(){ all.forEach(function(o){o.fit()}); frame(true); });
+})();
+</script>
+</body>
+</html>

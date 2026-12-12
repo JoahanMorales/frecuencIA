@@ -1,0 +1,39 @@
+{
+  "id": "R2-v1",
+  "round": "R2",
+  "variant": 1,
+  "seed": 1,
+  "screen": "landing",
+  "kind": "mutation",
+  "from": [
+    "R1/v7"
+  ],
+  "mutated": "color",
+  "genes": {
+    "type": "condensed",
+    "scale": "restrained",
+    "color": "brand duo",
+    "layout": "product screen first",
+    "components": "solid blocks",
+    "imagery": "3D cut-out",
+    "motion": "entrance",
+    "voice": "plain",
+    "stage": "SVG/CSS animation"
+  },
+  "recipe": "frontend-design",
+  "because": "note on R1/v7: Debería cambiar el color de fondo crema del panel derecho por un color de la marca → color",
+  "ground": "light",
+  "fonts": {
+    "display": "Bebas Neue",
+    "display_weights": "400",
+    "body": "Fira Sans",
+    "body_weights": "400;600",
+    "url": "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fira+Sans:wght@400;600&display=swap"
+  },
+  "composition": "diagonal",
+  "motif": {
+    "family": "specimen sheet",
+    "text": "una lámina de espécimen de museo para una sola pieza, la torre de palitos «Torre A · maqueta», rotulada y medida antes y después, con el titular bajando en escalera paralelo al corte diagonal de la lámina."
+  },
+  "creativity": 3
+}

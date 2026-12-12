@@ -1,0 +1,22 @@
+[
+  {
+    "id": "edi-torre-a",
+    "nombre": "Torre A · maqueta",
+    "tipo_uso": "otro",
+    "pisos": 3,
+    "lat": 19.43262,
+    "lon": -99.13325,
+    "es_maqueta": true,
+    "demo_data": false
+  },
+  {
+    "id": "edi-torre-b",
+    "nombre": "Torre B · maqueta",
+    "tipo_uso": "otro",
+    "pisos": 3,
+    "lat": 19.43245,
+    "lon": -99.133,
+    "es_maqueta": true,
+    "demo_data": false
+  }
+]

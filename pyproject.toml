@@ -1,0 +1,29 @@
+[project]
+name = "app"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.20.0",
+    "fastapi>=0.168.0",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pydantic-settings>=2.16.4",
+    "scipy>=1.18.1",
+    "tzdata>=2026.6",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "playwright>=1.66.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+# Las carpetas que aún no existen se ignoran (pytest solo avisa); las crean otras tareas.
+testpaths = ["app/tests", "pulso/tests", "e2e"]
+pythonpath = ["."]
+addopts = "-q --tb=short"

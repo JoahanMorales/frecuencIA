@@ -1,0 +1,19 @@
+# Built by uak deploy · Render Blueprint: dashboard → New → Blueprint → this repo; fill the sync: false values.
+services:
+  - type: web
+    name: pulso-urbano
+    runtime: docker
+    plan: starter   # a free instance sleeps after 15 min idle: the first request of a live demo then waits ~1 min
+    autoDeploy: true   # every push to main redeploys
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEMO_MODE
+        sync: false
+      - key: NODO_LOCAL
+        sync: false
+      - key: RUTA_BD
+        sync: false
+      - key: MODELO_CLAUDE
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

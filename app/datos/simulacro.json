@@ -1,0 +1,282 @@
+[
+  {
+    "nombre": "Edificio simulado 01",
+    "tipo_uso": "escuela",
+    "pisos": 9,
+    "lat": 19.387,
+    "lon": -99.19
+  },
+  {
+    "nombre": "Edificio simulado 02",
+    "tipo_uso": "otro",
+    "pisos": 8,
+    "lat": 19.41,
+    "lon": -99.193
+  },
+  {
+    "nombre": "Edificio simulado 03",
+    "tipo_uso": "hospital",
+    "pisos": 7,
+    "lat": 19.426,
+    "lon": -99.191
+  },
+  {
+    "nombre": "Edificio simulado 04",
+    "tipo_uso": "vivienda",
+    "pisos": 12,
+    "lat": 19.445,
+    "lon": -99.188
+  },
+  {
+    "nombre": "Edificio simulado 05",
+    "tipo_uso": "otro",
+    "pisos": 8,
+    "lat": 19.462,
+    "lon": -99.19
+  },
+  {
+    "nombre": "Edificio simulado 06",
+    "tipo_uso": "otro",
+    "pisos": 6,
+    "lat": 19.387,
+    "lon": -99.179
+  },
+  {
+    "nombre": "Edificio simulado 07",
+    "tipo_uso": "vivienda",
+    "pisos": 9,
+    "lat": 19.404,
+    "lon": -99.174
+  },
+  {
+    "nombre": "Edificio simulado 08",
+    "tipo_uso": "vivienda",
+    "pisos": 5,
+    "lat": 19.424,
+    "lon": -99.178
+  },
+  {
+    "nombre": "Edificio simulado 09",
+    "tipo_uso": "escuela",
+    "pisos": 9,
+    "lat": 19.445,
+    "lon": -99.173
+  },
+  {
+    "nombre": "Edificio simulado 10",
+    "tipo_uso": "escuela",
+    "pisos": 7,
+    "lat": 19.457,
+    "lon": -99.178
+  },
+  {
+    "nombre": "Edificio simulado 11",
+    "tipo_uso": "hospital",
+    "pisos": 4,
+    "lat": 19.388,
+    "lon": -99.165
+  },
+  {
+    "nombre": "Edificio simulado 12",
+    "tipo_uso": "vivienda",
+    "pisos": 6,
+    "lat": 19.404,
+    "lon": -99.163
+  },
+  {
+    "nombre": "Edificio simulado 13",
+    "tipo_uso": "hospital",
+    "pisos": 7,
+    "lat": 19.424,
+    "lon": -99.165
+  },
+  {
+    "nombre": "Edificio simulado 14",
+    "tipo_uso": "escuela",
+    "pisos": 12,
+    "lat": 19.442,
+    "lon": -99.167
+  },
+  {
+    "nombre": "Edificio simulado 15",
+    "tipo_uso": "vivienda",
+    "pisos": 5,
+    "lat": 19.462,
+    "lon": -99.164
+  },
+  {
+    "nombre": "Edificio simulado 16",
+    "tipo_uso": "vivienda",
+    "pisos": 8,
+    "lat": 19.393,
+    "lon": -99.154
+  },
+  {
+    "nombre": "Edificio simulado 17",
+    "tipo_uso": "escuela",
+    "pisos": 12,
+    "lat": 19.411,
+    "lon": -99.152
+  },
+  {
+    "nombre": "Edificio simulado 18",
+    "tipo_uso": "otro",
+    "pisos": 2,
+    "lat": 19.421,
+    "lon": -99.154
+  },
+  {
+    "nombre": "Edificio simulado 19",
+    "tipo_uso": "otro",
+    "pisos": 10,
+    "lat": 19.446,
+    "lon": -99.151
+  },
+  {
+    "nombre": "Edificio simulado 20",
+    "tipo_uso": "vivienda",
+    "pisos": 4,
+    "lat": 19.461,
+    "lon": -99.152
+  },
+  {
+    "nombre": "Edificio simulado 21",
+    "tipo_uso": "vivienda",
+    "pisos": 9,
+    "lat": 19.393,
+    "lon": -99.142
+  },
+  {
+    "nombre": "Edificio simulado 22",
+    "tipo_uso": "escuela",
+    "pisos": 4,
+    "lat": 19.407,
+    "lon": -99.135
+  },
+  {
+    "nombre": "Edificio simulado 23",
+    "tipo_uso": "otro",
+    "pisos": 7,
+    "lat": 19.425,
+    "lon": -99.137
+  },
+  {
+    "nombre": "Edificio simulado 24",
+    "tipo_uso": "vivienda",
+    "pisos": 12,
+    "lat": 19.445,
+    "lon": -99.139
+  },
+  {
+    "nombre": "Edificio simulado 25",
+    "tipo_uso": "otro",
+    "pisos": 4,
+    "lat": 19.463,
+    "lon": -99.139
+  },
+  {
+    "nombre": "Edificio simulado 26",
+    "tipo_uso": "hospital",
+    "pisos": 6,
+    "lat": 19.386,
+    "lon": -99.129
+  },
+  {
+    "nombre": "Edificio simulado 27",
+    "tipo_uso": "vivienda",
+    "pisos": 4,
+    "lat": 19.41,
+    "lon": -99.123
+  },
+  {
+    "nombre": "Edificio simulado 28",
+    "tipo_uso": "escuela",
+    "pisos": 12,
+    "lat": 19.423,
+    "lon": -99.126
+  },
+  {
+    "nombre": "Edificio simulado 29",
+    "tipo_uso": "escuela",
+    "pisos": 9,
+    "lat": 19.445,
+    "lon": -99.124
+  },
+  {
+    "nombre": "Edificio simulado 30",
+    "tipo_uso": "otro",
+    "pisos": 6,
+    "lat": 19.463,
+    "lon": -99.123
+  },
+  {
+    "nombre": "Edificio simulado 31",
+    "tipo_uso": "escuela",
+    "pisos": 4,
+    "lat": 19.393,
+    "lon": -99.116
+  },
+  {
+    "nombre": "Edificio simulado 32",
+    "tipo_uso": "vivienda",
+    "pisos": 10,
+    "lat": 19.407,
+    "lon": -99.109
+  },
+  {
+    "nombre": "Edificio simulado 33",
+    "tipo_uso": "otro",
+    "pisos": 6,
+    "lat": 19.425,
+    "lon": -99.117
+  },
+  {
+    "nombre": "Edificio simulado 34",
+    "tipo_uso": "vivienda",
+    "pisos": 3,
+    "lat": 19.441,
+    "lon": -99.116
+  },
+  {
+    "nombre": "Edificio simulado 35",
+    "tipo_uso": "otro",
+    "pisos": 6,
+    "lat": 19.46,
+    "lon": -99.117
+  },
+  {
+    "nombre": "Edificio simulado 36",
+    "tipo_uso": "otro",
+    "pisos": 8,
+    "lat": 19.391,
+    "lon": -99.097
+  },
+  {
+    "nombre": "Edificio simulado 37",
+    "tipo_uso": "hospital",
+    "pisos": 2,
+    "lat": 19.41,
+    "lon": -99.102
+  },
+  {
+    "nombre": "Edificio simulado 38",
+    "tipo_uso": "vivienda",
+    "pisos": 3,
+    "lat": 19.427,
+    "lon": -99.097
+  },
+  {
+    "nombre": "Edificio simulado 39",
+    "tipo_uso": "hospital",
+    "pisos": 12,
+    "lat": 19.439,
+    "lon": -99.099
+  },
+  {
+    "nombre": "Edificio simulado 40",
+    "tipo_uso": "otro",
+    "pisos": 7,
+    "lat": 19.463,
+    "lon": -99.098
+  }
+]
