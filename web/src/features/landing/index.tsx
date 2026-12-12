@@ -12,7 +12,9 @@ export const order = 0;
 const FUENTE_ISC = "https://ern.com.mx/web/sites/default/files/convencion2018/pdf/04.pdf";
 const FUENTE_CAICEDO = "https://www.redalyc.org/journal/496/49671325025/html/";
 
-type Paso = { verbo: string; texto: string; img: string; ancho: number; alto: number; alt: string; pie: string };
+// `movil`: recorte de la parte legible para pantallas de 640 px o menos (la etiqueta más chica queda en 12 px o más).
+type Movil = { img: string; ancho: number; alto: number };
+type Paso = { verbo: string; texto: string; img: string; ancho: number; alto: number; movil: Movil; alt: string; pie: string };
 
 const PASOS: Paso[] = [
   {
@@ -22,6 +24,7 @@ const PASOS: Paso[] = [
     img: "/landing/medicion-espectro.webp",
     ancho: 2464,
     alto: 650,
+    movil: { img: "/landing/medicion-espectro-movil.webp", ancho: 950, alto: 420 },
     alt: "Pantalla Tomar pulso: espectro de vibración con el pico del edificio en 4.14 Hz, separado del movimiento de la cámara en 1.3 Hz",
     pie: "Tomar pulso · medición del motor sobre un video sintético de la maqueta",
   },
@@ -32,6 +35,7 @@ const PASOS: Paso[] = [
     img: "/landing/ficha-antes-despues.webp",
     ancho: 1714,
     alto: 882,
+    movil: { img: "/landing/ficha-antes-despues-movil.webp", ancho: 680, alto: 992 },
     alt: "Ficha de la Torre A: espectro de la línea base en 4.20 Hz contra la medición posterior en 3.40 Hz, caída de 19 %",
     pie: "Ficha del edificio · mediciones sintéticas",
   },
@@ -42,6 +46,7 @@ const PASOS: Paso[] = [
     img: "/landing/informe-orden.webp",
     ancho: 1714,
     alto: 1060,
+    movil: { img: "/landing/informe-orden-movil.webp", ancho: 680, alto: 815 },
     alt: "Informe para Protección Civil: orden de inspección numerado con la caída de frecuencia de cada edificio",
     pie: "Informe · edificios del simulacro, rotulados como datos de demostración",
   },
@@ -66,10 +71,13 @@ function Seccion({ id, titulo, children, fondo }: { id: string; titulo: string; 
   );
 }
 
-function Captura({ img, ancho, alto, alt, pie }: Omit<Paso, "verbo" | "texto">) {
+function Captura({ img, ancho, alto, movil, alt, pie }: Omit<Paso, "verbo" | "texto">) {
   return (
     <figure className="landing-captura">
-      <img src={img} width={ancho} height={alto} alt={alt} loading="lazy" decoding="async" />
+      <picture>
+        <source media="(max-width: 640px)" srcSet={movil.img} width={movil.ancho} height={movil.alto} />
+        <img src={img} width={ancho} height={alto} alt={alt} loading="lazy" decoding="async" />
+      </picture>
       <figcaption>{pie}</figcaption>
     </figure>
   );
@@ -149,7 +157,7 @@ export default function Landing() {
                 <h3 className="landing-h3">{p.verbo}</h3>
                 <p className="landing-parrafo">{p.texto}</p>
               </div>
-              <Captura img={p.img} ancho={p.ancho} alto={p.alto} alt={p.alt} pie={p.pie} />
+              <Captura img={p.img} ancho={p.ancho} alto={p.alto} movil={p.movil} alt={p.alt} pie={p.pie} />
             </li>
           ))}
         </ol>
