@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797078987
+Updated: 1797078989
 AVAILABLE: (18; last 12) ... PU-016 PU-017 PU-018 PU-020 PU-021 PU-022 PU-023 PU-024 PU-025 PU-026 PU-028 PU-029 
 CLAIMED: PU-010 PU-019 PU-027 
 BLOCKED: -
@@ -24,11 +24,11 @@ PU-027 | CLAIMED | joahan-2 | until 1797068163 (EXPIRED: release --expired --rea
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797078752 | deadline lease/PU-010/1797068304 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797078752 | deadline lease/PU-019/1797068335 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797078752 | deadline lease/PU-027/1797068163 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797078752 | deadline decision/PU-003-1797067813/1797068713 | BLOCKED_OTHER_TASK | Option: R2 v1; Why: Sin humano presente (regla 5). R2 v1 (hija de R1/v7 sin fondo crema) fue pr
 - 1797078987 | allow | cris | test change: PU-029 | Why: El tramo 80-20 y 4 ciclos rechazan torres con amortiguamiento > 5.5 %; PU-029 actualiza solo esas 3 aserciones
+- 1797078989 | plan --amend | cris/cris | amended: PU-029 Paths: pulso/config.py, pulso/espectro.py, pulso/tests/test_amortiguamiento.py → pulso/config.py, pulso/espectro.py, pul
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
