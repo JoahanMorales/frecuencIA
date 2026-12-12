@@ -18,3 +18,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797081367 | deadline decision/PU-009-1797079966/1797080866 | BLOCKED_OTHER_TASK | Option: Direction R2 v1; Why: Elegida por PU-003 sin humano (63.5/80); lock con tokens AA, fuentes locales y 3 pantallas, design-critic SHIP b694a5e; no money, accounts, publishing or scope expansion.
 - 1797082623 | PU-014 | en evento abierto cuenta evento_id asignado por el servidor | Why: el plan B envia mediciones grabadas con tomada_en anterior al evento
 - 1797084185 | PU-015 | ids SSE por conexión desde Last-Event-ID+1 | Why: nunca repiten aunque el servidor se reinicie
+- 1797085170 | PU-016 | orden calculado en informe.py con almacen+semaforo (no depende de PU-015); salida de Claude por herramienta con esquema Frases | Why: PU-015 aun no esta en main; tool_choice forzado da salida estructurada validable
