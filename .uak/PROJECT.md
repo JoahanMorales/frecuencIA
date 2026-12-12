@@ -13,7 +13,7 @@
 | First claim by | de inmediato (el reloj marcaba 02:48) |
 | Walking skeleton | 2026-12-12 04:00 |
 | Plan-B video | 2026-12-12 07:00 (lo graba un humano al despertar) |
-| Freeze | 2026-12-12 10:30 → `Freeze-Epoch` (después solo tareas `Freeze-Allowed: yes` o `uak allow` de un humano) |
+| Freeze | 2026-12-12 11:30 → `Freeze-Epoch` (después solo tareas `Freeze-Allowed: yes` o `uak allow` de un humano) |
 | Clean rehearsal / plan B | 2026-12-12 11:12 |
 | Internal submission | 2026-12-12 11:36 |
 | Humans | Joahan: responsable del repo, llaves y entrega · 2 personas más (se registran al entrar) · submission owner: Joahan |
@@ -64,7 +64,7 @@ Autonomy: yes
 Auto-Merge: yes
 Review-Mode: claims
 Plan-Channel: claims
-Freeze-Epoch: 1797093000
+Freeze-Epoch: 1797096600
 Lease-Seconds: 2700
 Review-Lease-Seconds: 14400
 Events-Per-Session: 100
