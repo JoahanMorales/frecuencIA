@@ -1,11 +1,11 @@
 # joahan-1
 Agent: joahan-1
 Started: 1797064447
-Events: 1
-Events-Since-Checkpoint: 1
-Checkpoints: 0
+Events: 2
+Events-Since-Checkpoint: 0
+Checkpoints: 1
 Sessions: 1
-Last-Checkpoint: 0
+Last-Checkpoint: 1797064628
 Human: JoahanMorales
 Last-Session: joahan-1-1797064446
-Updated: 1797064447
+Updated: 1797064628
