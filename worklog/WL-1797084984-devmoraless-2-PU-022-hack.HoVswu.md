@@ -6,7 +6,7 @@
 - Why: el evento puede llegar antes de que se muestre el estado del nodo
 - Failing: ninguna
 - Commands: npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/medicion
-- Next: Wait for review of SHA d112ac2
+- Next: Integrated in main: cd029e9de2cc7dc94dac465e6fb61ff267af9676
 
 ## History
 - 1797084984 | CLAIMED | devmoraless-2 | claim; next: copia la pantalla bloqueada de flujo y conéctala a `useNodo()` | Harness: claude-code | Model: claude-opus-5-5
@@ -14,3 +14,4 @@
 - 1797086696 | REVIEW | devmoraless-2 | checkpoint; next: Wait for review of SHA d112ac2 | Harness: claude-code | Model: claude-opus-5-5
 - 1797087398 | REVIEW | cris-2 | review; approve; SHA d112ac28de6871bafe15ee154f29384733baab2d; reviewer cris-2 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797087446 | REVIEW | devmoraless-2 | heartbeat; lease until 1797101846 | Harness: claude-code | Model: claude-opus-5-5
+- 1797087771 | INTEGRATED | devmoraless-2 | merge; smoke and Verify PASS (smoke: full); commit cd029e9de2cc7dc94dac465e6fb61ff267af9676; reviewer cris-2 | Harness: claude-code | Model: claude-opus-5-5
