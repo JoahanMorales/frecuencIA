@@ -1,0 +1,26 @@
+{
+  "evento_id": "evt-prueba",
+  "generado_en": "2026-12-12T08:15:00Z",
+  "redaccion": "plantilla",
+  "demo_data": true,
+  "orden": [
+    {
+      "prioridad": 1,
+      "edificio_id": "edi-prueba-a",
+      "nombre": "Torre de prueba · maqueta",
+      "tipo_uso": "otro",
+      "demo_data": true,
+      "color": "rojo",
+      "texto": "Revisar primero",
+      "caida_pct": 19.0,
+      "u_pct": 1.7,
+      "f_base_hz": 4.2,
+      "incertidumbre_base_hz": 0.05,
+      "f_actual_hz": 3.4,
+      "incertidumbre_actual_hz": 0.05,
+      "porque": "Su frecuencia natural bajó 19.0 % respecto a su línea base (de 4.2 Hz a 3.4 Hz), más que la incertidumbre de la medición (1.7 %)."
+    }
+  ],
+  "texto": "Orden de inspección sugerido tras «Sismo de prueba»: 1 edificio por revisar primero. Los umbrales de 5 % y 15 % son umbrales de demostración, sin calibrar. Datos sintéticos de prueba.",
+  "aviso_tamizaje": "Pulso Urbano es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural."
+}

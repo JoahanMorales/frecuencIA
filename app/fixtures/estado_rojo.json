@@ -1,0 +1,13 @@
+{
+  "edificio_id": "edi-prueba-a",
+  "color": "rojo",
+  "caida_pct": 19.0,
+  "u_pct": 1.7,
+  "texto": "Revisar primero",
+  "nota": null,
+  "prioridad": 1,
+  "calculado_con": {
+    "linea_base_id": "med-sana",
+    "medicion_id": "med-danada"
+  }
+}

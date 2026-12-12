@@ -1,0 +1,8 @@
+{
+  "id": "ref-prueba",
+  "edificio_id": "edi-prueba-a",
+  "instrumento": "acelerómetro (valor sintético de prueba)",
+  "f0_hz": 4.18,
+  "tomada_en": "2026-12-12T08:01:00Z",
+  "medicion_id": "med-sana"
+}
