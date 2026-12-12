@@ -4,6 +4,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797078817	board	-	0	-	1000	-	claude-code
 1797078717	digest	-	0	-	1000	-	other
 1797078817	graph	-	0	-	1000	-	claude-code
@@ -236,3 +237,55 @@
 1797082793	inbox	-	0	-	2000	cris-2	claude-code
 1797083024	red	PU-021	1	-	0	cris-2	claude-code
 1797083024	red	PU-021	0	-	9000	cris-2	claude-code
+1797085668	board	-	0	-	1000	cris-1	claude-code
+1797083128	done	PU-021	0	-	7000	cris-2	claude-code
+1797083139	next	-	0	-	3000	cris-2	claude-code
+1797083145	status	-	0	-	1000	cris-2	claude-code
+1797083149	review	PU-014	0	-	5000	cris-2	claude-code
+1797083160	status	PU-014	0	-	1000	cris-2	claude-code
+1797083169	status	PU-014	0	-	2000	cris-2	claude-code
+1797083187	review	PU-014	0	-	5000	cris-2	claude-code
+1797083194	wait	PU-014	0	-	502000	cris-devin	devin
+1797083197	hook-inbox	-	0	-	2000	cris-devin	other
+1797083196	hook-pr-sync	PU-014	0	-	4000	cris-devin	other
+1797083200	hook-status	-	0	-	0	cris-devin	other
+1797083196	hook-heartbeat	PU-014	0	-	5000	cris-devin	other
+1797083201	hook-pr-sync	PU-019	0	-	4000	cris-devin	other
+1797083201	hook-heartbeat	PU-019	0	-	4000	cris-devin	other
+1797083202	hook-inbox	-	0	-	3000	cris-devin	other
+1797083205	hook-status	-	0	-	0	cris-devin	other
+1797083205	hook-pr-sync	PU-014	0	-	2000	cris-devin	other
+1797083213	heartbeat	PU-014	0	-	4000	cris-devin	devin
+1797083280	merge	PU-014	0	-	67000	cris-devin	devin
+1797083285	inbox	-	0	-	5000	cris-devin	devin
+1797083291	next	-	0	-	2000	cris-devin	devin
+1797083294	hook-inbox	-	0	-	2000	cris-devin	other
+1797083294	hook-inbox	-	0	-	2000	cris-devin	other
+1797083304	status	PU-013	0	-	2000	cris-devin	devin
+1797083308	claim	PU-013	0	-	4000	cris-devin	devin
+1797083312	inbox	-	0	-	2000	cris-devin	devin
+1797083314	review	PU-021	0	-	4000	cris-devin	devin
+1797083320	hook-inbox	-	0	-	2000	cris-devin	other
+1797083320	hook-inbox	-	0	-	2000	cris-devin	other
+1797083333	wait	PU-021	4	-	541000	cris-2	claude-code
+1797083742	next	-	0	-	2000	cris-2	claude-code
+1797084197	wait	PU-021	4	-	541000	cris-2	claude-code
+1797084289	status	-	0	-	3000	cris-2	claude-code
+1797084295	review	PU-015	0	-	4000	cris-2	claude-code
+1797084305	status	PU-015	0	-	1000	cris-2	claude-code
+1797084311	status	PU-015	0	-	3000	-	claude-code
+1797084328	review	PU-015	0	-	5000	cris-2	claude-code
+1797084480	wait	PU-021	4	-	540000	cris-2	claude-code
+1797084854	next	-	0	-	3000	cris-2	claude-code
+1797085313	wait	PU-021	4	-	541000	cris-2	claude-code
+1797085401	status	-	0	-	3000	cris-2	claude-code
+1797085404	inbox	-	0	-	2000	cris-2	claude-code
+1797085409	review	PU-016	0	-	4000	cris-2	claude-code
+1797085419	status	PU-016	0	-	1000	cris-2	claude-code
+1797085427	status	PU-016	0	-	2000	-	claude-code
+1797085440	review	PU-016	0	-	5000	cris-2	claude-code
+1797085488	wait	PU-021	0	-	68000	cris-2	claude-code
+1797085493	next	-	0	-	2000	cris-2	claude-code
+1797085624	merge	PU-021	0	-	130000	cris-2	claude-code
+1797085629	status	-	0	-	2000	cris-2	claude-code
+1797085654	done	PU-021	3	critic-stale	4000	cris-2	claude-code
