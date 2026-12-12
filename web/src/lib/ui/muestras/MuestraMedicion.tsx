@@ -30,7 +30,7 @@ export default function MuestraMedicion() {
                 { nombre: "Compensada (movimiento del edificio)", estilo: "accent" },
                 { nombre: "Cruda (incluye el movimiento de la cámara)", estilo: "punteada" },
               ]}
-              alto={220}
+              alto={212}
             >
               <EspectroSvg
                 curvas={[
