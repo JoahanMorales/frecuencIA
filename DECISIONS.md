@@ -14,3 +14,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797078987 | allow | cris | test change: PU-029 | Why: El tramo 80-20 y 4 ciclos rechazan torres con amortiguamiento > 5.5 %; PU-029 actualiza solo esas 3 aserciones
 - 1797078989 | plan --amend | cris/cris | amended: PU-029 Paths: pulso/config.py, pulso/espectro.py, pulso/tests/test_amortiguamiento.py → pulso/config.py, pulso/espectro.py, pulso/tests/test_amortiguamiento.py, pulso/tests/test_espectro.py; | Why: scope or criteria fixed before review
 - 1797079305 | PU-019 | --no-red con motivo real | Why: el autor anterior no registro el rojo
+- 1797080788 | PU-020 | probarTeselas inyectable para pruebas; contorno SVG por defecto si falla OSM | Why: la demo puede ir sin internet
