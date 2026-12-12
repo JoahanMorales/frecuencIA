@@ -5,7 +5,6 @@ aceleración que exporta phyphox) y aquí solo se calcula su frecuencia y se com
 """
 
 import csv
-import io
 from datetime import UTC, datetime
 
 import numpy as np
@@ -100,7 +99,7 @@ def frecuencia_de_csv(texto: str) -> float:
 
 
 def _instante(texto: str) -> datetime:
-    return datetime.fromisoformat(texto.replace("Z", "+00:00")).astimezone(UTC)
+    return datetime.fromisoformat(texto).astimezone(UTC)
 
 
 def medicion_mas_cercana(mediciones: list[dict], tomada_en: str) -> dict | None:
