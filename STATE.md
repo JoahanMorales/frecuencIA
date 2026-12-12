@@ -1,8 +1,8 @@
 # STATE
 
 Phase: execution
-Updated: 1797065328
-AVAILABLE: PU-009 PU-011 PU-012 PU-013 PU-014 PU-015 PU-016 PU-017 PU-018 PU-020 PU-021 PU-022 PU-023 PU-024 PU-025 PU-026 PU-028 
+Updated: 1797065463
+AVAILABLE: (18; last 12) ... PU-016 PU-017 PU-018 PU-020 PU-021 PU-022 PU-023 PU-024 PU-025 PU-026 PU-028 PU-029 
 CLAIMED: PU-003 PU-010 PU-019 PU-027 
 BLOCKED: -
 REVIEW: PU-001 PU-002 PU-004 PU-005 PU-006 PU-007 PU-008 
@@ -20,11 +20,12 @@ PU-007 | REVIEW | joahan-5 | until 1797079037
 PU-008 | REVIEW | joahan-6 | until 1797078861
 PU-010 | CLAIMED | joahan-7 | until 1797068024
 PU-019 | CLAIMED | joahan-1 | until 1797068028
-PU-027 | CLAIMED | joahan-2 | until 1797067962
+PU-027 | CLAIMED | joahan-2 | until 1797068163
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
 - 1797064628 | PU-001 | oxlint en vez de eslint; uplot | Why: typescript-eslint no admite TS 7 de la plantilla; uplot pesa menos
+- 1797065463 | PU-027 | Solo cifras de la lista Se puede decir en el pitch de HECHOS.md (0340658); costo y responsabilidad dichos como no definidos | Why: regla de honestidad ante 
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
