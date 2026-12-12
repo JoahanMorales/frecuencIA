@@ -1,17 +1,17 @@
 # STATE
 
 Phase: execution
-Updated: 1797087157
+Updated: 1797087278
 AVAILABLE: PU-024 PU-026 PU-028 
-CLAIMED: PU-013 PU-018 PU-020 PU-027 PU-029 
+CLAIMED: PU-013 PU-020 PU-027 PU-029 
 BLOCKED: -
-REVIEW: PU-022 PU-023 
+REVIEW: PU-018 PU-022 PU-023 
 INTEGRATED: (19; last 12) ... PU-008 PU-009 PU-010 PU-011 PU-012 PU-014 PU-015 PU-016 PU-017 PU-019 PU-021 PU-025 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 PU-013 | CLAIMED | cris-devin | until 1797086008 (EXPIRED: release --expired --read-summary TOKEN)
-PU-018 | CLAIMED | cris-2 | until 1797089857
+PU-018 | REVIEW | cris-2 | until 1797101678
 PU-020 | CLAIMED | cris-1 | until 1797085100 (EXPIRED: release --expired --read-summary TOKEN)
 PU-022 | REVIEW | devmoraless-2 | until 1797101096
 PU-023 | REVIEW | saus-4 | until 1797100688
