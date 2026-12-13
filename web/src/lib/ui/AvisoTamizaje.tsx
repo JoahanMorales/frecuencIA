@@ -4,23 +4,11 @@ export const TEXTO_TAMIZAJE =
 
 export function AvisoTamizaje({ compacto = false }: { compacto?: boolean }) {
   return (
-    <p
-      role="note"
-      aria-label="Aviso de tamizaje"
-      className="aviso-tamizaje m-0 flex items-start gap-2"
-      style={{
-        fontSize: compacto ? 14 : 16,
-        lineHeight: 1.35,
-        color: "var(--text)",
-        background: "var(--tint)",
-        borderRadius: "var(--radius-sm)",
-        padding: compacto ? "6px 10px" : "8px 12px",
-      }}
-    >
-      <span aria-hidden="true" style={{ width: 8, height: 8, marginTop: 7, borderRadius: 2, background: "var(--coral)", flex: "none" }} />
+    <p role="note" aria-label="Aviso de tamizaje" className={`aviso-tamizaje${compacto ? " aviso-compacto" : ""}`}>
+      <span aria-hidden="true" className="aviso-marca" />
       <span>
-        <strong style={{ fontWeight: 600 }}>Tamizaje para priorizar inspecciones.</strong> No certifica que un edificio sea
-        seguro ni sustituye a un ingeniero estructural.
+        <strong>Tamizaje para priorizar inspecciones.</strong> No certifica que un edificio sea seguro ni sustituye a un
+        ingeniero estructural.
       </span>
     </p>
   );
