@@ -2,6 +2,8 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode
 
 import { guardarZonas, urlCuadroNodo, type NodoEstado, type Rectangulo, type Zonas } from "../../lib/datos";
 import { Boton, COLOR_SERIE, PageLayout, Superficie } from "../../lib/ui";
+import { Conmutador } from "./pulso/Conmutador";
+import "./pulso/pulso.css";
 import { loQueFalta, MIN_REFERENCIAS, numerarPisos } from "./zonas";
 
 type Tipo = "piso" | "referencia";
@@ -219,13 +221,16 @@ export function PasoZonas({
           Arrastra sobre el cuadro: un rectángulo por piso y al menos {MIN_REFERENCIAS} de referencia a ambos lados de la torre,
           a su misma distancia y fuera de la plataforma que se mueve.
         </p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Qué vas a marcar">
-          <Boton tam="sm" variante={tipo === "piso" ? "secundario" : "fantasma"} aria-pressed={tipo === "piso"} onClick={() => setTipo("piso")}>
-            Marcar pisos
-          </Boton>
-          <Boton tam="sm" variante={tipo === "referencia" ? "secundario" : "fantasma"} aria-pressed={tipo === "referencia"} onClick={() => setTipo("referencia")}>
-            Marcar referencias
-          </Boton>
+        <div>
+          <Conmutador
+            etiqueta="Qué vas a marcar"
+            valor={tipo}
+            alCambiar={setTipo}
+            opciones={[
+              { valor: "piso", texto: "Marcar pisos" },
+              { valor: "referencia", texto: "Marcar referencias" },
+            ]}
+          />
         </div>
         <ul className="m-0 grid list-none grid-cols-2 gap-x-3 p-0" aria-label="Zonas marcadas">
           {[
