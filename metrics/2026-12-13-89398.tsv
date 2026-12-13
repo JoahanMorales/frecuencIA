@@ -1,4 +1,5 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797153686	next	-	0	-	5819	joahan-1	claude-code
 1797153690	status	-	0	-	366	-	claude-code
 1797153693	status	PU-033	0	-	309	-	claude-code
@@ -18,3 +19,20 @@
 1797154132	status	PU-041	0	-	3626	joahan-jetson	claude-code
 1797154146	red	PU-041	0	-	17881	joahan-jetson	claude-code
 1797154280	done	PU-041	0	-	12456	joahan-jetson	claude-code
+1797154299	status	PU-042	0	-	11863	joahan-jetson	claude-code
+1797154307	claim	PU-042	3	overlap	6792	joahan-jetson	claude-code
+1797154317	status	PU-032	0	-	4196	-	claude-code
+1797154364	status	PU-040	0	-	5131	joahan-jetson	claude-code
+1797154373	claim	PU-040	0	-	7677	joahan-jetson	claude-code
+1797154376	inbox	-	0	-	2693	joahan-jetson	claude-code
+1797154428	status	PU-040	0	-	4947	joahan-jetson	claude-code
+1797154430	red	PU-040	0	-	7097	joahan-jetson	claude-code
+1797154564	done	PU-040	0	-	20674	joahan-jetson	claude-code
+1797154575	inbox	-	0	-	3964	joahan-jetson	claude-code
+1797154584	status	-	0	-	8854	-	claude-code
+1797154618	plan	-	0	-	8467	joahan	claude-code
+1797154643	status	PU-042	0	-	10871	joahan-jetson	claude-code
+1797154652	claim	PU-042	0	-	6947	joahan-jetson	claude-code
+1797154658	inbox	-	0	-	5771	joahan-jetson	claude-code
+1797154718	status	PU-042	0	-	6924	joahan-jetson	claude-code
+1797154733	red	PU-042	0	-	21724	joahan-jetson	claude-code
