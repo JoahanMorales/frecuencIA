@@ -78,3 +78,15 @@ export function separarEncimados(
   }
   return salida;
 }
+
+/** Diámetro de la forma del marcador: las maquetas van más grandes. */
+export function tamMarcador(mk: Marcador): number {
+  return mk.destacado ? 30 : 22;
+}
+
+/** El botón de un marcador como HTML en texto, igual en Leaflet y en la vista 3D. */
+export function htmlMarcador(mk: Marcador): string {
+  const t = tamMarcador(mk);
+  const etiqueta = mk.etiqueta.replace(/"/g, "&quot;");
+  return `<button type="button" class="marcador-mapa" data-estado="${mk.color}" aria-label="${etiqueta}" title="${etiqueta}" style="width:${t + 10}px;height:${t + 10}px;display:grid;place-items:center;border-radius:999px;background:var(--surface);border:${mk.destacado ? "2px solid var(--text)" : `1px ${mk.simulado ? "dashed" : "solid"} var(--line)`};cursor:pointer;padding:0">${formaSvg(mk.color, t)}</button>`;
+}
