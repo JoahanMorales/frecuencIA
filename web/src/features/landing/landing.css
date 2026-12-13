@@ -1,253 +1,999 @@
-/* Landing (PU-024). Tokens del design lock; Bebas Neue solo en el titular, la cifra y los números de paso. */
-.landing {
-  color: var(--text);
-}
-.landing-contenedor {
-  max-width: 1232px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-/* ---------- Héroe: titular a la izquierda, captura real del centro de mando como visual dominante ---------- */
-.landing-heroe {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  max-width: 1232px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 24px 24px 32px;
-  align-items: center;
-}
-@media (min-width: 1024px) {
-  .landing-heroe {
-    gap: 20px;
-    padding: 20px 24px 32px;
-  }
-  .landing-heroe-fila {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-  }
-  .landing-heroe-fila .landing-bajada {
-    margin: 0;
-    max-width: 56ch;
-  }
-}
-.landing-h1 {
-  font-family: var(--display);
+/* Landing (PU-033): la dirección R4 v2 elegida por el humano. Papel claro, serif de títulos, filetes, y una sola
+   escena que el desplazamiento recorre. Todos los colores son tokens de web/src/index.css.
+   Tipografías SOLO del landing (el resto de la app usa IBM Plex): Young Serif y Be Vietnam Pro, locales (SIL OFL 1.1,
+   licencias en web/public/landing/fuentes/). El navegador las descarga únicamente cuando esta pantalla las usa. */
+@font-face {
+  font-family: "Young Serif";
+  src: url("/landing/fuentes/YoungSerif-400.woff2") format("woff2");
   font-weight: 400;
-  color: var(--accent);
-  font-size: 44px;
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-  margin: 0 0 16px;
+  font-style: normal;
+  font-display: swap;
 }
-@media (min-width: 1024px) {
-  .landing-h1 {
-    font-size: 64px;
-    margin-bottom: 12px;
-  }
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("/landing/fuentes/BeVietnamPro-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
-.landing-bajada {
-  font-size: 18px;
-  line-height: 1.5;
-  margin: 0 0 24px;
-  max-width: 38ch;
-}
-.landing-heroe-captura {
-  margin: 0;
-  animation: landing-entrada 600ms ease-out both;
-}
-.landing-heroe-captura img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-.landing-heroe-captura figcaption,
-.landing-captura figcaption {
-  font-size: 14px;
-  color: var(--text-2);
-  margin-top: 8px;
-}
-@keyframes landing-entrada {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("/landing/fuentes/BeVietnamPro-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
 }
 
-/* ---------- Secciones ---------- */
-.landing-seccion {
-  padding: 64px 0;
-  border-top: 1px solid var(--line);
-}
-.landing-h2 {
-  font-size: 32px;
-  line-height: 1.2;
-  font-weight: 600;
-  margin: 0 0 32px;
-  max-width: 28ch;
-}
-.landing-h3 {
-  font-size: 24px;
-  line-height: 1.25;
-  font-weight: 600;
-  margin: 0 0 8px;
-}
-.landing-parrafo {
+.landing {
+  --l-serif: "Young Serif", Georgia, serif;
+  --l-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --pad: clamp(20px, 3.2vw, 64px);
+  --vista: 100svh; /* alto de lo que se ve; la escena lo fija en px según quién desplace */
+  --banda: 44svh; /* alto de la escena en teléfono */
+  position: relative;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--l-sans);
   font-size: 18px;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 52ch;
+  line-height: 1.55;
 }
-.landing-fuente {
-  font-size: 14px;
-  color: var(--text-2);
-  margin: 16px 0 0;
-  max-width: 70ch;
+@media (min-width: 1024px) {
+  .landing {
+    --vista: calc(100dvh - 92px);
+  }
+}
+.landing *,
+.landing *::before,
+.landing *::after {
+  box-sizing: border-box;
+}
+:where(.landing) :where(h1, h2, h3, p, ol, ul, dl, dd, figure) {
+  margin: 0;
+}
+:where(.landing) :where(ol, ul) {
+  padding: 0;
+  list-style: none;
 }
 .landing a {
   color: var(--accent);
 }
+.landing a:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+.landing-ico {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.16em;
+}
+.landing-ico .f-gris {
+  fill: none;
+  stroke: var(--estado-gris);
+  stroke-width: 6;
+}
+.landing-ico .f-verde {
+  fill: var(--estado-verde);
+}
+.landing-ico .f-amarillo {
+  fill: var(--estado-amarillo);
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.landing-ico .f-rojo {
+  fill: var(--estado-rojo);
+}
+.landing-ico[data-pie-forma] > * {
+  display: none;
+}
+.landing-ico[data-pie-forma="gris"] > .f-gris,
+.landing-ico[data-pie-forma="verde"] > .f-verde,
+.landing-ico[data-pie-forma="amarillo"] > .f-amarillo,
+.landing-ico[data-pie-forma="rojo"] > .f-rojo {
+  display: inline;
+}
 
-/* ---------- La cifra ---------- */
-.landing-dolor {
-  background: var(--surface);
+.landing-marca {
+  font-family: var(--l-serif);
+  font-size: 24px;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.landing-dolor-rejilla {
-  display: grid;
-  gap: 16px;
-  align-items: start;
+.landing-marca svg {
+  flex: none;
 }
-@media (min-width: 1024px) {
-  .landing-dolor-rejilla {
-    grid-template-columns: 400px minmax(0, 1fr);
-    gap: 48px;
-  }
+.landing-marca rect {
+  fill: var(--line);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.landing h1 {
+  font-family: var(--l-serif);
+  font-weight: 400;
+  font-size: clamp(38px, 4.05vw, 84px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.landing-bajada {
+  font-size: clamp(18px, 1.5vw, 26px);
+  line-height: 1.4;
+  margin-top: clamp(14px, 2.4vh, 28px);
+  max-width: 26em;
+}
+.landing-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: clamp(18px, 3.2vh, 36px);
+}
+.landing a.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 24px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 18px;
+  text-decoration: none;
+  border-radius: 2px;
+  transition:
+    transform 0.15s,
+    background-color 0.15s;
+}
+.landing a.landing-btn:hover {
+  background: var(--accent-hover);
+}
+.landing a.landing-btn:active {
+  transform: translateY(1px);
+}
+.landing a.landing-enlace {
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  padding: 10px 0;
+}
+.landing a.landing-enlace:hover {
+  color: var(--accent);
+}
+
+.landing h2 {
+  font-family: var(--l-serif);
+  font-weight: 400;
+  font-size: clamp(28px, 2.5vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.landing h3 {
+  font-family: var(--l-serif);
+  font-weight: 400;
+  font-size: clamp(22px, 1.7vw, 30px);
+  line-height: 1.2;
+}
+.landing-entra {
+  color: var(--text-2);
+  margin-top: 14px;
+  max-width: 24em;
+}
+.landing-nota {
+  font-size: 16px;
+  color: var(--text-2);
+  line-height: 1.5;
 }
 .landing-cifra {
-  font-family: var(--display);
+  font-family: var(--l-serif);
   color: var(--accent);
-  font-size: 96px;
   line-height: 0.9;
-  margin: 0;
+  letter-spacing: -0.02em;
+  font-size: clamp(72px, 7.5vw, 96px);
+  font-variant-numeric: lining-nums;
 }
-.landing-dolor .landing-h2 {
-  margin-bottom: 16px;
+.landing-frase {
+  margin-top: 16px;
+}
+.landing-frase + .landing-nota {
+  margin-top: 14px;
 }
 
-/* ---------- Cómo funciona: lado de la imagen alternado ---------- */
-.landing-pasos,
-.landing-pedidos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.landing-paso {
-  display: grid;
-  gap: 24px;
-  align-items: center;
-  padding: 32px 0;
-  border-top: 1px solid var(--line);
-}
-.landing-paso:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-@media (min-width: 1024px) {
-  .landing-paso {
-    grid-template-columns: 400px minmax(0, 1fr);
-    gap: 48px;
-  }
-  .landing-paso-invertido {
-    grid-template-columns: minmax(0, 1fr) 400px;
-  }
-  .landing-paso-invertido .landing-paso-texto {
-    order: 2;
-  }
-}
-.landing-paso-n {
-  display: block;
-  font-family: var(--display);
-  font-size: 40px;
-  line-height: 1;
+.landing-n {
+  font-family: var(--l-serif);
+  font-size: clamp(56px, 5vw, 88px);
+  line-height: 0.85;
   color: var(--accent);
-  margin-bottom: 8px;
+  display: block;
 }
-.landing-captura {
-  margin: 0;
+.landing-fila h3 {
+  margin-top: 14px;
 }
-.landing-captura img {
+.landing-fila p {
+  margin-top: 8px;
+}
+.landing .landing-regla {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 10px;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.landing-regla b {
+  font-family: var(--l-serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--text);
+  margin-right: 0.25em;
+}
+.landing-graf {
+  margin-top: 18px;
+  border-top: 1px solid var(--text);
+  padding-top: 10px;
+}
+.landing-graf b {
+  font-weight: 600;
+  display: block;
+}
+.landing-graf svg {
   display: block;
   width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  overflow: visible;
 }
-
-/* ---------- Límites ---------- */
-.landing-dos {
-  display: grid;
-  gap: 32px;
+.landing-traza {
+  height: 64px;
 }
-@media (min-width: 1024px) {
-  .landing-dos {
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-  }
+.landing-traza path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
-.landing-lista {
-  margin: 0;
-  padding-left: 20px;
-  display: grid;
-  gap: 12px;
-  font-size: 18px;
+.landing-espectro {
+  position: relative;
+  margin-top: 26px;
+}
+.landing-espectro svg {
+  height: 96px;
+}
+.landing-espectro path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.landing-espectro .c-antes {
+  stroke: var(--text-2);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.landing-espectro .c-despues {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+.landing-espectro .c-eje {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+.landing-espectro .e {
+  position: absolute;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+.landing-espectro .e-antes {
+  left: 70%;
+  bottom: 98%;
+  color: var(--text-2);
+}
+.landing-espectro .e-despues {
+  left: 43%;
+  bottom: 78%;
+}
+.landing-eje {
+  display: block;
+  text-align: right;
+  color: var(--text-2);
+  font-size: 16px;
   line-height: 1.5;
 }
 
-/* ---------- Pedido ---------- */
-.landing-pedidos li {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 16px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
+.landing-orden {
+  margin-top: 18px;
+  border-top: 1px solid var(--text);
 }
-.landing-pedidos li:first-child {
-  border-top: 0;
-  padding-top: 0;
+.landing-orden li {
+  display: grid;
+  grid-template-columns: 1.4em 1.5em 1fr;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.3;
+}
+.landing-orden .k {
+  font-family: var(--l-serif);
+  color: var(--accent);
+  font-size: 22px;
+}
+.landing-orden b {
+  font-weight: 600;
+  display: block;
+}
+.landing-orden span span {
+  color: var(--text-2);
+  font-size: 16px;
+}
+.landing-orden + .landing-nota {
+  margin-top: 10px;
 }
 
-/* ---------- Cierre y pie ---------- */
-.landing-cierre {
-  background: var(--accent);
-  color: var(--accent-ink);
-  padding: 64px 0;
+.landing-estados {
+  margin-top: 20px;
 }
-.landing-cierre .landing-h2 {
-  color: var(--accent-ink);
-  margin-bottom: 24px;
+.landing-estados > li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--text);
 }
-.landing-cierre .boton-primario {
-  background: var(--surface) !important;
-  color: var(--accent) !important;
+.landing-estados > li:last-child {
+  border-bottom: 1px solid var(--text);
+}
+.landing-estados .landing-ico {
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+  grid-row: 1/3;
+}
+.landing-estados .rotulo {
+  font-family: var(--l-serif);
+  font-size: clamp(21px, 1.5vw, 28px);
+  line-height: 1.2;
+}
+.landing-estados .rotulo span {
+  display: block;
+}
+.landing-estados .cuando {
+  color: var(--text-2);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.landing-estados + .landing-nota {
+  margin-top: 14px;
+}
+
+.landing-dos {
+  margin-top: 18px;
+  border-top: 1px solid var(--text);
+}
+.landing-dos h3 {
+  color: var(--accent);
+  font-size: clamp(26px, 2.1vw, 40px);
+  margin-top: 14px;
+}
+.landing-dos li {
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  line-height: 1.45;
+}
+.landing-dos li:first-child {
+  border-top: 0;
+  margin-top: 2px;
+}
+.landing-dos + .landing-nota {
+  margin-top: 18px;
+}
+
+.landing-gente {
+  margin-top: 18px;
+}
+.landing-gente > div {
+  border-top: 1px solid var(--text);
+  padding: 12px 0 16px;
+}
+.landing-gente dt {
+  font-family: var(--l-serif);
+  font-size: clamp(21px, 1.5vw, 28px);
+  line-height: 1.2;
+}
+.landing-gente dd {
+  margin-top: 4px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.landing-cierre .landing-col {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+}
+.landing-cierre h2 {
+  font-size: clamp(30px, 3.4vw, 64px);
+  max-width: 14em;
 }
 .landing-pie {
-  padding: 24px 0 32px;
-  font-size: 14px;
-  color: var(--text-2);
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding: 24px var(--pad) 36px;
+}
+.landing-pie .dentro {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(24px, 5vw, 96px);
 }
 .landing-pie p {
-  margin: 0 0 8px;
-  max-width: 90ch;
+  font-size: 16px;
+  color: var(--text-2);
+  line-height: 1.5;
+  max-width: 60em;
+}
+.landing-pie p + p {
+  margin-top: 6px;
+}
+.landing-pie p.landing-marca {
+  color: var(--accent);
+  font-size: 24px;
+}
+
+/* ---------- apilado: sin WebGL o con movimiento reducido ---------- */
+.landing-escenario {
+  display: none;
+}
+.landing-est {
+  border-bottom: 1px solid var(--line);
+  padding: clamp(40px, 6vw, 96px) var(--pad);
+}
+.landing-col {
+  max-width: 1560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(24px, 5vw, 96px);
+  align-items: start;
+}
+.landing-cuerpo {
+  max-width: 46em;
+}
+.landing-heroe {
+  display: grid;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  min-height: var(--vista);
+  padding: 0;
+  border-bottom: 1px solid var(--text);
+}
+.landing-heroe .landing-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 24px;
+  max-width: none;
+  margin: 0;
+  padding: clamp(20px, 3.2vh, 40px) var(--pad) clamp(20px, 4vh, 48px);
+}
+.landing-respaldo {
+  border-left: 1px solid var(--text);
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 6%;
+  padding: 5vh 7% 4vh;
+  align-items: stretch;
+  min-height: 0;
+}
+.landing-respaldo > * {
+  min-width: 0;
+}
+.landing-respaldo .torre {
+  width: 100%;
+  height: 100%;
+  max-height: calc(var(--vista) * 0.86);
+}
+.landing-respaldo .torre .t-borde {
+  stroke: var(--text);
+  stroke-width: 27;
+}
+.landing-respaldo .torre .t-palo {
+  stroke: var(--line);
+  stroke-width: 24;
+}
+.landing-respaldo .torre .t-caido {
+  stroke: var(--bg);
+  stroke-width: 24;
+}
+.landing-respaldo .torre .t-suelo {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+.landing-respaldo .torre .t-zona {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: butt;
+}
+.landing-lateral {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  font-size: clamp(16px, 1.25vw, 22px);
+}
+.landing-mapa > svg {
+  display: block;
+  height: calc(var(--vista) * 0.5);
+  max-height: 520px;
+  width: auto;
+  max-width: 100%;
+}
+.landing-mapa .m-ciudad {
+  fill: var(--line);
+  stroke: var(--text);
+  stroke-width: 1.2;
+}
+.landing-mapa .m-alcaldia {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 0.9;
+}
+.landing-mapa .m-disco {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.landing-mapa .f-rojo {
+  fill: var(--estado-rojo);
+}
+.landing-mapa p {
+  margin-top: 8px;
+  line-height: 1.3;
+}
+.landing-mapa b {
+  font-weight: 600;
+  display: block;
+}
+.landing-paso {
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.landing-paso .landing-cuerpo {
+  border-top: 1px solid var(--text);
+  padding: 22px 0 26px;
+  max-width: none;
+}
+.landing-paso .landing-fila {
+  display: grid;
+  grid-template-columns: clamp(60px, 6vw, 104px) minmax(0, 1fr);
+  gap: 0 24px;
+  max-width: 50em;
+}
+.landing-paso .landing-fila > * {
+  grid-column: 2;
+}
+.landing-paso .landing-fila .landing-n {
+  grid-column: 1;
+  grid-row: 1/6;
+}
+.landing-paso .landing-fila h3 {
+  margin-top: 0;
+}
+.landing-paso-1 {
+  padding-top: clamp(40px, 6vw, 96px);
+}
+.landing-paso-4 {
+  padding-bottom: clamp(40px, 6vw, 96px);
+  border-bottom: 1px solid var(--line);
+}
+.landing-paso .landing-graf,
+.landing-paso .landing-orden {
+  max-width: 30em;
+}
+.landing-cierre {
+  border-bottom: 0;
+}
+
+/* ---------- el viaje: la escena queda fija y las cartelas pasan sobre ella ---------- */
+.landing-viaje .landing-escenario {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: var(--vista);
+  z-index: 0;
+  overflow: hidden;
+}
+.landing-escenario canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.landing-lista .landing-escenario canvas {
+  opacity: 1;
+}
+.landing-pie-escena {
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: max-content;
+  max-width: min(30%, 440px);
+  font-size: clamp(16px, 1.05vw, 20px);
+  line-height: 1.3;
+  will-change: transform;
+  background: var(--bg);
+  border-bottom: 1px solid var(--text);
+  padding: 8px 14px 8px 12px;
+}
+.landing-pie-escena b,
+.landing-pie-escena > span {
+  display: block;
+}
+.landing-pie-escena b {
+  font-weight: 600;
+}
+.landing-pie-escena .landing-nota {
+  margin-top: 2px;
+  line-height: 1.3;
+}
+.landing-rot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: var(--bg);
+  padding: 2px 7px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.landing-rot.sim {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.landing-viaje .landing-principal {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  margin-top: calc(-1 * var(--vista));
+}
+.landing-viaje .landing-est {
+  border: 0;
+  padding: 0;
+  min-height: calc(var(--vista) * 1.12);
+  display: flex;
+  align-items: center;
+}
+.landing-viaje .landing-col {
+  pointer-events: auto;
+  display: block;
+  width: clamp(380px, 32%, 600px);
+  max-width: none;
+  margin: 0;
+  background: var(--bg);
+  padding: clamp(24px, 2.4vw, 44px) var(--pad);
+}
+.landing-viaje .landing-der .landing-col {
+  margin-left: auto;
+}
+.landing-viaje .landing-cuerpo {
+  max-width: none;
+}
+.landing-viaje header + .landing-cuerpo {
+  margin-top: 18px;
+}
+.landing-viaje .landing-heroe {
+  height: var(--vista);
+  min-height: 480px;
+  align-items: stretch;
+  border: 0;
+}
+.landing-viaje .landing-heroe .landing-col {
+  width: 50%;
+  display: flex;
+  border-right: 1px solid var(--text);
+  padding: clamp(20px, 3.2vh, 40px) var(--pad) clamp(20px, 4vh, 48px);
+}
+.landing-viaje .landing-respaldo {
+  display: none;
+}
+.landing-viaje .landing-paso {
+  padding: 0;
+  border: 0;
+}
+.landing-viaje .landing-paso .landing-cuerpo {
+  border-top: 0;
+  padding: 0;
+}
+.landing-viaje .landing-paso .landing-fila {
+  display: block;
+}
+.landing-viaje .landing-paso .landing-fila h3 {
+  margin-top: 14px;
+}
+.landing-viaje .landing-cierre {
+  min-height: var(--vista);
+  align-items: flex-end;
+}
+.landing-viaje .landing-cierre .landing-col {
+  display: flex;
+  width: 100%;
+  border-top: 1px solid var(--text);
+  padding-top: clamp(24px, 5vh, 56px);
+  padding-bottom: clamp(24px, 5vh, 56px);
+}
+@media (min-width: 1700px) {
+  .landing {
+    font-size: 20px;
+  }
+  .landing-nota,
+  .landing .landing-regla,
+  .landing-eje,
+  .landing-espectro .e,
+  .landing-orden span span,
+  .landing-pie p,
+  .landing-rot {
+    font-size: 18px;
+  }
+  .landing a.landing-btn,
+  .landing a.landing-enlace {
+    font-size: 20px;
+  }
+  .landing a.landing-btn {
+    height: 52px;
+  }
+}
+
+@media (max-width: 899px) {
+  .landing {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .landing h1 {
+    font-size: clamp(30px, 8.6vw, 44px);
+  }
+  .landing h2 {
+    font-size: 26px;
+  }
+  .landing-bajada {
+    font-size: 17px;
+    margin-top: 10px;
+  }
+  .landing-acciones {
+    gap: 6px 20px;
+    margin-top: 14px;
+  }
+  .landing a.landing-btn {
+    height: 46px;
+    font-size: 17px;
+  }
+  .landing a.landing-enlace {
+    font-size: 17px;
+  }
+  .landing-est {
+    padding: 28px var(--pad);
+  }
+  .landing-col,
+  .landing-pie .dentro {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .landing-heroe {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .landing-respaldo {
+    border-left: 0;
+    border-top: 1px solid var(--text);
+    grid-template-columns: 40% 1fr;
+    padding: 24px var(--pad);
+    gap: 20px;
+  }
+  .landing-respaldo .torre {
+    max-height: 420px;
+  }
+  .landing-mapa > svg {
+    height: 230px;
+  }
+  .landing:not(.landing-viaje) .landing-paso .landing-graf,
+  .landing:not(.landing-viaje) .landing-regla,
+  .landing:not(.landing-viaje) .landing-orden,
+  .landing:not(.landing-viaje) .landing-orden + .landing-nota,
+  .landing:not(.landing-viaje) .landing-contexto .landing-nota {
+    display: none;
+  }
+  .landing-pie .landing-marca {
+    display: none;
+  }
+  .landing-paso-1 {
+    padding-top: 28px;
+  }
+  .landing-paso-4 {
+    padding-bottom: 28px;
+  }
+  .landing-paso .landing-col {
+    gap: 0;
+  }
+  .landing-paso .landing-cuerpo {
+    padding: 14px 0 16px;
+  }
+  .landing-paso header:not(:empty) {
+    margin-bottom: 14px;
+  }
+  .landing-paso .landing-fila {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 0 12px;
+  }
+  .landing-n {
+    font-size: 44px;
+  }
+  .landing-cifra {
+    font-size: 60px;
+  }
+  .landing-entra,
+  .landing-dos li:nth-child(3),
+  .landing-dup {
+    display: none;
+  }
+  .landing-frase {
+    margin-top: 10px;
+  }
+  .landing-viaje .landing-regla {
+    display: none;
+  }
+  .landing .landing-regla {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  .landing-regla b {
+    font-size: 22px;
+  }
+  .landing-graf {
+    margin-top: 12px;
+  }
+  .landing-traza {
+    height: 44px;
+  }
+  .landing-espectro svg {
+    height: 64px;
+  }
+  .landing-espectro {
+    margin-top: 22px;
+  }
+  .landing-orden,
+  .landing-estados,
+  .landing-dos,
+  .landing-gente {
+    margin-top: 12px;
+  }
+  .landing-orden li {
+    padding: 6px 0;
+  }
+  .landing-estados > li {
+    padding: 8px 0;
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .landing-estados .landing-ico {
+    width: 26px;
+    height: 26px;
+  }
+  .landing-estados .rotulo {
+    font-size: 20px;
+  }
+  .landing-dos h3 {
+    font-size: 24px;
+    margin-top: 10px;
+  }
+  .landing-dos li {
+    padding-top: 7px;
+    margin-top: 7px;
+  }
+  .landing-gente {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+  .landing-gente > div {
+    padding: 8px 0 10px;
+  }
+  .landing-gente dt {
+    font-size: 18px;
+  }
+  .landing-gente dd {
+    display: none;
+  }
+  .landing-pie {
+    padding: 18px var(--pad) 24px;
+  }
+  .landing-pie p {
+    font-size: 15px;
+  }
+
+  .landing-viaje .landing-escenario {
+    height: var(--banda);
+    z-index: 3;
+    background: var(--bg);
+    border-bottom: 1px solid var(--text);
+  }
+  .landing-viaje .landing-principal {
+    margin-top: 0;
+  }
+  .landing-viaje .landing-est {
+    min-height: 0;
+    display: block;
+  }
+  .landing-viaje .landing-col,
+  .landing-viaje .landing-heroe .landing-col {
+    width: auto;
+    border-right: 0;
+    padding: 14px var(--pad) 16px;
+    border-top: 1px solid var(--line);
+  }
+  .landing-viaje .landing-heroe {
+    height: auto;
+    min-height: 0;
+  }
+  .landing-viaje .landing-heroe .landing-col {
+    border-top: 0;
+    gap: 14px;
+    padding-top: 14px;
+    padding-bottom: 20px;
+  }
+  .landing-viaje header + .landing-cuerpo {
+    margin-top: 10px;
+  }
+  .landing-viaje .landing-paso .landing-fila {
+    display: grid;
+  }
+  .landing-viaje .landing-paso .landing-fila h3 {
+    margin-top: 0;
+  }
+  .landing-viaje .landing-cierre {
+    min-height: 0;
+  }
+  .landing-viaje .landing-cierre .landing-col {
+    border-top: 1px solid var(--text);
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+  .landing-viaje .landing-orden + .landing-nota {
+    display: none;
+  }
+  .landing-pie-escena {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    font-size: 16px;
+    border-bottom: 0;
+    padding: 4px var(--pad) 6px;
+  }
+  .landing-pie-escena b,
+  .landing-pie-escena > span:not(.landing-nota) {
+    display: inline;
+  }
+  .landing-pie-escena b {
+    margin-right: 0.5em;
+  }
+  .landing-rot {
+    font-size: 14px;
+    padding: 1px 5px;
+  }
 }
