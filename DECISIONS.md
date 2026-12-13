@@ -50,3 +50,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797157461 | deadline lease/PU-037/1797157301 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797157461 | deadline lease/PU-042/1797157345 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797158082 | PU-042 | El panel lee /api/mesa (PU-041) con su propio cliente. No edita PantallaMapa ni App.tsx. Nivel de la mesa 1 a 10, nunca Richter. | Why: PantallaMapa estaba reservada por PU-032 (ya INTEGRATED) y App.tsx por PU-034 (ya INTEGRATED): ahora ambos estan libres.
+- 1797158090 | PU-041 | El servidor reenvia a MESA_URL con MESA_TOKEN en el encabezado X-Token; la clave no sale en ninguna respuesta. Sin mesa: disponible false y 503 con motivo. No hay mesa simulada. | Why: La clave se queda en el servidor y no hace falta CORS en la Jetson.
