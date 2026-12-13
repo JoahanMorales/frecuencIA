@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import itertools
 import json
 import math
 import queue
@@ -85,7 +86,7 @@ def _ritmo(tiempos):
     """(cuadros por segundo reales, jitter en ms, hueco mayor en ms) de una lista de tiempos."""
     if len(tiempos) < 2 or tiempos[-1] <= tiempos[0]:
         return None, None, None
-    intervalos = [b - a for a, b in zip(tiempos, tiempos[1:])]
+    intervalos = [b - a for a, b in itertools.pairwise(tiempos)]
     media = sum(intervalos) / len(intervalos)
     varianza = max(sum(i * i for i in intervalos) / len(intervalos) - media * media, 0.0)
     fps = (len(tiempos) - 1) / (tiempos[-1] - tiempos[0])
