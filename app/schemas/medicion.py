@@ -1,6 +1,6 @@
 """Medicion: el resultado de tomar un pulso (IDEA.md §5 y §6)."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -11,7 +11,10 @@ from .comunes import (
     IncertidumbreHz,
     Modelo,
     Origen,
+    Texto,
 )
+
+DecisionCamara = Literal["quieta", "compensada", "anulada"]
 
 
 class PorPiso(Modelo):
@@ -38,6 +41,21 @@ class Espectro(Modelo):
         return self
 
 
+class Camara(Modelo):
+    """Veredicto de la cámara: cuánto se movió y qué decidió el motor (PU-035).
+
+    `quieta`: no se corrigió nada. `compensada`: se restó su movimiento. `anulada`: no se
+    pudo separar de la torre; la medición va rechazada y sin frecuencia.
+    """
+
+    movimiento_px: Annotated[float, Field(ge=0)]  # RMS horizontal de las referencias
+    rotacion_grados: Annotated[float, Field(ge=0)]  # pico
+    residuo_px: Annotated[float, Field(ge=0)]  # lo que queda en las referencias tras compensar
+    f_camara_hz: FrecuenciaHz | None = None  # pico del movimiento de la cámara; null si no hay
+    decision: DecisionCamara
+    explicacion: Texto
+
+
 class MedicionEntrada(Modelo):
     """Cuerpo de `POST /api/mediciones`: lo que envía un nodo. Solo números, nunca imágenes.
 
@@ -60,6 +78,8 @@ class MedicionEntrada(Modelo):
     f0_cruda_hz: FrecuenciaHz | None = None
     por_piso: list[PorPiso] = Field(default_factory=list)
     espectro: Espectro | None = None
+    # Opcional: las mediciones anteriores a PU-035 no lo traen y siguen siendo válidas.
+    camara: Camara | None = None
 
     @model_validator(mode="after")
     def _coherencia(self):
@@ -78,6 +98,11 @@ class MedicionEntrada(Modelo):
         elif not self.motivo_rechazo:
             raise ValueError(
                 "una medición no aceptada exige motivo_rechazo, en español"
+            )
+        anulada = self.camara is not None and self.camara.decision == "anulada"
+        if anulada and (self.aceptada or self.f0_hz is not None):
+            raise ValueError(
+                "una medición anulada por la cámara no se acepta ni entrega f0_hz"
             )
         return self
 

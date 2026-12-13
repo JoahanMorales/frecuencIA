@@ -22,7 +22,9 @@ import {
   ir,
   type ColorEstado,
 } from "../../lib/ui";
+import { cargarMapLibre, soportaWebGL, type MapLibre } from "./ciudad3d";
 import { ATRIBUCION_LOCAL, URL_ATRIBUCION_LOCAL, probarTeselasOsm, useContorno } from "./geo";
+import { Mapa3D } from "./Mapa3D";
 import { MapaContorno } from "./MapaContorno";
 import { MapaLeaflet } from "./MapaLeaflet";
 import { aMarcador } from "./marcador";
@@ -34,7 +36,14 @@ function hora(iso: string): string {
   return new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" });
 }
 
-export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { probarTeselas?: () => Promise<boolean> }) {
+export default function PantallaMapa({
+  probarTeselas = probarTeselasOsm,
+  cargarMapa3d = soportaWebGL() ? cargarMapLibre : null,
+}: {
+  probarTeselas?: () => Promise<boolean>;
+  /** Carga MapLibre GL para la vista 3D; null (sin WebGL) deja el mapa plano. */
+  cargarMapa3d?: (() => Promise<MapLibre>) | null;
+}) {
   const edificios = useEdificios();
   const evento = useEventoAbierto();
   const eventoId = evento.estado === "datos" ? evento.datos.id : null;
@@ -52,6 +61,8 @@ export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { pro
     };
   }, [probarTeselas]);
   const alFallarTeselas = useCallback(() => setTeselas("local"), []);
+  const [fallo3d, setFallo3d] = useState(false);
+  const alFallar3d = useCallback(() => setFallo3d(true), []);
   const alAbrir = useCallback((id: string) => ir(`/edificio/${id}`), []);
 
   const lista: Edificio[] = edificios.estado === "datos" ? edificios.datos : [];
@@ -90,7 +101,9 @@ export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { pro
       style={{ background: "var(--tint)", borderRadius: "var(--radius-md)", border: "1px solid var(--line)" }}
     >
       <div className="relative h-80 lg:h-auto lg:flex-1">
-        {teselas === "osm" ? (
+        {teselas === "osm" && cargarMapa3d && !fallo3d ? (
+          <Mapa3D cargar={cargarMapa3d} geo={geo} marcadores={marcadores} alAbrir={alAbrir} alFallar={alFallar3d} />
+        ) : teselas === "osm" ? (
           <MapaLeaflet geo={geo} marcadores={marcadores} alAbrir={alAbrir} alFallarTeselas={alFallarTeselas} />
         ) : (
           <MapaContorno geo={geo} marcadores={marcadores} alAbrir={alAbrir} />

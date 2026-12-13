@@ -20,6 +20,10 @@ const MUESTRAS: { ruta: string; Comp: ComponentType }[] = [
   { ruta: "/mapa", Comp: MuestraMapa },
   { ruta: "/medicion", Comp: MuestraMedicion },
   { ruta: "/edificio/:id", Comp: MuestraFicha },
+  // Las pantallas bloqueadas siguen visibles aunque la feature ya exista: de aquí salen las capturas del design lock.
+  { ruta: "/muestra/mapa", Comp: MuestraMapa },
+  { ruta: "/muestra/medicion", Comp: MuestraMedicion },
+  { ruta: "/muestra/ficha", Comp: MuestraFicha },
 ];
 
 const NAV: { href: string; texto: string; prefijo: string }[] = [
@@ -32,7 +36,7 @@ function EnConstruccion({ titulo }: { titulo: string }) {
   return (
     <>
       <PageHeader titulo={titulo} subtitulo="Esta pantalla todavía no está lista." />
-      <div style={{ padding: "0 24px" }}>
+      <div style={{ padding: "0 var(--margen)" }}>
         <Superficie>
           <Boton variante="primario" onClick={() => ir("/mapa")}>
             Abrir el centro de mando

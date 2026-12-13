@@ -6,7 +6,7 @@ export type Serie = { nombre: string; estilo: "accent" | "coral" | "texto" | "pu
 
 export const COLOR_SERIE: Record<Serie["estilo"], string> = {
   accent: "var(--accent)",
-  coral: "var(--coral)",
+  coral: "var(--serie-2)",
   texto: "var(--text-2)",
   punteada: "var(--text-2)",
 };
@@ -27,12 +27,12 @@ export function Grafica({
   alto?: number;
 }) {
   return (
-    <figure className="grafica m-0 flex flex-col gap-2">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span style={{ fontSize: 20, fontWeight: 600 }}>{titulo}</span>
-        <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
+    <figure className="grafica">
+      <figcaption>
+        <span className="grafica-titulo">{titulo}</span>
+        <ul className="grafica-series">
           {series.map((s) => (
-            <li key={s.nombre} className="flex items-center gap-2" style={{ fontSize: 16 }}>
+            <li key={s.nombre}>
               <svg width="22" height="8" aria-hidden="true">
                 <line
                   x1="0"
@@ -50,7 +50,7 @@ export function Grafica({
         </ul>
       </figcaption>
       <div style={{ height: alto, position: "relative" }}>{children}</div>
-      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1" style={{ fontSize: 16, color: "var(--text-2)" }}>
+      <div className="grafica-pie">
         <span>{ejes}</span>
         <span>{origen}</span>
       </div>
