@@ -1,0 +1,4 @@
+# Propias de la Jetson; el resto del proyecto se instala con `uv sync` (pyproject.toml).
+# El grabador usa el OpenCV de JetPack (python3-opencv, con GStreamer) y NumPy del sistema:
+# no se instalan con pip, porque el OpenCV de pip no trae GStreamer y no abre la cámara de cable plano.
+# Aquí solo irían dependencias extra del nodo (ninguna por ahora).
