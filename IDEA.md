@@ -1,4 +1,4 @@
-# IDEA · Pulso Urbano
+# IDEA · FrecuencIA
 
 > Presentación: domingo 13 de diciembre de 2026, ante la Jefa de Gobierno de la CDMX. Límite interno de construcción: **sábado 12 dic 12:00, mediodía (America/Mexico_City)**.
 > Etiquetas: **[Decidido]** · **[Recomendado]** (lo decidió el planificador con la base de conocimiento; reversible) · **[Por validar]**.
@@ -6,7 +6,7 @@
 > Base de conocimiento del equipo (la idea, no el código): https://github.com/devmoraless/base_conocimiento (empieza por `notas/pulso-urbano.md`). Léela antes de proponer cambios de alcance.
 
 ## 0. Nombre y marca (fijos desde T0)
-- Nombre: **Pulso Urbano** [Decidido] · repo: `JoahanMorales/frecuencIA` · lema: *Le tomamos el pulso a los edificios.*
+- Nombre: **FrecuencIA** [Decidido] · repo: `JoahanMorales/frecuencIA` · lema: *Le tomamos el pulso a los edificios.*
 - Cambiar el nombre después de T−50% requiere una `uak decision` humana.
 - Look: la dirección visual se elige mirando capturas en el design lock, nunca con una frase escrita aquí. Insumos para las rondas:
   - Es un **centro de mando** para Protección Civil / C5: pantalla grande y proyector, no celular.
@@ -15,7 +15,7 @@
   - Referencias de producto para capturar: paneles de monitoreo sísmico y de operación urbana (p. ej. el mapa de sismos del USGS, un tablero de operación tipo C5). El agente de diseño busca 2 y las captura; si no hay, sigue sin ellas.
 
 ## 1. Una línea
-Para **Protección Civil de la CDMX**, que después de un sismo fuerte tiene **miles de edificios por revisar y pocos ingenieros**, **Pulso Urbano** le dice **qué edificios revisar primero** midiendo con una cámara cuánto bajó la frecuencia natural de cada edificio respecto a su estado sano, a diferencia de **los acelerómetros instalados edificio por edificio**, que pocos edificios tienen [Por verificar].
+Para **Protección Civil de la CDMX**, que después de un sismo fuerte tiene **miles de edificios por revisar y pocos ingenieros**, **FrecuencIA** le dice **qué edificios revisar primero** midiendo con una cámara cuánto bajó la frecuencia natural de cada edificio respecto a su estado sano, a diferencia de **los acelerómetros instalados edificio por edificio**, que pocos edificios tienen [Por verificar].
 
 Ventaja frente a otros equipos: no mostramos una simulación. Medimos una estructura real con una cámara frente al público, la dañamos y se ve el cambio en el mapa. La ciencia existe en papers (monitoreo estructural por video; referencias pendientes de confirmar, ver §10). Hasta donde sabemos, no se usa así en la ciudad [Por verificar].
 

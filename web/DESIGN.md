@@ -1,4 +1,4 @@
-# DESIGN · Pulso Urbano
+# DESIGN · FrecuencIA
 
 > Escrito por el design lock (PU-009) a partir de la dirección que eligió PU-003 sin humano presente: **R2 v1**
 > (63.5/80, `.uak/design/rounds/R2/puntajes.md`; genoma en `.uak/design/rounds/R2/v1/genome.json`). Un humano la

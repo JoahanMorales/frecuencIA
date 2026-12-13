@@ -1,4 +1,4 @@
-# Hechos citables de Pulso Urbano
+# Hechos citables de FrecuencIA
 
 Fecha de consulta de todas las fuentes: **12 de diciembre de 2026**.
 
@@ -68,7 +68,7 @@ Límite: el boletín no dice nada sobre resolución, cuadros por segundo, compre
 
 Límites que hay que decir junto con estas referencias:
 - Las tres son de laboratorio. Ninguna mide un edificio real en la ciudad con cámaras de videovigilancia.
-- Chen (2015) y Cataldo (2023) usan cámaras de alta velocidad y amplificación de movimiento; Sangirardi (2022) usa amplificación de movimiento y análisis de componentes principales. Pulso Urbano usa flujo óptico Lucas-Kanade con una cámara web: es la misma idea (video como sensor de vibración), no el mismo algoritmo. No decir «usamos el método del MIT».
+- Chen (2015) y Cataldo (2023) usan cámaras de alta velocidad y amplificación de movimiento; Sangirardi (2022) usa amplificación de movimiento y análisis de componentes principales. FrecuencIA usa flujo óptico Lucas-Kanade con una cámara web: es la misma idea (video como sensor de vibración), no el mismo algoritmo. No decir «usamos el método del MIT».
 - Chen (2015) prueba una viga en voladizo y un tubo, no un edificio.
 
 ### 2.5 La caída de frecuencia natural como indicador de pérdida de rigidez

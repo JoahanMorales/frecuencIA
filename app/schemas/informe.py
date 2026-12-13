@@ -7,7 +7,7 @@ from .evento import RenglonPrioridad
 
 # IDEA.md §1 «Qué es y qué no es». Va en cada informe, en el mapa y en el pitch.
 AVISO_TAMIZAJE = (
-    "Pulso Urbano es tamizaje para priorizar inspecciones. "
+    "FrecuencIA es tamizaje para priorizar inspecciones. "
     "No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural."
 )
 

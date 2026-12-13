@@ -1,10 +1,10 @@
-# Propuesta de piloto · Pulso Urbano
+# Propuesta de piloto · FrecuencIA
 
 Al Gobierno de la Ciudad de México · 13 de diciembre de 2026
 
 ## Qué es
 
-Pulso Urbano mide con una cámara cuánto cambió la frecuencia de vibración de una estructura respecto a su estado previo, y con eso ordena una lista de inspección. Es **tamizaje para priorizar inspecciones**. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.
+FrecuencIA mide con una cámara cuánto cambió la frecuencia de vibración de una estructura respecto a su estado previo, y con eso ordena una lista de inspección. Es **tamizaje para priorizar inspecciones**. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.
 
 ## Qué está demostrado y qué no
 
