@@ -37,3 +37,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Centro de mando: vista 3D de la ciudad en morado (edificios reales extruidos, cámara inclinada, estilo de la referencia que pidió cris) con respaldo al mapa actual
 - **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/mapa`
+
+## PU-033 · Landing nueva: rondas de diseño con semilla y reconstrucción del landing (follow-up of PU-024)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** PU-024
+- **Follow-up of:** PU-024
+- **Paths:** web/src/features/landing/, web/public/landing/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Landing nueva: rondas de diseño con semilla y reconstrucción del landing
+- **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint`
