@@ -200,7 +200,7 @@ def opcion_a(cuadros, tiempos, zonas, verdad, args):
 # --- b: SAM 2.1 ---
 
 
-def _correr_sam2(cuadros, tiempos, zonas, verdad, pesos, dispositivo, objetos):
+def _correr_sam2(cuadros, tiempos, zonas, verdad, pesos, dispositivo, objetos, estado_en_cpu=False):
     import torch
     from sam2.build_sam import build_sam2_video_predictor
 
@@ -215,7 +215,9 @@ def _correr_sam2(cuadros, tiempos, zonas, verdad, pesos, dispositivo, objetos):
             cv2.imwrite(str(Path(carpeta) / f"{k:05d}.jpg"), cuadro, [cv2.IMWRITE_JPEG_QUALITY, 98])
         with torch.inference_mode():
             t0 = time.perf_counter()
-            estado = predictor.init_state(video_path=carpeta, offload_video_to_cpu=True)
+            estado = predictor.init_state(
+                video_path=carpeta, offload_video_to_cpu=True, offload_state_to_cpu=estado_en_cpu
+            )
             preparar_s = time.perf_counter() - t0
             for i, (_, _, _, z) in enumerate(lista):
                 caja = [z["x"], z["y"], z["x"] + z["ancho"], z["y"] + z["alto"]]
@@ -244,6 +246,7 @@ def _correr_sam2(cuadros, tiempos, zonas, verdad, pesos, dispositivo, objetos):
     ]
     return {
         "dispositivo": dispositivo,
+        "estado_en_cpu": bool(estado_en_cpu),
         "objetos": len(lista),
         "carga_del_modelo_s": round(carga_s, 2),
         "preparar_video_s": round(preparar_s, 2),
@@ -269,7 +272,9 @@ def opcion_b(cuadros, tiempos, zonas, verdad, args):
     intentos = []
     for dispositivo in _dispositivos(args.dispositivo):
         try:
-            resultado = _correr_sam2(cuadros, tiempos, zonas, verdad, pesos, dispositivo, args.objetos)
+            resultado = _correr_sam2(
+                cuadros, tiempos, zonas, verdad, pesos, dispositivo, args.objetos, args.sam2_estado_en_cpu
+            )
         except Exception as error:  # noqa: BLE001  el error exacto va al informe
             intentos.append({"dispositivo": dispositivo, "error": f"{type(error).__name__}: {error}"[:600]})
             continue
@@ -367,6 +372,9 @@ OPCIONES = {"a": opcion_a, "b": opcion_b, "c": opcion_c}
 
 def _una(args):
     cuadros, tiempos, zonas, verdad, descripcion = _video(args)
+    if args.cuadros and args.cuadros < len(cuadros):
+        cuadros, tiempos = cuadros[: args.cuadros], tiempos[: args.cuadros]
+        descripcion += f"; solo los primeros {args.cuadros} cuadros ({tiempos[-1] - tiempos[0]:.1f} s)"
     base_mb = _memoria_maxima_mb()
     t0 = time.perf_counter()
     resultado = OPCIONES[args.opcion](cuadros, tiempos, zonas, verdad, args)
@@ -407,6 +415,10 @@ def _parser():
     parser.add_argument("--camara-quieta", action="store_true", help="video sintético sin movimiento de cámara")
     parser.add_argument("--ancho", type=int, help="ancho del video sintético")
     parser.add_argument("--alto", type=int, help="alto del video sintético")
+    parser.add_argument("--cuadros", type=int, help="usar solo los primeros N cuadros")
+    parser.add_argument(
+        "--sam2-estado-en-cpu", action="store_true", help="SAM 2 guarda su memoria por cuadro en RAM y no en la GPU"
+    )
     parser.add_argument("--pesos", help="carpeta con los pesos de SAM 2.1 y CoTracker3 (fuera del repo)")
     parser.add_argument("--dispositivo", default="auto", choices=["auto", "cpu", "mps", "cuda"])
     parser.add_argument("--solo", default="a,b,c", help="opciones a correr, separadas por comas")
@@ -427,14 +439,14 @@ def main(argv=None):
             raise SystemExit(f"opción desconocida: {opcion}")
         proceso = subprocess.run(
             [sys.executable, str(Path(__file__).resolve()), *propios, "--opcion", opcion],
-            capture_output=True,
+            stdout=subprocess.PIPE,  # el avance de los modelos (stderr) se deja pasar
             text=True,
             check=False,
         )
         linea = next((x for x in proceso.stdout.splitlines() if x.startswith(MARCA)), None)
         if linea is None:
-            cola = (proceso.stderr or proceso.stdout).strip().splitlines()[-3:]
-            resultados[opcion] = {"no_se_corrio": f"el proceso terminó con código {proceso.returncode}: " + " | ".join(cola)}
+            cola = " | ".join(proceso.stdout.strip().splitlines()[-3:])
+            resultados[opcion] = {"no_se_corrio": f"el proceso terminó con código {proceso.returncode}. {cola}".strip()}
         else:
             resultados[opcion] = json.loads(linea[len(MARCA) :])
         print(f"--- opción {opcion} ---")
