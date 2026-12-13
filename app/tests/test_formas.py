@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from app.config import obtener_config
 from app.main import app
 from app.services import formas as servicio
-from pulso.formas import contornos_de_zonas, foto_jpeg, formas_de_medicion
+from pulso.formas import contornos_de_zonas, formas_de_medicion, foto_jpeg
 from pulso.sintetico import generar, parametros_caso
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"

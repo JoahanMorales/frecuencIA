@@ -24,7 +24,11 @@ from pydantic import Field, model_validator
 from app.config import obtener_config
 from app.schemas.comunes import FechaUTC, Identificador, Modelo, Texto
 from app.services import almacen
-from pulso.formas import PUNTOS_MAXIMOS_POR_SEGUNDO, VERTICES_MAXIMOS, medidas_del_poligono
+from pulso.formas import (
+    PUNTOS_MAXIMOS_POR_SEGUNDO,
+    VERTICES_MAXIMOS,
+    medidas_del_poligono,
+)
 
 # Tolerancias al comprobar que área, centroide y caja corresponden al polígono enviado.
 TOLERANCIA_PX = 1.0

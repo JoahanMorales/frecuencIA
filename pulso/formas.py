@@ -57,7 +57,7 @@ def _gris(cuadro):
 
 def _rect(zona, ancho, alto):
     try:
-        x, y, w, h = (int(round(float(zona[c]))) for c in ("x", "y", "ancho", "alto"))
+        x, y, w, h = (round(float(zona[c])) for c in ("x", "y", "ancho", "alto"))
     except (KeyError, TypeError, ValueError):
         raise ValueError("cada zona necesita `x`, `y`, `ancho` y `alto` en pixeles") from None
     if w <= 0 or h <= 0 or x < 0 or y < 0 or x + w > ancho or y + h > alto:
@@ -68,7 +68,7 @@ def _rect(zona, ancho, alto):
 def _busqueda(rect, ancho, alto, margen=MARGEN_BUSQUEDA):
     """Ventana alrededor de la zona donde puede estar el objeto: (x0, y0, x1, y1)."""
     x, y, w, h = rect
-    m = max(MARGEN_MINIMO_PX, int(round(margen * min(w, h))))
+    m = max(MARGEN_MINIMO_PX, round(margen * min(w, h)))
     return max(0, x - m), max(0, y - m), min(ancho, x + w + m), min(alto, y + h + m)
 
 
@@ -216,7 +216,33 @@ def contorno_de_zona(cuadro, zona, metodo="grabcut"):
     }
 
 
-def _lista_de_zonas(zonas):
+def contorno_de_mascara(mascara, zona_id, tipo, piso=None, metodo="modelo"):
+    """Un contorno con la forma del contrato a partir de la máscara binaria de otro modelo.
+
+    Para el nodo que segmenta con un modelo propio (por ejemplo una Jetson): `mascara` es
+    (alto, ancho) con el objeto distinto de cero, en pixeles de la foto de referencia.
+    Devuelve None si la máscara está vacía.
+    """
+    poligono = _poligono((np.asarray(mascara) != 0).astype(np.uint8))
+    if poligono is None:
+        return None
+    try:
+        area, (cx, cy), (bx, by, bw, bh) = medidas_del_poligono(poligono)
+    except ValueError:
+        return None
+    return {
+        "zona_id": zona_id,
+        "tipo": tipo,
+        "piso": piso,
+        "puntos_px": [[round(float(px), 2), round(float(py), 2)] for px, py in poligono],
+        "area_px2": round(area, 1),
+        "centroide": {"x_px": round(cx, 2), "y_px": round(cy, 2)},
+        "caja": {"x": bx, "y": by, "ancho": bw, "alto": bh},
+        "metodo": metodo,
+    }
+
+
+def lista_de_zonas(zonas):
     """[(zona_id, tipo, piso, rectángulo)] con los pisos de abajo hacia arriba, como `seguir`."""
     pisos = list(zonas.get("pisos", []))
     if all("n" in z for z in pisos):
@@ -231,7 +257,7 @@ def contornos_de_zonas(cuadro, zonas, metodo="grabcut"):
     gris = _gris(cuadro)
     return [
         {"zona_id": zona_id, "tipo": tipo, "piso": piso, **contorno_de_zona(gris, zona, metodo)}
-        for zona_id, tipo, piso, zona in _lista_de_zonas(zonas)
+        for zona_id, tipo, piso, zona in lista_de_zonas(zonas)
     ]
 
 
@@ -367,7 +393,7 @@ def frecuencia_desde_series(pisos_x, referencias_x, tiempos, banda=config.BANDA_
 
 def frecuencia_por_borde(cuadros, tiempos, zonas, banda=config.BANDA_HZ):
     """La frecuencia que saldría usando solo el borde de la máscara de cada zona."""
-    lista = _lista_de_zonas(zonas)
+    lista = lista_de_zonas(zonas)
     pisos = [serie_del_borde(cuadros, z) for _, tipo, _, z in lista if tipo == "piso"]
     referencias = [serie_del_borde(cuadros, z) for _, tipo, _, z in lista if tipo == "referencia"]
     return frecuencia_desde_series(pisos, referencias, tiempos, banda)
