@@ -1,8 +1,8 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797167207
-AVAILABLE: PU-038 PU-042 
+Updated: 1797167218
+AVAILABLE: PU-038 PU-043 PU-042 
 CLAIMED: -
 BLOCKED: -
 REVIEW: PU-028 PU-031 PU-041 
@@ -16,11 +16,11 @@ PU-041 | REVIEW | joahan-jetson | until 1797172490
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797158099 | PU-040 | El grabador corre con el python3 del sistema (OpenCV de JetPack con GStreamer) y la medicion entra a pulso por --archivo. No toca pulso/. | Why: pulso/captu
 - 1797159582 | PU-033 | El aviso de tamizaje del primer pantallazo es el del armazon; el heroe no lo repite (59 palabras) | Why: Tope de 60 palabras y regla de que ninguna vista qu
 - 1797162393 | deadline queue-lock/hack.vp9W9x-joahan-3-PU-033/1797161984 | HUMAN | Lock lease expired; revalidate before merging
 - 1797167193 | allow | joahan | freeze exception: PU-031 PU-041 | Why: trabajo en curso despues del freeze
 - 1797167207 | plan | joahan/joahan | tasks added: PU-043 | Why: backlog without PR (Plan-Channel: claims)
+- 1797167218 | allow | joahan | freeze exception: PU-043 | Why: la marca es FrecuencIA
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
