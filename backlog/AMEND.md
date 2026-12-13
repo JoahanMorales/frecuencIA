@@ -31,3 +31,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** sin_mesa_el_panel_dice_no_disponible, iniciar_manda_intensidad_y_duracion, parar_esta_a_la_vista_mientras_tiembla, el_nivel_no_se_llama_richter
 - **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/mesa`
 - **Next step:** dibuja el panel con un doble del estado de la mesa antes de conectar la API
+## PU-035 · El motor dice si la cámara vibró y decide: compensar, dejar igual o anular
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 90 min
+- **Rubric / Spec:** C1, C3 · `IDEA.md` §5 (compensación de cámara)
+- **Depends on:** PU-029
+- **Paths:** pulso/veredicto.py, pulso/medir.py, pulso/config.py, pulso/tests/test_veredicto.py, app/schemas/medicion.py, app/fixtures/, docs/CONTRATO.md, app/tests/test_veredicto_contrato.py, pulso/tests/test_nodo.py
+- **Reads:** pulso/compensacion.py, pulso/seguimiento.py, pulso/espectro.py
+- **Freeze-Allowed:** yes
+- **Acceptance:** `medir()` añade a cada medición un bloque `camara` con: `movimiento_px` (RMS del movimiento de las zonas de referencia, horizontal), `rotacion_grados` (pico), `residuo_px` (lo que queda en las referencias tras compensar), `f_camara_hz` (pico del movimiento de la cámara o `null`), `decision` y `explicacion` en español., `decision` es una de tres, con umbrales con nombre en `pulso/config.py`: `quieta` (el movimiento de las referencias está por debajo del ruido: no se corrige nada), `compensada` (la cámara se movió y el residuo tras compensar es pequeño: se resta su movimiento) o `anulada` (el residuo tras compensar es grande, o la frecuencia de la cámara cae dentro de la banda de búsqueda de la torre y no se puede separar: la medición se rechaza con ese motivo)., Solo vibró la zona observada: con cámara quieta y torre vibrando, `decision` es `quieta` y la frecuencia sale con error ≤ 0.05 Hz., Vibraron las dos: con cámara a 1.3 Hz y torre a 4.2 Hz, `decision` es `compensada` y la frecuencia sale con error ≤ 0.05 Hz., No se puede separar: con la cámara vibrando a menos de 0.3 Hz de la frecuencia de la torre y amplitud comparable, `decision` es `anulada`, `aceptada` es `false` y el motivo lo dice en una frase que un operador entiende. Nunca se entrega una frecuencia en ese caso., Solo vibró la cámara (torre quieta): no se acepta ninguna medición en 200 series., `pulso/tests/test_nodo.py` guarda una copia fija de los campos del contrato: se le añade `camara` a esa lista (único cambio permitido en esa prueba, autorizado por el humano)., El contrato (`docs/CONTRATO.md`, esquema y fixtures) gana el bloque `camara`; es opcional al leer mediciones antiguas, que siguen siendo válidas. Las pruebas existentes no cambian sus aserciones.
+- **Tests:** camara_quieta_no_corrige_nada, camara_y_torre_vibran_se_compensa, camara_en_la_banda_de_la_torre_se_anula, solo_vibra_la_camara_no_se_acepta, medicion_antigua_sin_bloque_camara_sigue_valida
+- **Verify:** `uv run pytest -q pulso/tests/ app/tests/test_veredicto_contrato.py`
+- **Next step:** escribe `camara_en_la_banda_de_la_torre_se_anula` con el video sintético y mira qué devuelve hoy `medir()`
