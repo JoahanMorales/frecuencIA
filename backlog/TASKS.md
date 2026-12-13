@@ -181,3 +181,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Tests:** sin_mesa_el_panel_dice_no_disponible, iniciar_manda_intensidad_y_duracion, parar_esta_a_la_vista_mientras_tiembla, el_nivel_no_se_llama_richter
 - **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/mesa src/features/mapa`
 - **Next step:** dibuja el panel con un doble del estado de la mesa antes de conectar la API
+## PU-043 · El producto se llama FrecuencIA en toda la app y los documentos
+
+- **Type:** chore
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C2 · decisión del humano del 13 dic: la marca es «FrecuencIA»
+- **Depends on:** PU-035
+- **Paths:** IDEA.md, README.md, ARRANQUE.md, app/main.py, app/fixtures/informe.json, app/schemas/__init__.py, app/schemas/informe.py, app/services/redaccion.py, docs/CONTRATO.md, docs/HECHOS.md, docs/demo/GUION.md, docs/demo/OBJECIONES.md, docs/demo/PROPUESTA.md, docs/demo/RUNBOOK.md, pulso/__init__.py, scripts/demo.py, web/DESIGN.md, web/index.html, web/src/App.tsx, web/src/lib/datos/cliente.ts, web/src/lib/datos/dobles.ts, web/src/lib/ui/armazon.tsx, web/src/lib/ui/index.ts
+- **Freeze-Allowed:** yes
+- **Acceptance:** Es una sola tarea con muchos archivos porque es un reemplazo mecánico de una cadena: partirla dejaría el nombre mezclado entre pantallas., Todo texto visible o documental que dice «Pulso Urbano» pasa a decir «FrecuencIA», escrito exactamente así (F mayúscula, «IA» en mayúsculas, una sola i). Incluye el título de la pestaña, la marca del armazón, los mensajes de error del cliente, el informe y su plantilla de redacción, el guion, las objeciones, la propuesta, el runbook, el README y el IDEA., Se conservan: el lema «Le tomamos el pulso a los edificios», la acción «Tomar pulso», el paquete de Python `pulso/` y sus nombres de módulos, las rutas de la API y los nombres de variables y archivos (por ejemplo `pulso.sqlite3`). No se renombra ningún identificador de código., No se tocan `.uak/design/` (registro de las rondas), `web/src/features/landing/` ni `web/src/features/medicion/` (tienen tarea en curso, que usa ya el nombre nuevo)., Hoy ninguna prueba compara el nombre como texto. Si alguna falla por el cambio, no se edita: se reporta con `uak msg human`., Al terminar, `git grep -i "pulso urbano"` fuera de las tres carpetas excluidas no devuelve nada.
+- **Verify:** `uv run pytest -q && npm --prefix web run build && npx --prefix web vitest run --root web && ! git grep -qi "pulso urbano" -- . ':!.uak' ':!web/src/features/landing' ':!web/src/features/medicion'`
+- **Next step:** corre `git grep -n -i "pulso urbano"` y clasifica cada aparición: texto visible, documento o prueba
