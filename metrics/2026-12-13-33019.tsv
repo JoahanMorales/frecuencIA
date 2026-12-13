@@ -2,6 +2,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797133398	status	-	0	-	30738	-	other
 1797133425	status	PU-032	0	-	17188	devmoraless-devin	other
 1797133428	status	PU-031	0	-	2529	devmoraless-devin	other
@@ -14,3 +15,5 @@
 1797137511	decision	PU-032	3	not-owner	23990	devmoraless-devin	devin
 1797137534	msg	-	0	-	14801	devmoraless-devin	devin
 1797138352	msg	-	0	-	42721	devmoraless-devin	devin
+1797139083	msg	-	0	-	26230	devmoraless-devin	devin
+1797139192	msg	-	0	-	13267	devmoraless-devin	devin
