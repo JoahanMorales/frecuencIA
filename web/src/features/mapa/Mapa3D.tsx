@@ -34,6 +34,7 @@ export function Mapa3D({
 }) {
   const caja = useRef<HTMLDivElement>(null);
   const [listo, setListo] = useState<{ gl: MapLibre; mapa: Mapa } | null>(null);
+  const entro = useRef(false);
 
   useEffect(() => {
     let vivo = true;
@@ -129,7 +130,16 @@ export function Mapa3D({
     if (!listo || !tramo) return;
     const [oeste, sur, este, norte] = tramo.split(",").map(Number);
     if (este - oeste < TRAMO_CERCANO && norte - sur < TRAMO_CERCANO) {
-      listo.mapa.jumpTo({ center: [(oeste + este) / 2, (sur + norte) / 2], ...CAMARA });
+      const centro = [(oeste + este) / 2, (sur + norte) / 2];
+      const quieto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? true;
+      if (!entro.current && !quieto && listo.mapa.easeTo) {
+        // Entrada: la cámara baja desde lejos hasta la vista de calle, una sola vez.
+        listo.mapa.jumpTo({ center: centro, zoom: CAMARA.zoom - 1.6, pitch: 20, bearing: CAMARA.bearing - 50 });
+        listo.mapa.easeTo({ center: centro, ...CAMARA, duration: 3200 });
+      } else {
+        listo.mapa.jumpTo({ center: centro, ...CAMARA });
+      }
+      entro.current = true;
     } else {
       listo.mapa.fitBounds([[oeste, sur], [este, norte]], { padding: 48, pitch: 45, bearing: CAMARA.bearing, animate: false });
     }
@@ -167,7 +177,7 @@ export function Mapa3D({
       role="region"
       aria-label="Mapa 3D de la Ciudad de México con los edificios a su altura"
       aria-busy={listo === null}
-      style={{ height: "100%", width: "100%" }}
+      style={{ height: "100%", width: "100%", background: "var(--text)" }}
     />
   );
 }
