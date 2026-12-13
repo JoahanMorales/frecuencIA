@@ -14,7 +14,7 @@ export const ESPERA_CARGA_MS = 10_000;
 
 export const ZOCALO: [number, number] = [-99.1332, 19.4326];
 // Vista de barrio: se leen las manzanas y las alturas a la vez, con el horizonte fuera del cuadro.
-export const CAMARA = { zoom: 15.9, pitch: 56, bearing: -24 } as const;
+export const CAMARA = { zoom: 16.2, pitch: 52, bearing: -24 } as const;
 export const RUTA_EDIFICIOS = "/mapa/edificios-centro.json";
 export const ATRIBUCION_3D =
   "Alturas estimadas: Open Buildings 2.5D Temporal 2023, Google Research (CC BY 4.0) · Huellas: Overture Maps (ODbL, CC BY 4.0)";
@@ -179,24 +179,28 @@ const GROSOR_TECHO_M = 0.8;
 // Con toda la ciudad en cuadro los edificios serían ruido de pixeles: se dibujan desde la vista de colonia.
 const ZOOM_EDIFICIOS = 13.2;
 // Colores del terreno: no son tokens de la app porque solo existen dentro del mapa.
-const SUELO = "#f8f4ec"; // design-lint: ok
-const MURO = "#cfae78"; // design-lint: ok
-const HUELLA_LEJANA = "#ece2d0"; // design-lint: ok
-const CALLE = "#ffffff"; // design-lint: ok
-const BORDE_CALLE = "#e3d9c6"; // design-lint: ok
-const SOMBRA = "#dccdb1"; // design-lint: ok // design-lint: ok
-const VEGETACION = "#b9d98a"; // design-lint: ok
-const AGUA = "#9bd3f2"; // design-lint: ok
+const SUELO = "#e8ddc9"; // design-lint: ok
+const MURO_BAJO = "#e6d3ad"; // design-lint: ok
+const MURO = "#d2b27c"; // design-lint: ok
+const MURO_ALTO = "#b88f55"; // design-lint: ok
+const HUELLA_LEJANA = "#dfd2ba"; // design-lint: ok
+const CALLE = "#f1e9da"; // design-lint: ok
+const VEGETACION = "#bcd696"; // design-lint: ok
+const AGUA = "#b5dcef"; // design-lint: ok
+const BRUMA = "#efe6d6";
+const SOMBRA = "#d9ccb3"; // design-lint: ok // design-lint: ok
 const anchoCalle = (k: number) => ["interpolate", ["exponential", 1.6], ["zoom"], 11, 0.5 * k, 14, 2.5 * k, 16, 9 * k, 18, 26 * k];
 
-/** Estilo de MapLibre: suelo claro, muros dorados con caras en sombra, techos blancos, parques y agua. */
+/** Estilo de MapLibre: una maqueta clara de la ciudad, con muros dorados suaves, techos blancos y bruma al fondo. */
 export function estiloCiudad(p: Paleta) {
   const teselas = (capa: string) => ({ source: "ciudad", "source-layer": capa });
   const calles = { type: "line", ...teselas("transportation"), filter: ["!=", ["get", "class"], "rail"], layout: { "line-cap": "round", "line-join": "round" } };
   return {
     version: 8,
-    // La luz viene de un lado: cada edificio tiene caras claras y caras en sombra, y el volumen se lee de lejos.
-    light: { anchor: "map", position: [1.5, 215, 40], intensity: 0.42 },
+    // Luz suave y de lado: las caras se distinguen sin que ninguna quede oscura.
+    light: { anchor: "map", position: [1.5, 215, 55], intensity: 0.22 },
+    // Bruma hacia el fondo: los edificios lejanos se funden con el suelo en vez de volverse ruido.
+    sky: { "sky-color": BRUMA, "horizon-color": BRUMA, "fog-color": BRUMA, "fog-ground-blend": 0.45, "horizon-fog-blend": 0.9, "sky-horizon-blend": 1, "atmosphere-blend": 0 },
     sources: {
       ciudad: { type: "vector", url: TESELAS_VECTORIALES },
       edificios: { type: "geojson", data: SIN_EDIFICIOS, tolerance: 0.2 },
@@ -207,19 +211,18 @@ export function estiloCiudad(p: Paleta) {
       // La capa `park` de las teselas son zonas protegidas (todo el Centro Histórico es una): no se pinta.
       { id: "canchas", type: "fill", ...teselas("landuse"), filter: ["in", ["get", "class"], ["literal", ["pitch", "stadium", "cemetery"]]], paint: { "fill-color": VEGETACION } },
       { id: "agua", type: "fill", ...teselas("water"), paint: { "fill-color": AGUA } },
-      { id: "calles-borde", ...calles, minzoom: 13, paint: { "line-color": BORDE_CALLE, "line-width": anchoCalle(1) } },
-      { id: "calles", ...calles, paint: { "line-color": CALLE, "line-width": anchoCalle(0.82) } },
+      { id: "calles", ...calles, paint: { "line-color": CALLE, "line-width": anchoCalle(1) } },
       // Fuera de la zona con alturas medidas la ciudad sigue, pero plana: sin altura no se levanta nada.
       { id: "huellas", type: "fill", ...teselas("building"), minzoom: ZOOM_EDIFICIOS, paint: { "fill-color": HUELLA_LEJANA } },
-      // Sombra arrojada sencilla: la huella corrida hacia el lado contrario a la luz.
+      // Sombra de contacto: la huella apenas corrida y casi del color del suelo. Asienta el edificio sin manchar.
       {
         id: "sombras",
         type: "fill",
         source: "edificios",
-        minzoom: 14,
+        minzoom: 14.5,
         paint: {
           "fill-color": SOMBRA,
-          "fill-translate": ["interpolate", ["exponential", 2], ["zoom"], 14, ["literal", [1.5, -1]], 16, ["literal", [6, -4]], 18, ["literal", [24, -16]]],
+          "fill-translate": ["interpolate", ["exponential", 2], ["zoom"], 14.5, ["literal", [1, -0.7]], 16, ["literal", [3, -2]], 18, ["literal", [12, -8]]],
           "fill-translate-anchor": "map",
         },
       },
@@ -229,9 +232,10 @@ export function estiloCiudad(p: Paleta) {
         source: "edificios",
         minzoom: ZOOM_EDIFICIOS,
         paint: {
-          "fill-extrusion-color": ["interpolate", ["linear"], ALTURA, 0, MURO, 80, MURO, 400, p.marca],
+          "fill-extrusion-color": ["interpolate", ["linear"], ALTURA, 0, MURO_BAJO, 25, MURO, 90, MURO_ALTO, 400, p.marca],
           "fill-extrusion-height": ALTURA,
-          "fill-extrusion-vertical-gradient": false,
+          // El degradado vertical oscurece apenas la base: asienta cada edificio sin dibujarle una sombra.
+          "fill-extrusion-vertical-gradient": true,
         },
       },
       {
