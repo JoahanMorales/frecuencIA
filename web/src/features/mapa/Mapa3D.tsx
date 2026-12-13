@@ -55,7 +55,6 @@ export function Mapa3D({
           canvasContextAttributes: { antialias: true },
           attributionControl: false,
         });
-        mapa.addControl(new gl.NavigationControl({ visualizePitch: true }), "top-left");
         mapa.addControl(
           new gl.AttributionControl({
             // La atribución completa ocupa tres renglones sobre el mapa: queda plegada tras su botón.

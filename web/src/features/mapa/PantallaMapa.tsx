@@ -93,7 +93,7 @@ export default function PantallaMapa({
       ? `${evento.datos.nombre} · registrado a las ${hora(evento.datos.iniciado_en)} · la lista se reordena con cada medición`
       : "Sin sismo registrado · los edificios muestran su último estado medido";
 
-  // En pantalla ancha la leyenda y la atribución flotan sobre el mapa; en angosta van debajo para no tapar marcadores.
+  // El mapa va limpio: la leyenda vive en el panel. Solo la atribución flota (en pantalla angosta va debajo).
   const flotante = { background: "var(--surface)", border: "1px solid var(--line)", zIndex: 500 } as const;
   const heroe = (
     <div
@@ -108,12 +108,6 @@ export default function PantallaMapa({
         ) : (
           <MapaContorno geo={geo} marcadores={marcadores} alAbrir={alAbrir} />
         )}
-      </div>
-      <div
-        className={`m-2 rounded-md px-3 py-2 lg:absolute lg:top-3 lg:m-0 lg:w-fit ${teselas === "osm" ? "lg:left-14" : "lg:left-3"}`}
-        style={flotante}
-      >
-        <Leyenda conteos={conteos} textos={eventoId ? { gris: "Gris: sin línea base o sin medir" } : undefined} tam="sm" />
       </div>
       {teselas !== "osm" && (
         <p
@@ -190,7 +184,7 @@ export default function PantallaMapa({
         heroe={heroe}
         panel={
           eventoId ? (
-            <PanelEvento prioridad={prioridad} simulados={simulados} />
+            <PanelEvento prioridad={prioridad} simulados={simulados} conteos={conteos} />
           ) : (
             <PanelSinEvento conteos={conteos} />
           )
@@ -223,7 +217,15 @@ function PanelSinEvento({ conteos }: { conteos: Record<ColorEstado, number> }) {
   );
 }
 
-function PanelEvento({ prioridad, simulados }: { prioridad: ReturnType<typeof usePrioridad>; simulados: Set<string> }) {
+function PanelEvento({
+  prioridad,
+  simulados,
+  conteos,
+}: {
+  prioridad: ReturnType<typeof usePrioridad>;
+  simulados: Set<string>;
+  conteos: Record<ColorEstado, number>;
+}) {
   const orden = prioridad.estado === "datos" ? prioridad.datos.orden : [];
   const sinMedir = prioridad.estado === "datos" ? prioridad.datos.sin_medir : [];
   return (
@@ -291,6 +293,9 @@ function PanelEvento({ prioridad, simulados }: { prioridad: ReturnType<typeof us
             ))}
           </ul>
         )}
+      </Superficie>
+      <Superficie tam="sm" aria-label="Edificios por estado">
+        <Leyenda conteos={conteos} textos={{ gris: "Gris: sin línea base o sin medir" }} tam="sm" />
       </Superficie>
     </>
   );
