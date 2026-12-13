@@ -1,9 +1,9 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797154292
-AVAILABLE: PU-038 PU-040 PU-042 
-CLAIMED: PU-033 PU-035 PU-037 
+Updated: 1797154365
+AVAILABLE: PU-038 PU-042 
+CLAIMED: PU-033 PU-035 PU-037 PU-040 
 BLOCKED: -
 REVIEW: PU-028 PU-031 PU-032 PU-034 PU-036 PU-039 PU-041 
 INTEGRATED: (29; last 12) ... PU-018 PU-019 PU-020 PU-021 PU-022 PU-023 PU-024 PU-025 PU-026 PU-027 PU-029 PU-030 
@@ -19,6 +19,7 @@ PU-035 | CLAIMED | joahan-1 | until 1797156133
 PU-036 | REVIEW | joahan-2 | until 1797168366
 PU-037 | CLAIMED | joahan-5 | until 1797156115
 PU-039 | REVIEW | joahan-7 | until 1797168315
+PU-040 | CLAIMED | joahan-jetson | until 1797157065
 PU-041 | REVIEW | joahan-jetson | until 1797168668
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
