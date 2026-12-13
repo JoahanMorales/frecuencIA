@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797154856
+Updated: 1797154861
 AVAILABLE: PU-038 
 CLAIMED: PU-033 PU-037 PU-042 
 BLOCKED: PU-035 
@@ -21,11 +21,11 @@ PU-042 | CLAIMED | joahan-jetson | until 1797157345
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797154041 | plan | joahan/joahan | tasks added: PU-040 PU-041 PU-042 | Why: backlog without PR (Plan-Channel: claims)
 - 1797154601 | PU-037 | esquemas en app/services/formas.py (app/schemas tiene dueño); foto solo desde loopback y solo maquetas; almacen en datos/formas/<id>.json | Why: no tocar C
 - 1797154609 | plan --amend | joahan/joahan | amended: PU-042 Paths: web/src/features/mesa/, web/src/features/mapa/PantallaMapa.tsx → web/src/features/mesa/; Verify changed; | Wh
 - 1797154744 | PU-035 | no tocar pulso/tests/test_nodo.py; BLOCKED hasta que un humano añada camara a CAMPOS_DEL_CONTRATO | Why: prueba existente fuera de Paths
 - 1797154856 | plan --amend | joahan/joahan | amended: PU-035 Paths: pulso/veredicto.py, pulso/medir.py, pulso/config.py, pulso/tests/test_veredicto.py, app/schemas/medicion.py, ap
+- 1797154861 | allow | joahan | test change: PU-035 | Why: la lista de campos del contrato gana camara
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
