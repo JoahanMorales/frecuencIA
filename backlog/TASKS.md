@@ -49,3 +49,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Landing nueva: rondas de diseño con semilla y reconstrucción del landing
 - **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint`
+
+## PU-034 · Rediseño de toda la app: tipografía, tamaños y componentes sobre la dirección nueva (follow-up of PU-009)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** PU-009
+- **Follow-up of:** PU-009
+- **Paths:** web/DESIGN.md, web/src/index.css, web/src/lib/ui/, web/src/App.tsx, web/public/design-lock/screens/, web/public/fuentes/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Rediseño de toda la app: tipografía, tamaños y componentes sobre la dirección nueva
+- **Verify:** `test -s web/DESIGN.md && ls web/public/design-lock/screens/*-1280.png && bash .uak/bin/uak lint && npm --prefix web run build`
