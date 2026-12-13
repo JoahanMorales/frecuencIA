@@ -57,3 +57,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797167193 | allow | joahan | freeze exception: PU-031 PU-041 | Why: trabajo en curso despues del freeze
 - 1797167207 | plan | joahan/joahan | tasks added: PU-043 | Why: backlog without PR (Plan-Channel: claims)
 - 1797167218 | allow | joahan | freeze exception: PU-043 | Why: la marca es FrecuencIA
+- 1797179726 | deadline lease/PU-038/1797170219 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.

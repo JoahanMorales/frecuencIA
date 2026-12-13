@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797169305
+Updated: 1797179726
 AVAILABLE: PU-042 
 CLAIMED: PU-038 
 BLOCKED: -
@@ -11,16 +11,16 @@ CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 PU-028 | REVIEW | cris-devin | until 1797108307
-PU-038 | CLAIMED | joahan-1 | until 1797170219
+PU-038 | CLAIMED | joahan-1 | until 1797170219 (EXPIRED: release --expired --read-summary TOKEN)
 PU-041 | REVIEW | joahan-jetson | until 1797172490
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797159582 | PU-033 | El aviso de tamizaje del primer pantallazo es el del armazon; el heroe no lo repite (59 palabras) | Why: Tope de 60 palabras y regla de que ninguna vista qu
 - 1797162393 | deadline queue-lock/hack.vp9W9x-joahan-3-PU-033/1797161984 | HUMAN | Lock lease expired; revalidate before merging
 - 1797167193 | allow | joahan | freeze exception: PU-031 PU-041 | Why: trabajo en curso despues del freeze
 - 1797167207 | plan | joahan/joahan | tasks added: PU-043 | Why: backlog without PR (Plan-Channel: claims)
 - 1797167218 | allow | joahan | freeze exception: PU-043 | Why: la marca es FrecuencIA
+- 1797179726 | deadline lease/PU-038/1797170219 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
