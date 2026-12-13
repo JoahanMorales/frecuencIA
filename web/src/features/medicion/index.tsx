@@ -173,7 +173,7 @@ const Medicion: (props: { params: Record<string, string> }) => ReactNode = () =>
   const estadoNodo = nodo.datos;
   const insigniaFuente =
     estadoNodo.fuente === "archivo" ? (
-      <InsigniaDato texto={estadoNodo.grabada_en ? `Video grabado el ${fecha(estadoNodo.grabada_en)}` : "Video grabado"} />
+      <InsigniaDato tam="md" texto={estadoNodo.grabada_en ? `Video grabado el ${fecha(estadoNodo.grabada_en)}` : "Video grabado"} />
     ) : undefined;
 
   if (!estadoNodo.camara_disponible && estadoNodo.fuente === "camara") {
@@ -203,7 +203,7 @@ const Medicion: (props: { params: Record<string, string> }) => ReactNode = () =>
         <PageHeader
           titulo="Tomar pulso"
           subtitulo={`${nombreEdificio(resultado.edificio_id)} · ${origenDe(resultado)}${sismo}`}
-          insignia={resultado.demo_data ? <InsigniaDato texto="Dato sintético" /> : insigniaFuente}
+          insignia={resultado.demo_data ? <InsigniaDato tam="md" texto="Dato sintético" /> : insigniaFuente}
         />
         <PasoResultado
           medicion={resultado}
