@@ -80,7 +80,199 @@ Un ejemplo válido de cada una está en `app/fixtures/` (solo para pruebas).
 | `f0_cruda_hz` | número > 0 o `null` | Pico de la señal sin compensar la cámara |
 | `por_piso[]` | lista | `{piso, f_hz, amplitud_px}`; `piso` ≥ 1, los otros dos pueden ser `null` |
 | `espectro` | objeto o `null` | `{frecuencias_hz[], cruda[], compensada[]}`, las tres listas del mismo largo |
+| `camara` | objeto o `null` | Veredicto de la cámara (ver **Camara**). `null` si la medición es anterior a este bloque o se rechazó antes de compensar |
 | `evento_id` | cadena o `null` | **Lo asigna el servidor:** el evento abierto al recibirla. Si el cliente lo envía, se ignora |
+
+### Camara
+
+El bloque `camara` de una Medicion: cuánto se movió la cámara durante la medición y qué decidió el motor (`pulso/veredicto.py`). Lo calcula cualquier nodo que mida (la laptop hoy, la Jetson después) y viaja dentro de `POST /api/mediciones`. Es opcional al leer: una medición guardada antes de este bloque no lo trae, sigue siendo válida y se sirve con `camara: null`. También es `null` cuando la medición se rechazó antes de poder compensar (pocos cuadros, menos de 25 cuadros por segundo, huecos, puntos perdidos o menos de tres referencias útiles): no medido, no «quieta».
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `movimiento_px` | número ≥ 0 | RMS del movimiento horizontal de las zonas de referencia durante toda la ventana |
+| `rotacion_grados` | número ≥ 0 | Pico del giro de la cámara respecto al primer cuadro |
+| `residuo_px` | número ≥ 0 | Lo que queda en las referencias tras compensar (mediana por cuadro del residuo del ajuste) |
+| `f_camara_hz` | número > 0 o `null` | Pico del movimiento de la cámara dentro de la banda de 0.5 a 12 Hz; `null` si la cámara está quieta o no hay un pico |
+| `decision` | enumeración | `quieta` · `compensada` · `anulada` |
+| `explicacion` | cadena | Una o dos frases en español para el operador, con las cifras medidas |
+
+Qué hace el motor con cada decisión:
+
+| `decision` | Cuándo | Qué se hace | `aceptada` |
+|---|---|---|---|
+| `quieta` | `movimiento_px` < 0.02 y `rotacion_grados` < 0.03: las referencias se movieron menos que el ruido del seguimiento | Nada: la frecuencia sale de los pisos tal cual, sin restar el ajuste de las referencias | La decide el resto de la medición |
+| `compensada` | La cámara se movió, `residuo_px` ≤ 0.5 y su movimiento no cae sobre la torre | Se resta el movimiento de la cámara a cada piso y después piso contra piso | La decide el resto de la medición |
+| `anulada` | `residuo_px` > 0.5, **o** la cámara se mueve con amplitud comparable dentro de la banda de la torre | La medición se rechaza: `aceptada: false`, `f0_hz`, `incertidumbre_hz` y cada `por_piso[].f_hz` van en `null`, y `motivo_rechazo` lo dice | Siempre `false` |
+
+«Dentro de la banda de la torre» es la frecuencia de la torre más o menos la resolución del tramo analizado (frecuencia ÷ ciclos útiles por golpe; con la torre sintética, ± 0.6 Hz), y nunca menos de ± 0.3 Hz. «Amplitud comparable» compara, en el último piso y dentro de esa banda, el movimiento que metió la cámara (señal cruda menos compensada) con el de la torre que queda tras compensar (RMS de toda la ventana): se anula si la razón es 0.3 o más. Como la torre solo suena un rato después de cada golpe y la cámara vibra todo el tiempo, una razón de 0.3 corresponde a una cámara de unos 0.12 px contra golpes de 1.5 px: lo que mide la torre al final del tramo que se analiza (10 % del pico). En `anulada` el servidor responde 422 a una medición que llegue aceptada o con `f0_hz`. `espectro` y `f0_cruda_hz` sí se entregan, para poder dibujar por qué se anuló.
+
+Los umbrales viven en `pulso/config.py` (`CAMARA_QUIETA_PX`, `CAMARA_QUIETA_GRADOS`, `RESIDUO_MAXIMO_PX`, `SEPARACION_MINIMA_CAMARA_HZ`, `RAZON_CAMARA_COMPARABLE`). Son **umbrales de demostración**: salen de las mediciones de abajo, hechas con el video sintético (`origen: sintetico`), y no están calibrados con video real.
+
+| Caso sintético (torre a 4.2 Hz, golpes de 1.5 px) | `movimiento_px` | `rotacion_grados` | `residuo_px` | Razón cámara/torre en la banda | `decision` | Frecuencia entregada |
+|---|---|---|---|---|---|---|
+| Cámara fija, 31 videos (10 con el doble de ruido de sensor) | 0.0012 a 0.0053 | 0.0020 a 0.0089 | 0.019 a 0.048 | 0.001 | `quieta` | 4.199 a 4.202 Hz |
+| Cámara senoidal a 1.3 Hz, 4 px y 0.3 grados, 3 videos | 2.74 a 2.76 | 0.42 | 0.026 a 0.045 | 0.003 | `compensada` | 4.200 a 4.204 Hz |
+| Cámara aleatoria lenta (0.1 a 1.5 Hz), 3 videos | 1.01 a 1.30 | 0.30 | 0.029 a 0.039 | 0.003 | `compensada` | 4.199 a 4.203 Hz |
+| Cámara de 1.5 px a 2.2, 2.7 y 3.2 Hz (a 1 Hz o más por debajo) | 0.99 | 0.42 | 0.029 | 0.002 a 0.003 | `compensada` | 4.194 a 4.201 Hz |
+| Cámara de 1.5 px a 5.2, 5.7 y 6.2 Hz (a 1 Hz o más por encima) | 0.99 | 0.42 | 0.029 | 0.015 a 0.028 | `compensada` | 4.200 a 4.202 Hz |
+| Cámara de 1.5 px a 3.6, 3.95, 4.2, 4.45 y 4.8 Hz (a 0.6 Hz o menos) | 0.99 | 0.42 | 0.029 | 2.1 a 4.8 | `anulada` | ninguna |
+| Cámara a 4.0 Hz sin giro, de 0.1 px | 0.069 | 0.002 | 0.022 | 0.25 | `compensada` | 4.202 Hz |
+| Cámara a 4.0 Hz sin giro, de 0.25, 0.5, 1 y 4 px | 0.17 a 2.83 | 0.002 a 0.003 | 0.024 a 0.027 | 0.63 a 10.2 | `anulada` | ninguna |
+| Solo la cámara, torre sin golpear, a 1.3 Hz y a 4.0 Hz | 2.75 | 0.42 | 0.034 | a 1.3 Hz la cámara no llega al ruido en esa banda; 1958 a 4.0 Hz | `compensada` (1.3 Hz) y `anulada` (4.0 Hz) | ninguna: rechazadas las dos |
+
+Lo que estas mediciones **no** demuestran: en el video sintético la compensación es casi perfecta (con la torre quieta queda alrededor de 0.2 % o menos del movimiento de la cámara), así que aun con la cámara encima de la torre la frecuencia calculada salió entre 4.195 y 4.202 Hz. La regla de `anulada` no nace de un error medido en la simulación: es una regla conservadora, porque con video real (paralaje, obturador rodante, referencias que también tiemblan) nadie ha medido cuánto movimiento de la cámara se cuela, y si se cuela justo en la frecuencia de la torre no hay forma de distinguirlo. Tampoco se probaron movimientos de cámara menores de 0.03 px: el generador de video no los produce con precisión.
+
+Ejemplo con la cámara quieta (el espectro va recortado a seis puntos):
+
+<!-- esquema: Medicion -->
+```json
+{
+  "edificio_id": "edi-prueba-a",
+  "tomada_en": "2026-12-12T08:20:00Z",
+  "origen": "sintetico",
+  "demo_data": true,
+  "fps_real": 29.45,
+  "jitter_ms": 6.49,
+  "duracion_s": 19.96,
+  "golpes_validos": 5,
+  "f0_hz": 4.199,
+  "incertidumbre_hz": 0.02,
+  "calidad": 0.979,
+  "aceptada": true,
+  "motivo_rechazo": null,
+  "f0_cruda_hz": 4.286,
+  "por_piso": [
+    {
+      "piso": 1,
+      "f_hz": 4.201,
+      "amplitud_px": 0.669
+    },
+    {
+      "piso": 2,
+      "f_hz": 4.198,
+      "amplitud_px": 0.484
+    },
+    {
+      "piso": 3,
+      "f_hz": 4.2,
+      "amplitud_px": 0.191
+    }
+  ],
+  "espectro": {
+    "frecuencias_hz": [
+      0.5205,
+      1.2383,
+      3.4846,
+      3.9796,
+      4.248,
+      11.9771
+    ],
+    "cruda": [
+      0.0065,
+      0.0004,
+      0.0507,
+      0.6399,
+      0.8798,
+      0.0003
+    ],
+    "compensada": [
+      0.0065,
+      0.0004,
+      0.0506,
+      0.6387,
+      0.8801,
+      0.0003
+    ]
+  },
+  "camara": {
+    "movimiento_px": 0.0034,
+    "rotacion_grados": 0.002,
+    "residuo_px": 0.0207,
+    "f_camara_hz": null,
+    "decision": "quieta",
+    "explicacion": "La cámara no se movió: las referencias se movieron 0.003 px, por debajo del ruido del seguimiento (0.02 px). No se corrigió nada."
+  },
+  "id": "med-camara-quieta",
+  "evento_id": null
+}
+```
+
+Ejemplo anulado (cámara a 4.0 Hz y torre a 4.2 Hz, las dos de 1.5 px):
+
+<!-- esquema: Medicion -->
+```json
+{
+  "edificio_id": "edi-prueba-a",
+  "tomada_en": "2026-12-12T08:25:00Z",
+  "origen": "sintetico",
+  "demo_data": true,
+  "fps_real": 29.55,
+  "jitter_ms": 5.88,
+  "duracion_s": 19.97,
+  "golpes_validos": 5,
+  "f0_hz": null,
+  "incertidumbre_hz": null,
+  "calidad": 0.0,
+  "aceptada": false,
+  "motivo_rechazo": "la cámara vibró a 4.0 Hz, casi a la misma frecuencia que la torre y con una amplitud comparable: no se puede saber cuál de las dos se midió. Fije la cámara (trípode o apoyo firme, sin tocar la mesa) y repita la medición",
+  "f0_cruda_hz": 4.0,
+  "por_piso": [
+    {
+      "piso": 1,
+      "f_hz": null,
+      "amplitud_px": 0.644
+    },
+    {
+      "piso": 2,
+      "f_hz": null,
+      "amplitud_px": 0.48
+    },
+    {
+      "piso": 3,
+      "f_hz": null,
+      "amplitud_px": 0.176
+    }
+  ],
+  "espectro": {
+    "frecuencias_hz": [
+      0.5222,
+      1.2405,
+      3.4871,
+      3.98,
+      4.2493,
+      11.9766
+    ],
+    "cruda": [
+      0.0001,
+      0.0,
+      0.0008,
+      1.0,
+      0.0152,
+      0.0
+    ],
+    "compensada": [
+      0.0067,
+      0.0004,
+      0.0443,
+      0.6811,
+      0.8792,
+      0.0006
+    ]
+  },
+  "camara": {
+    "movimiento_px": 0.9885,
+    "rotacion_grados": 0.417,
+    "residuo_px": 0.0288,
+    "f_camara_hz": 4.0,
+    "decision": "anulada",
+    "explicacion": "No se pudo separar el movimiento de la cámara del de la torre: la cámara vibró a 4.0 Hz, dentro de la banda de la torre, con 4.7 veces su amplitud. Medición anulada."
+  },
+  "id": "med-camara-anulada",
+  "evento_id": null
+}
+```
+
+El ejemplo de `compensada` es el de `POST /api/mediciones`.
 
 ### Zonas
 
@@ -321,6 +513,14 @@ El edificio con su historial de mediciones. 404 si no existe. En el ejemplo el e
           0.0104
         ]
       },
+      "camara": {
+        "movimiento_px": 2.7668,
+        "rotacion_grados": 0.4167,
+        "residuo_px": 0.0277,
+        "f_camara_hz": 1.3,
+        "decision": "compensada",
+        "explicacion": "La cámara se movió 2.77 px a 1.3 Hz y se corrigió: tras restar su movimiento quedan 0.03 px en las referencias."
+      },
       "id": "med-sana",
       "evento_id": null
     }
@@ -429,6 +629,14 @@ La envía un nodo (`python -m pulso.nodo`) o la guarda el nodo local. Cuerpo: `M
       0.91,
       0.0104
     ]
+  },
+  "camara": {
+    "movimiento_px": 2.7668,
+    "rotacion_grados": 0.4167,
+    "residuo_px": 0.0277,
+    "f_camara_hz": 1.3,
+    "decision": "compensada",
+    "explicacion": "La cámara se movió 2.77 px a 1.3 Hz y se corrigió: tras restar su movimiento quedan 0.03 px en las referencias."
   }
 }
 ```
@@ -491,6 +699,14 @@ Responde 201 con la Medicion guardada. El servidor asigna `id` y `evento_id` (el
       0.0402,
       0.0103
     ]
+  },
+  "camara": {
+    "movimiento_px": 2.7682,
+    "rotacion_grados": 0.4194,
+    "residuo_px": 0.0424,
+    "f_camara_hz": 1.3,
+    "decision": "compensada",
+    "explicacion": "La cámara se movió 2.77 px a 1.3 Hz y se corrigió: tras restar su movimiento quedan 0.04 px en las referencias."
   },
   "id": "med-danada",
   "evento_id": "evt-prueba"
@@ -555,6 +771,14 @@ Una medición rechazada también se guarda, con `aceptada: false` y su motivo; n
       0.082,
       0.01
     ]
+  },
+  "camara": {
+    "movimiento_px": 2.7547,
+    "rotacion_grados": 0.4206,
+    "residuo_px": 0.0484,
+    "f_camara_hz": 1.3,
+    "decision": "compensada",
+    "explicacion": "La cámara se movió 2.75 px a 1.3 Hz y se corrigió: tras restar su movimiento quedan 0.05 px en las referencias."
   },
   "id": "med-rechazada",
   "evento_id": "evt-prueba"
@@ -1007,6 +1231,14 @@ Una Medicion recién guardada, aceptada o rechazada. `data` es la Medicion compl
       0.91,
       0.0104
     ]
+  },
+  "camara": {
+    "movimiento_px": 2.7668,
+    "rotacion_grados": 0.4167,
+    "residuo_px": 0.0277,
+    "f_camara_hz": 1.3,
+    "decision": "compensada",
+    "explicacion": "La cámara se movió 2.77 px a 1.3 Hz y se corrigió: tras restar su movimiento quedan 0.03 px en las referencias."
   },
   "id": "med-sana",
   "evento_id": null
