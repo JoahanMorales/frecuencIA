@@ -43,24 +43,7 @@ export function ChipEstado({
 }) {
   const t = texto ?? TEXTO_ESTADO[color];
   return (
-    <span
-      className={`chip-estado chip-${color}`}
-      data-estado={color}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 6,
-        fontSize: tam === "sm" ? 14 : 16,
-        fontWeight: 600,
-        lineHeight: 1.2,
-        padding: tam === "sm" ? "3px 8px" : "5px 10px",
-        borderRadius: 999,
-        whiteSpace: "nowrap",
-        background: relleno ? `var(--estado-${color})` : "var(--surface)",
-        color: relleno ? `var(--estado-${color}-ink)` : "var(--text)",
-        border: `1.5px solid var(--estado-${color})`,
-      }}
-    >
+    <span className={`chip-estado chip-estado-${tam} chip-${color}${relleno ? " chip-relleno" : ""}`} data-estado={color}>
       {!relleno && <FormaEstado color={color} tam={tam === "sm" ? 12 : 14} />}
       {t}
     </span>
@@ -79,15 +62,13 @@ export function Leyenda({
 }) {
   const orden: ColorEstado[] = ["rojo", "amarillo", "verde", "gris"];
   return (
-    <ul className="leyenda m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0" aria-label="Leyenda del semáforo">
+    <ul className="leyenda" aria-label="Leyenda del semáforo">
       {orden.map((c) => (
-        <li key={c} className="flex items-center gap-2" style={{ fontSize: 16 }}>
+        <li key={c}>
           <FormaEstado color={c} tam={tam === "sm" ? 12 : 14} />
           <span>{textos?.[c] ?? TEXTO_ESTADO[c]}</span>
           {conteos?.[c] !== undefined && (
-            <span className="num" style={{ fontWeight: 600 }}>
-              {conteos[c]}
-            </span>
+            <span className="num">{conteos[c]}</span>
           )}
         </li>
       ))}
