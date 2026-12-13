@@ -1,9 +1,9 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797182138
-AVAILABLE: -
-CLAIMED: PU-042 
+Updated: 1797182384
+AVAILABLE: PU-042 
+CLAIMED: -
 BLOCKED: -
 REVIEW: PU-028 PU-038 PU-041 
 INTEGRATED: (39; last 12) ... PU-029 PU-030 PU-031 PU-032 PU-033 PU-034 PU-035 PU-036 PU-037 PU-039 PU-040 PU-043 
@@ -13,7 +13,6 @@ Claims (first 24; status --task ID shows detail):
 PU-028 | REVIEW | cris-devin | until 1797108307
 PU-038 | REVIEW | joahan-1 | until 1797195192
 PU-041 | REVIEW | joahan-jetson | until 1797172490
-PU-042 | CLAIMED | joahan-4 | until 1797184629
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
