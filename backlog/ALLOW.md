@@ -10,3 +10,5 @@ Append-only. Format: - ID | epoch | human | reason. Why: a freeze exception is a
 - PU-037 | 1797153337 | joahan | mejora de camara e historial del dia
 - PU-038 | 1797153337 | joahan | mejora de camara e historial del dia
 - PU-039 | 1797153337 | joahan | mejora de camara e historial del dia
+- PU-031 | 1797167193 | joahan | trabajo en curso despues del freeze
+- PU-041 | 1797167193 | joahan | trabajo en curso despues del freeze
