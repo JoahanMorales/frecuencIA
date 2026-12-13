@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797157445
+Updated: 1797157461
 AVAILABLE: PU-038 
 CLAIMED: PU-033 PU-037 PU-042 
 BLOCKED: -
@@ -20,11 +20,11 @@ PU-042 | CLAIMED | joahan-jetson | until 1797157345 (EXPIRED: release --expired 
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797154609 | plan --amend | joahan/joahan | amended: PU-042 Paths: web/src/features/mesa/, web/src/features/mapa/PantallaMapa.tsx → web/src/features/mesa/; Verify changed; | Wh
-- 1797154744 | PU-035 | no tocar pulso/tests/test_nodo.py; BLOCKED hasta que un humano añada camara a CAMPOS_DEL_CONTRATO | Why: prueba existente fuera de Paths
 - 1797154856 | plan --amend | joahan/joahan | amended: PU-035 Paths: pulso/veredicto.py, pulso/medir.py, pulso/config.py, pulso/tests/test_veredicto.py, app/schemas/medicion.py, ap
 - 1797154861 | allow | joahan | test change: PU-035 | Why: la lista de campos del contrato gana camara
 - 1797155092 | deadline lease/PU-033/1797155068 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1797157461 | deadline lease/PU-037/1797157301 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1797157461 | deadline lease/PU-042/1797157345 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

@@ -47,3 +47,5 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797154856 | plan --amend | joahan/joahan | amended: PU-035 Paths: pulso/veredicto.py, pulso/medir.py, pulso/config.py, pulso/tests/test_veredicto.py, app/schemas/medicion.py, app/fixtures/, docs/CONTRATO.md, app/tests/test_veredicto_contrato.py → pulso/veredicto.py, pulso/medir.py, pulso/config.py, pulso/tests/test_veredicto.py, app/schemas/medicion.py, app/fixtures/, docs/CONTRATO.md, app/tests/test_veredicto_contrato.py, pulso/tests/test_nodo.py; | Why: scope or criteria fixed before review
 - 1797154861 | allow | joahan | test change: PU-035 | Why: la lista de campos del contrato gana camara
 - 1797155092 | deadline lease/PU-033/1797155068 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1797157461 | deadline lease/PU-037/1797157301 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1797157461 | deadline lease/PU-042/1797157345 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
