@@ -364,6 +364,12 @@
 .landing-estados .rotulo span {
   display: block;
 }
+/* el gris tiene tres rótulos distintos: cada uno en su renglón, separados por un filete */
+.landing-estados .rotulo span + span {
+  border-top: 1px solid var(--line);
+  margin-top: 5px;
+  padding-top: 5px;
+}
 .landing-estados .cuando {
   color: var(--text-2);
   line-height: 1.4;
@@ -810,7 +816,8 @@
   .landing-mapa > svg {
     height: 230px;
   }
-  .landing:not(.landing-viaje) .landing-paso .landing-graf,
+  .landing:not(.landing-viaje) .landing-paso .landing-traza,
+  .landing:not(.landing-viaje) .landing-paso .landing-graf:has(.landing-traza),
   .landing:not(.landing-viaje) .landing-regla,
   .landing:not(.landing-viaje) .landing-orden,
   .landing:not(.landing-viaje) .landing-orden + .landing-nota,
