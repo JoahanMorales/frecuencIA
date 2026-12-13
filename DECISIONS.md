@@ -53,3 +53,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797158090 | PU-041 | El servidor reenvia a MESA_URL con MESA_TOKEN en el encabezado X-Token; la clave no sale en ninguna respuesta. Sin mesa: disponible false y 503 con motivo. No hay mesa simulada. | Why: La clave se queda en el servidor y no hace falta CORS en la Jetson.
 - 1797158099 | PU-040 | El grabador corre con el python3 del sistema (OpenCV de JetPack con GStreamer) y la medicion entra a pulso por --archivo. No toca pulso/. | Why: pulso/captura.py abre camaras por numero con V4L2 y el OpenCV de uv no trae GStreamer: una camara de cable plano no abre asi.
 - 1797159582 | PU-033 | El aviso de tamizaje del primer pantallazo es el del armazon; el heroe no lo repite (59 palabras) | Why: Tope de 60 palabras y regla de que ninguna vista quita el aviso
+- 1797162393 | deadline queue-lock/hack.vp9W9x-joahan-3-PU-033/1797161984 | HUMAN | Lock lease expired; revalidate before merging

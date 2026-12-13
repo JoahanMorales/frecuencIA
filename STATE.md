@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797160184
+Updated: 1797162393
 AVAILABLE: PU-038 PU-042 
 CLAIMED: -
 BLOCKED: -
@@ -18,11 +18,11 @@ PU-041 | REVIEW | joahan-jetson | until 1797172490
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797157461 | deadline lease/PU-042/1797157345 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797158082 | PU-042 | El panel lee /api/mesa (PU-041) con su propio cliente. No edita PantallaMapa ni App.tsx. Nivel de la mesa 1 a 10, nunca Richter. | Why: PantallaMapa estaba 
 - 1797158090 | PU-041 | El servidor reenvia a MESA_URL con MESA_TOKEN en el encabezado X-Token; la clave no sale en ninguna respuesta. Sin mesa: disponible false y 503 con motivo. 
 - 1797158099 | PU-040 | El grabador corre con el python3 del sistema (OpenCV de JetPack con GStreamer) y la medicion entra a pulso por --archivo. No toca pulso/. | Why: pulso/captu
 - 1797159582 | PU-033 | El aviso de tamizaje del primer pantallazo es el del armazon; el heroe no lo repite (59 palabras) | Why: Tope de 60 palabras y regla de que ninguna vista qu
+- 1797162393 | deadline queue-lock/hack.vp9W9x-joahan-3-PU-033/1797161984 | HUMAN | Lock lease expired; revalidate before merging
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
