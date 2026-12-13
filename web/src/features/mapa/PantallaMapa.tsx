@@ -3,9 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   abrirEvento,
-  apagarSimulacro,
   cerrarEvento,
-  encenderSimulacro,
   useEdificios,
   useEventoAbierto,
   usePrioridad,
@@ -22,7 +20,9 @@ import {
   ir,
   type ColorEstado,
 } from "../../lib/ui";
+import { cargarMapLibre, soportaWebGL, type MapLibre } from "./ciudad3d";
 import { ATRIBUCION_LOCAL, URL_ATRIBUCION_LOCAL, probarTeselasOsm, useContorno } from "./geo";
+import { Mapa3D } from "./Mapa3D";
 import { MapaContorno } from "./MapaContorno";
 import { MapaLeaflet } from "./MapaLeaflet";
 import { aMarcador } from "./marcador";
@@ -34,7 +34,14 @@ function hora(iso: string): string {
   return new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", timeZone: "America/Mexico_City" });
 }
 
-export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { probarTeselas?: () => Promise<boolean> }) {
+export default function PantallaMapa({
+  probarTeselas = probarTeselasOsm,
+  cargarMapa3d = soportaWebGL() ? cargarMapLibre : null,
+}: {
+  probarTeselas?: () => Promise<boolean>;
+  /** Carga MapLibre GL para la vista 3D; null (sin WebGL) deja el mapa plano. */
+  cargarMapa3d?: (() => Promise<MapLibre>) | null;
+}) {
   const edificios = useEdificios();
   const evento = useEventoAbierto();
   const eventoId = evento.estado === "datos" ? evento.datos.id : null;
@@ -52,10 +59,11 @@ export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { pro
     };
   }, [probarTeselas]);
   const alFallarTeselas = useCallback(() => setTeselas("local"), []);
+  const [fallo3d, setFallo3d] = useState(false);
+  const alFallar3d = useCallback(() => setFallo3d(true), []);
   const alAbrir = useCallback((id: string) => ir(`/edificio/${id}`), []);
 
   const lista: Edificio[] = edificios.estado === "datos" ? edificios.datos : [];
-  const simulacroEncendido = lista.some((e) => e.demo_data);
   const marcadores = useMemo(() => lista.map(aMarcador), [lista]);
   const conteos = useMemo(() => {
     const c: Record<ColorEstado, number> = { rojo: 0, amarillo: 0, verde: 0, gris: 0 };
@@ -79,10 +87,10 @@ export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { pro
 
   const subtitulo =
     evento.estado === "datos"
-      ? `${evento.datos.nombre} · registrado a las ${hora(evento.datos.iniciado_en)} · la lista se reordena con cada medición`
+      ? `${evento.datos.nombre} · registrado a las ${hora(evento.datos.iniciado_en)}`
       : "Sin sismo registrado · los edificios muestran su último estado medido";
 
-  // En pantalla ancha la leyenda y la atribución flotan sobre el mapa; en angosta van debajo para no tapar marcadores.
+  // El mapa va limpio: la leyenda vive en el panel. Solo la atribución flota (en pantalla angosta va debajo).
   const flotante = { background: "var(--surface)", border: "1px solid var(--line)", zIndex: 500 } as const;
   const heroe = (
     <div
@@ -90,17 +98,13 @@ export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { pro
       style={{ background: "var(--tint)", borderRadius: "var(--radius-md)", border: "1px solid var(--line)" }}
     >
       <div className="relative h-80 lg:h-auto lg:flex-1">
-        {teselas === "osm" ? (
+        {teselas === "osm" && cargarMapa3d && !fallo3d ? (
+          <Mapa3D cargar={cargarMapa3d} geo={geo} marcadores={marcadores} alAbrir={alAbrir} alFallar={alFallar3d} />
+        ) : teselas === "osm" ? (
           <MapaLeaflet geo={geo} marcadores={marcadores} alAbrir={alAbrir} alFallarTeselas={alFallarTeselas} />
         ) : (
           <MapaContorno geo={geo} marcadores={marcadores} alAbrir={alAbrir} />
         )}
-      </div>
-      <div
-        className={`m-2 rounded-md px-3 py-2 lg:absolute lg:top-3 lg:m-0 lg:w-fit ${teselas === "osm" ? "lg:left-14" : "lg:left-3"}`}
-        style={flotante}
-      >
-        <Leyenda conteos={conteos} textos={eventoId ? { gris: "Gris: sin línea base o sin medir" } : undefined} tam="sm" />
       </div>
       {teselas !== "osm" && (
         <p
@@ -132,24 +136,6 @@ export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { pro
         subtitulo={subtitulo}
         acciones={
           <>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={simulacroEncendido}
-              aria-label="Simulacro de ciudad"
-              disabled={ocupado}
-              onClick={() => accion(simulacroEncendido ? apagarSimulacro : encenderSimulacro, edificios.recargar)}
-              className="flex items-center gap-2"
-              style={{ background: "none", border: 0, cursor: "pointer", fontFamily: "var(--body)", fontSize: 16, color: "var(--text)", padding: 0 }}
-            >
-              <span
-                aria-hidden="true"
-                style={{ width: 40, height: 22, borderRadius: 999, background: simulacroEncendido ? "var(--accent)" : "var(--disabled)", position: "relative", transition: "background-color 150ms" }}
-              >
-                <span style={{ position: "absolute", top: 3, left: simulacroEncendido ? 21 : 3, width: 16, height: 16, borderRadius: 999, background: "var(--surface)", transition: "left 150ms" }} />
-              </span>
-              Simulacro de ciudad
-            </button>
             {eventoId ? (
               <>
                 <Boton variante="secundario" disabled={ocupado} onClick={() => accion(() => cerrarEvento(eventoId))}>
@@ -177,7 +163,7 @@ export default function PantallaMapa({ probarTeselas = probarTeselasOsm }: { pro
         heroe={heroe}
         panel={
           eventoId ? (
-            <PanelEvento prioridad={prioridad} simulados={simulados} />
+            <PanelEvento prioridad={prioridad} simulados={simulados} conteos={conteos} />
           ) : (
             <PanelSinEvento conteos={conteos} />
           )
@@ -210,7 +196,15 @@ function PanelSinEvento({ conteos }: { conteos: Record<ColorEstado, number> }) {
   );
 }
 
-function PanelEvento({ prioridad, simulados }: { prioridad: ReturnType<typeof usePrioridad>; simulados: Set<string> }) {
+function PanelEvento({
+  prioridad,
+  simulados,
+  conteos,
+}: {
+  prioridad: ReturnType<typeof usePrioridad>;
+  simulados: Set<string>;
+  conteos: Record<ColorEstado, number>;
+}) {
   const orden = prioridad.estado === "datos" ? prioridad.datos.orden : [];
   const sinMedir = prioridad.estado === "datos" ? prioridad.datos.sin_medir : [];
   return (
@@ -278,6 +272,9 @@ function PanelEvento({ prioridad, simulados }: { prioridad: ReturnType<typeof us
             ))}
           </ul>
         )}
+      </Superficie>
+      <Superficie tam="sm" aria-label="Edificios por estado">
+        <Leyenda conteos={conteos} textos={{ gris: "Gris: sin línea base o sin medir" }} tam="sm" />
       </Superficie>
     </>
   );

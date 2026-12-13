@@ -25,14 +25,15 @@
 Todos en `web/src/index.css` (`:root`). Contrastes medidos con la fórmula WCAG.
 | Token | Value | Job |
 |---|---|---|
-| `--bg` | `#f8f6fc` | page |
+| `--bg` | `#faf7f2` | page |
 | `--surface` | `#ffffff` | the one container level |
-| `--text` / `--text-2` | `#1d1033` / `#554b6c` | body / secondary (7.5:1 sobre `--bg`, 6.0:1 sobre `--tint`) |
-| `--accent` | `#3e108a` | the primary action and the brand moment, nothing else |
-| `--accent-ink` | `#ffffff` | text on the accent (12.8:1) |
-| `--ok` / `--warn` / `--bad` | `#17703d` / `#f0b400` / `#b5102b` | data states only (alias de `--estado-verde/amarillo/rojo`) |
-| `--ok-ink` / `--warn-ink` / `--bad-ink` | `#ffffff` / `#1d1033` / `#ffffff` | text on each state color (6.1:1 / 9.6:1 / 6.8:1) |
-Además: `--estado-gris` `#5f5a70` (blanco encima 6.6:1), `--tint` `#e4dbf5` (lavanda: aviso, nav, fondo del mapa), `--line` `#d6cbeb`, `--coral` `#f2685a` (solo la marca, el foco del teclado y el punto del aviso; texto encima en `--coral-ink`, nunca blanco).
+| `--text` / `--text-2` | `#2a161c` / `#62524b` | body / secondary (6.9:1 sobre `--bg`, 6.2:1 sobre `--tint`) |
+| `--accent` | `#9f2241` | the primary action and the brand moment, nothing else (guinda Pantone 7420 C) |
+| `--accent-ink` | `#ffffff` | text on the accent (7.6:1) |
+| `--ok` / `--warn` / `--bad` | `#17703d` / `#f0b400` / `#d0021b` | data states only (alias de `--estado-verde/amarillo/rojo`) |
+| `--ok-ink` / `--warn-ink` / `--bad-ink` | `#ffffff` / `#2a161c` / `#ffffff` | text on each state color (6.1:1 / 9.6:1 / 5.7:1) |
+Además: `--estado-gris` `#5f5a55` (blanco encima 6.8:1), `--tint` `#f3e9d8` (arena: aviso, nav, fondo del mapa), `--line` `#e2d3b8`, `--coral` `#bc955c` (dorado Pantone 465 C; el token conserva su nombre: solo la marca, el foco del teclado y el punto del aviso; texto encima en `--coral-ink`, nunca blanco).
+Paleta del 12 dic 2026 (la pidió devmoraless para la presentación): guinda y dorado del Manual de Identidad Institucional del Gobierno de la Ciudad de México 2024-2030; sustituye al morado y coral de R2 v1. El rojo del semáforo pasó a un rojo vivo para no confundirse con el guinda. No se usa el logotipo del gobierno.
 El semáforo (verde, amarillo, rojo y su gris) es solo para estados medidos: ningún otro elemento usa esos colores. Cada estado lleva además forma y texto: círculo verde «Sin cambio medible», triángulo amarillo «Revisar pronto», rombo rojo «Revisar primero», anillo gris «Sin línea base» / «Pendiente de medir tras el sismo» / «Medición no concluyente».
 Disabled: `relleno --disabled #cfc8dc con texto --disabled-ink #554b6c (nunca el acento con opacidad)`
 

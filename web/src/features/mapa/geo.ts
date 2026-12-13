@@ -39,7 +39,7 @@ export function useContorno(): { geo: GeoCdmx | null; falla: boolean } {
  * ¿Cargan las teselas de OpenStreetMap? Pide una tesela de la CDMX con tiempo límite.
  * En la demo sin internet responde false y el mapa usa solo el contorno local.
  */
-export function probarTeselasOsm(limiteMs = 2500): Promise<boolean> {
+export function probarTeselasOsm(limiteMs = 6000): Promise<boolean> {
   return new Promise((resolver) => {
     if (typeof Image === "undefined" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
       resolver(false);

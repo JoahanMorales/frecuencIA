@@ -20,30 +20,33 @@
   font-display: swap;
 }
 
-/* Tokens de Pulso Urbano (dirección R2 v1, lámina de espécimen). Únicos colores literales de la app. */
+/* Tokens de Pulso Urbano. Únicos colores literales de la app.
+   Paleta del Gobierno de la Ciudad de México 2024-2030 (Manual de Identidad Institucional): guinda Pantone 7420 C
+   (#9f2241) como acento y dorado Pantone 465 C (#bc955c) en `--coral` (la marca, el foco y el punto del aviso).
+   El rojo del semáforo es un rojo vivo para que no se confunda con el guinda. */
 :root {
-  --bg: #f8f6fc;
+  --bg: #faf7f2;
   --surface: #ffffff;
-  --tint: #e4dbf5;
-  --line: #d6cbeb;
-  --text: #1d1033;
-  --text-2: #554b6c;
-  --accent: #3e108a;
+  --tint: #f3e9d8;
+  --line: #e2d3b8;
+  --text: #2a161c;
+  --text-2: #62524b;
+  --accent: #9f2241;
   --accent-ink: #ffffff;
-  --accent-hover: #2f0b6b;
-  --coral: #f2685a;
-  --coral-ink: #1d1033;
-  --disabled: #cfc8dc;
-  --disabled-ink: #554b6c;
+  --accent-hover: #691c32;
+  --coral: #bc955c;
+  --coral-ink: #2a161c;
+  --disabled: #ddd5ca;
+  --disabled-ink: #5e544c;
 
   /* Semáforo: reservado a los estados medidos. Ningún otro elemento usa verde, amarillo ni rojo. */
-  --estado-gris: #5f5a70;
+  --estado-gris: #5f5a55;
   --estado-verde: #17703d;
   --estado-amarillo: #f0b400;
-  --estado-rojo: #b5102b;
+  --estado-rojo: #d0021b;
   --estado-gris-ink: #ffffff;
   --estado-verde-ink: #ffffff;
-  --estado-amarillo-ink: #1d1033;
+  --estado-amarillo-ink: #2a161c;
   --estado-rojo-ink: #ffffff;
   --ok: var(--estado-verde);
   --warn: var(--estado-amarillo);
@@ -52,7 +55,7 @@
   --warn-ink: var(--estado-amarillo-ink);
   --bad-ink: var(--estado-rojo-ink);
 
-  --shadow: 0 1px 2px rgb(29 16 51 / 0.06), 0 8px 24px rgb(29 16 51 / 0.06);
+  --shadow: 0 1px 2px rgb(42 22 28 / 0.06), 0 8px 24px rgb(42 22 28 / 0.06);
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
