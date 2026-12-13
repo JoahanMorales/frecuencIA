@@ -187,7 +187,7 @@ const HUELLA_LEJANA = "#dfd2ba"; // design-lint: ok
 const CALLE = "#f1e9da"; // design-lint: ok
 const VEGETACION = "#bcd696"; // design-lint: ok
 const AGUA = "#b5dcef"; // design-lint: ok
-const BRUMA = "#efe6d6";
+const BRUMA = "#efe6d6"; // design-lint: ok
 const SOMBRA = "#d9ccb3"; // design-lint: ok // design-lint: ok
 const anchoCalle = (k: number) => ["interpolate", ["exponential", 1.6], ["zoom"], 11, 0.5 * k, 14, 2.5 * k, 16, 9 * k, 18, 26 * k];
 
