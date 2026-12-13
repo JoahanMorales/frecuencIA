@@ -1,5 +1,5 @@
-// Vista 3D de la ciudad: los edificios reales del centro extruidos a su altura, en grafito sobre
-// fondo oscuro (las torres más altas tiran al color de la marca), con calles, parques y agua.
+// Vista 3D de la ciudad: los edificios reales del centro extruidos a su altura, muros en dorado que
+// tira al guinda de la marca en las torres, techos blancos, suelo blanco, parques y agua.
 // Los edificios reales nunca llevan color de semáforo: ese es solo de los marcadores.
 // Las huellas y alturas son locales (`web/public/mapa/edificios-centro.json`, de `scripts/alturas_centro.py`).
 // MapLibre GL se carga en tiempo de ejecución (versión fija, con integridad) y calles, parques y agua
@@ -14,7 +14,7 @@ export const ESPERA_CARGA_MS = 10_000;
 
 export const ZOCALO: [number, number] = [-99.1332, 19.4326];
 // Vista de barrio: se leen las manzanas y las alturas a la vez, con el horizonte fuera del cuadro.
-export const CAMARA = { zoom: 16.2, pitch: 58, bearing: -24 } as const;
+export const CAMARA = { zoom: 16.2, pitch: 52, bearing: -24 } as const;
 export const RUTA_EDIFICIOS = "/mapa/edificios-centro.json";
 export const ATRIBUCION_3D =
   "Alturas estimadas: Open Buildings 2.5D Temporal 2023, Google Research (CC BY 4.0) · Huellas: Overture Maps (ODbL, CC BY 4.0)";
@@ -76,7 +76,6 @@ export interface Mapa {
   project(lngLat: [number, number]): Punto;
   fitBounds(limites: [[number, number], [number, number]], opciones: Record<string, unknown>): void;
   jumpTo(opciones: Record<string, unknown>): void;
-  easeTo?(opciones: Record<string, unknown>): void;
   remove(): void;
 }
 export interface MarcadorGl {
@@ -180,29 +179,26 @@ const GROSOR_TECHO_M = 0.8;
 // Con toda la ciudad en cuadro los edificios serían ruido de pixeles: se dibujan desde la vista de colonia.
 const ZOOM_EDIFICIOS = 13.2;
 // Colores del terreno: no son tokens de la app porque solo existen dentro del mapa.
-// Mapa nocturno: grafito sobre casi negro, como la navegación de un tablero de auto. Sobre este fondo
-// los únicos colores vivos son los del semáforo en los marcadores.
-const SUELO = "#0d0f13"; // design-lint: ok
-const MURO_BAJO = "#23272e"; // design-lint: ok
-const MURO = "#2c313a"; // design-lint: ok
-const MURO_ALTO = "#3d4553"; // design-lint: ok
-const HUELLA_LEJANA = "#191c21"; // design-lint: ok
-const CALLE = "#292d35"; // design-lint: ok
-const AVENIDA = "#3b424e"; // design-lint: ok
-const VEGETACION = "#16261d"; // design-lint: ok
-const AGUA = "#0f2536"; // design-lint: ok
-const BRUMA = "#0d0f13"; // design-lint: ok
-const SOMBRA = "#08090b"; // design-lint: ok
+const SUELO = "#e8ddc9"; // design-lint: ok
+const MURO_BAJO = "#e6d3ad"; // design-lint: ok
+const MURO = "#d2b27c"; // design-lint: ok
+const MURO_ALTO = "#b88f55"; // design-lint: ok
+const HUELLA_LEJANA = "#dfd2ba"; // design-lint: ok
+const CALLE = "#f1e9da"; // design-lint: ok
+const VEGETACION = "#bcd696"; // design-lint: ok
+const AGUA = "#b5dcef"; // design-lint: ok
+const BRUMA = "#efe6d6"; // design-lint: ok
+const SOMBRA = "#d9ccb3"; // design-lint: ok // design-lint: ok
 const anchoCalle = (k: number) => ["interpolate", ["exponential", 1.6], ["zoom"], 11, 0.5 * k, 14, 2.5 * k, 16, 9 * k, 18, 26 * k];
 
-/** Estilo de MapLibre: la ciudad de noche en grafito, techos apenas más claros y bruma oscura al fondo. */
+/** Estilo de MapLibre: una maqueta clara de la ciudad, con muros dorados suaves, techos blancos y bruma al fondo. */
 export function estiloCiudad(p: Paleta) {
   const teselas = (capa: string) => ({ source: "ciudad", "source-layer": capa });
   const calles = { type: "line", ...teselas("transportation"), filter: ["!=", ["get", "class"], "rail"], layout: { "line-cap": "round", "line-join": "round" } };
   return {
     version: 8,
     // Luz suave y de lado: las caras se distinguen sin que ninguna quede oscura.
-    light: { anchor: "map", position: [1.5, 215, 55], intensity: 0.6 },
+    light: { anchor: "map", position: [1.5, 215, 55], intensity: 0.22 },
     // Bruma hacia el fondo: los edificios lejanos se funden con el suelo en vez de volverse ruido.
     sky: { "sky-color": BRUMA, "horizon-color": BRUMA, "fog-color": BRUMA, "fog-ground-blend": 0.45, "horizon-fog-blend": 0.9, "sky-horizon-blend": 1, "atmosphere-blend": 0 },
     sources: {
@@ -215,13 +211,7 @@ export function estiloCiudad(p: Paleta) {
       // La capa `park` de las teselas son zonas protegidas (todo el Centro Histórico es una): no se pinta.
       { id: "canchas", type: "fill", ...teselas("landuse"), filter: ["in", ["get", "class"], ["literal", ["pitch", "stadium", "cemetery"]]], paint: { "fill-color": VEGETACION } },
       { id: "agua", type: "fill", ...teselas("water"), paint: { "fill-color": AGUA } },
-      { id: "calles", ...calles, paint: { "line-color": CALLE, "line-width": anchoCalle(1.5) } },
-      {
-        id: "avenidas",
-        ...calles,
-        filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary"]]],
-        paint: { "line-color": AVENIDA, "line-width": anchoCalle(1.8) },
-      },
+      { id: "calles", ...calles, paint: { "line-color": CALLE, "line-width": anchoCalle(1) } },
       // Fuera de la zona con alturas medidas la ciudad sigue, pero plana: sin altura no se levanta nada.
       { id: "huellas", type: "fill", ...teselas("building"), minzoom: ZOOM_EDIFICIOS, paint: { "fill-color": HUELLA_LEJANA } },
       // Sombra de contacto: la huella apenas corrida y casi del color del suelo. Asienta el edificio sin manchar.
@@ -254,9 +244,7 @@ export function estiloCiudad(p: Paleta) {
         source: "edificios",
         minzoom: ZOOM_EDIFICIOS,
         paint: {
-          // La tapa es del color de la superficie, casi transparente: aclara el techo y le marca el borde.
           "fill-extrusion-color": p.superficie,
-          "fill-extrusion-opacity": 0.2,
           "fill-extrusion-height": ["+", ALTURA, GROSOR_TECHO_M],
           "fill-extrusion-base": ALTURA,
           "fill-extrusion-vertical-gradient": false,
