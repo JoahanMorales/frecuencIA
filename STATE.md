@@ -1,17 +1,17 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797114255
+Updated: 1797128667
 AVAILABLE: -
-CLAIMED: PU-031 
+CLAIMED: -
 BLOCKED: -
-REVIEW: PU-028 PU-032 
+REVIEW: PU-028 PU-031 PU-032 
 INTEGRATED: (29; last 12) ... PU-018 PU-019 PU-020 PU-021 PU-022 PU-023 PU-024 PU-025 PU-026 PU-027 PU-029 PU-030 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 PU-028 | REVIEW | cris-devin | until 1797108307
-PU-031 | CLAIMED | devmoraless-2 | until 1797094712 (EXPIRED: release --expired --read-summary TOKEN)
+PU-031 | REVIEW | devmoraless-2 | until 1797143067
 PU-032 | REVIEW | cris-devin | until 1797109019
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
