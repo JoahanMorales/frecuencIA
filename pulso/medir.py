@@ -5,21 +5,25 @@ compensación de la cámara, movimiento relativo entre pisos y frecuencia por go
 un diccionario con los campos de `Medicion` de `docs/CONTRATO.md` (sin `id`, `edificio_id`,
 `tomada_en`, `origen` ni `evento_id`: los pone quien la guarda). Que la cámara se mueva no es
 motivo de rechazo; que no se pueda compensar, sí.
+
+Cada medición lleva además el bloque `camara` (`pulso.veredicto`): cuánto se movió la cámara y
+qué se decidió. `quieta`: no se corrige nada, la frecuencia sale de los pisos tal cual.
+`compensada`: se resta el movimiento de la cámara. `anulada`: no se pudo separar de la torre;
+la medición se rechaza y no entrega ninguna frecuencia.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from pulso import config
+from pulso import config, veredicto
 from pulso.compensacion import ReferenciasInsuficientes, compensar, relativo_entre_pisos
 from pulso.espectro import detectar_golpes, espectro_potencia, estimar_f0, frecuencia_dominante
 from pulso.seguimiento import FRACCION_MAXIMA_PERDIDA, seguir
 from pulso.zonas import comprobar_cantidades, validar
 
-# Residuo mediano del ajuste de las referencias (pixeles) por encima del cual no se confía
-# en la compensación. Umbral de demostración, sin calibrar con video real.
-RESIDUO_MAXIMO_PX = 0.5
+# El umbral vive en `pulso.config`; este nombre se conserva para quien ya lo importaba.
+RESIDUO_MAXIMO_PX = config.RESIDUO_MAXIMO_PX
 # El espectro que se entrega al contrato nunca pasa de este número de puntos.
 PUNTOS_ESPECTRO = 256
 # Cada cuántos cuadros se avisa a `al_progreso`.
@@ -42,6 +46,8 @@ def _vacia(motivo, **medidas):
         "duracion_s": None,
         "por_piso": [],
         "espectro": None,
+        # Sin compensación no hay veredicto de la cámara: no medido, no «quieta».
+        "camara": None,
     }
     resultado.update(medidas)
     return resultado
@@ -184,6 +190,26 @@ def medir(fuente, zonas, duracion_s=20, banda=(0.5, 12), f_base_hz=None, al_prog
 
     seguimiento = seguir(np.stack(cuadros), zonas)
     del cuadros
+    return _desde_seguimiento(seguimiento, tiempos, banda, f_base_hz, medidas)
+
+
+def medir_seguimiento(seguimiento, tiempos, banda=(0.5, 12), f_base_hz=None):
+    """De un seguimiento ya hecho (`pulso.seguimiento.seguir`) a la medición.
+
+    Es la segunda mitad de `medir`, sin leer cuadros: compensación, veredicto de la cámara y
+    frecuencia. Sirve a un nodo que hace su propio seguimiento y a las pruebas por series.
+    """
+    tiempos = np.asarray(tiempos, float)
+    fps_real, jitter_ms, _, duracion = _ritmo(tiempos)
+    medidas = {
+        "fps_real": _numero(fps_real, 2),
+        "jitter_ms": _numero(jitter_ms, 2),
+        "duracion_s": _numero(duracion, 2),
+    }
+    return _desde_seguimiento(seguimiento, tiempos, banda, f_base_hz, medidas)
+
+
+def _desde_seguimiento(seguimiento, tiempos, banda, f_base_hz, medidas):
     todas = seguimiento["pisos"] + seguimiento["referencias"]
     iniciales = sum(z["puntos_iniciales"] for z in todas)
     sobrevivientes = sum(z["puntos_sobrevivientes"] for z in todas)
@@ -202,26 +228,41 @@ def medir(fuente, zonas, duracion_s=20, banda=(0.5, 12), f_base_hz=None, al_prog
         compensado = compensar(seguimiento)
     except ReferenciasInsuficientes as error:
         return _vacia(str(error), **medidas)
-    residuo = float(np.median(compensado["residuo_px"]))
-    if residuo > RESIDUO_MAXIMO_PX:
-        return _vacia(
-            f"el movimiento de la cámara no se pudo quitar bien (residuo de {residuo:.2f} px en las "
-            "referencias): marque referencias sobre la mesa, fuera de la plataforma que tiembla, y "
-            "evite sombras que se muevan",
-            **medidas,
-        )
+    observado = veredicto.observar(compensado, tiempos, banda)
+    residuo = observado["residuo_px"]
+    if residuo > config.RESIDUO_MAXIMO_PX:
+        camara, motivo = veredicto.veredicto(observado)
+        return _vacia(motivo, camara=camara, **medidas)
 
-    relativo = relativo_entre_pisos(compensado["pisos_px"])
-    cruda = np.asarray(seguimiento["pisos"][-1]["desplazamiento_x_px"], float)
+    crudo = np.array([np.asarray(z["desplazamiento_x_px"], float) for z in seguimiento["pisos"]])
+    crudo = crudo - crudo[:, :1]
+    # Cámara quieta: no se corrige nada. Restar un ajuste hecho sobre puro ruido solo le
+    # sumaría ese ruido a los pisos.
+    pisos_px = crudo if observado["quieta"] else compensado["pisos_px"]
+    relativo = relativo_entre_pisos(pisos_px)
+    cruda = crudo[-1]
     try:
         estimado = estimar_f0(relativo, tiempos, banda=banda, f_base_hz=f_base_hz)
     except ValueError as error:
-        return _vacia(str(error), **medidas)
+        camara, _ = veredicto.veredicto(observado)
+        return _vacia(str(error), camara=camara, **medidas)
+
+    # ¿La cámara vibra con amplitud comparable justo donde está la torre? Se mira en el
+    # último piso, el que más se mueve: lo que la cámara le metió contra lo que quedó.
+    comparado = None
+    if not observado["quieta"]:
+        f_torre, ancho = veredicto.frecuencia_candidata(estimado)
+        if f_torre is not None:
+            comparado = veredicto.comparar(crudo[-1], compensado["pisos_px"][-1], tiempos, f_torre, ancho)
+    camara, motivo_camara = veredicto.veredicto(observado, comparado)
+    anulada = camara["decision"] == veredicto.ANULADA
 
     calidad = estimado["calidad"] * (1.0 - perdida) * (1.0 - 0.5 * min(1.0, residuo / RESIDUO_MAXIMO_PX))
     calidad = round(float(calidad), 3)
     motivo = None
-    if not estimado["suficiente"]:
+    if anulada:
+        motivo = motivo_camara
+    elif not estimado["suficiente"]:
         motivo = estimado["motivo"]
     elif calidad < config.CALIDAD_MINIMA:
         fuera = (
@@ -240,6 +281,8 @@ def medir(fuente, zonas, duracion_s=20, banda=(0.5, 12), f_base_hz=None, al_prog
             f_piso = estimar_f0(serie[None, :], tiempos, banda=banda, f_base_hz=f_base_hz)["f0_hz"]
         except ValueError:
             f_piso = None
+        if anulada:
+            f_piso = None  # una medición anulada no entrega ninguna frecuencia
         amplitud = float(np.max(np.abs(serie - serie.mean()))) if np.isfinite(serie).all() else None
         por_piso.append({"piso": i + 1, "f_hz": _numero(f_piso, 3), "amplitud_px": _numero(amplitud, 3)})
 
@@ -253,9 +296,9 @@ def medir(fuente, zonas, duracion_s=20, banda=(0.5, 12), f_base_hz=None, al_prog
         f0_cruda = frecuencia_dominante(cruda, tiempos, banda)
 
     return {
-        "f0_hz": _numero(estimado["f0_hz"], 3),
-        "incertidumbre_hz": _numero(estimado["incertidumbre_hz"], 3),
-        "calidad": calidad,
+        "f0_hz": None if anulada else _numero(estimado["f0_hz"], 3),
+        "incertidumbre_hz": None if anulada else _numero(estimado["incertidumbre_hz"], 3),
+        "calidad": 0.0 if anulada else calidad,
         "golpes_validos": int(estimado["golpes_validos"]),
         "aceptada": motivo is None,
         "motivo_rechazo": motivo,
@@ -265,4 +308,5 @@ def medir(fuente, zonas, duracion_s=20, banda=(0.5, 12), f_base_hz=None, al_prog
         "duracion_s": medidas["duracion_s"],
         "por_piso": por_piso,
         "espectro": espectro,
+        "camara": camara,
     }
