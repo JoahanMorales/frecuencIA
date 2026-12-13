@@ -43,3 +43,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797154041 | plan | joahan/joahan | tasks added: PU-040 PU-041 PU-042 | Why: backlog without PR (Plan-Channel: claims)
 - 1797154601 | PU-037 | esquemas en app/services/formas.py (app/schemas tiene dueño); foto solo desde loopback y solo maquetas; almacen en datos/formas/<id>.json | Why: no tocar CONTRATO.md ni schemas ni almacen
 - 1797154609 | plan --amend | joahan/joahan | amended: PU-042 Paths: web/src/features/mesa/, web/src/features/mapa/PantallaMapa.tsx → web/src/features/mesa/; Verify changed; | Why: scope or criteria fixed before review
+- 1797154744 | PU-035 | no tocar pulso/tests/test_nodo.py; BLOCKED hasta que un humano añada camara a CAMPOS_DEL_CONTRATO | Why: prueba existente fuera de Paths
