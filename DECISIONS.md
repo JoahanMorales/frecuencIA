@@ -37,3 +37,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797152355 | allow | joahan | freeze exception: PU-033 | Why: landing nueva despues del freeze
 - 1797152482 | PU-034 | follow-up of PU-009 by joahan-3: Rediseño de toda la app: tipografía, tamaños y componentes sobre la dirección nueva | Why: same Paths, no scope change
 - 1797152502 | allow | joahan | freeze exception: PU-034 | Why: rediseno de toda la app despues del freeze
+- 1797153290 | PU-034 | Plex Serif+Sans; chips e insignias rectos; pestañas de texto; tokens --line-strong, --serie-2, --focus | Why: Bebas en mayúsculas y todo en 600 hacían ver la app como cartel; el dorado da 2.8:1 y no sirve de foco ni de serie
