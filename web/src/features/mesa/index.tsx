@@ -13,7 +13,7 @@ export default function PantallaMesa() {
         subtitulo="Sacude la maqueta de la demo. La mesa no mide: después del sismo se registra y se vuelve a tomar el pulso."
         acciones={<Boton variante="secundario" onClick={() => ir("/mapa")}>Ir al centro de mando</Boton>}
       />
-      <PageLayout receta="flujo" heroe={<div style={{ maxWidth: 640 }}><PanelMesa /></div>} />
+      <PageLayout receta="flujo" heroe={<PanelMesa titulo="Estado y controles" />} />
     </>
   );
 }

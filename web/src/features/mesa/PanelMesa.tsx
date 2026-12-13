@@ -37,7 +37,7 @@ function Deslizador({ rotulo, nombre, valor, unidad, min, max, onChange }: {
 }
 
 /** Panel «Mesa sísmica»: lanza y detiene el sismo de la maqueta. Se monta junto a «Registrar sismo». */
-export function PanelMesa({ intervaloMs = 1000, primario = true }: { intervaloMs?: number; primario?: boolean }) {
+export function PanelMesa({ intervaloMs = 1000, primario = true, titulo = "Mesa sísmica" }: { intervaloMs?: number; primario?: boolean; titulo?: string }) {
   const [{ estado, fallo }, setLectura] = useState<Lectura>({ estado: null, fallo: null });
   const [nivel, setNivel] = useState(5);
   const [segundos, setSegundos] = useState(20);
@@ -84,62 +84,83 @@ export function PanelMesa({ intervaloMs = 1000, primario = true }: { intervaloMs
   const temblando = lista && estado.temblando;
   const situacion = estado === null && fallo === null ? "Buscando la mesa" : !disponible ? "Mesa no disponible" : !lista ? "Sin Arduino" : temblando ? "Temblando" : "Lista";
 
+  const buscando = estado === null && fallo === null;
+  const avance = temblando ? Math.min(100, (100 * (estado.transcurrido_s ?? 0)) / (estado.segundos || 1)) : 0;
+
   return (
     <Superficie aria-label="Mesa sísmica">
-      <EncabezadoSeccion
-        titulo="Mesa sísmica"
-        accion={<span aria-live="polite" style={{ fontSize: 16, fontWeight: 600, color: temblando ? "var(--accent)" : "var(--text-2)" }}>{situacion}</span>}
-      />
-      {!disponible && (estado !== null || fallo !== null) && (
-        <p className="m-0" style={{ fontSize: 16, color: "var(--text)" }}>{estado?.motivo ?? fallo}</p>
-      )}
-      {disponible && !lista && (
-        <p className="m-0" style={{ fontSize: 16, color: "var(--text)" }}>
-          La mesa responde, pero su Arduino no está conectado: revise el cable USB de la mesa.
-        </p>
-      )}
-      {temblando && (
-        <div className="flex flex-col gap-3">
-          <p className="num m-0" style={{ fontSize: 24, fontWeight: 600, color: "var(--text)" }}>
-            Nivel {estado.intensidad ?? "sin dato"} de 10
-            <span style={{ fontWeight: 400, color: "var(--text-2)" }}>
-              {" · "}
-              {estado.transcurrido_s === null || estado.segundos === null ? "tiempo no reportado" : `${estado.transcurrido_s.toFixed(1)} de ${estado.segundos} s`}
-            </span>
-          </p>
-          {estado.fases !== null && estado.fase !== null && (
-            <p className="m-0" style={{ fontSize: 16, color: "var(--text-2)" }}>Secuencia en curso: parte {estado.fase} de {estado.fases}.</p>
+      <EncabezadoSeccion titulo={titulo} />
+      <div className="flex flex-wrap" style={{ gap: 32 }}>
+        <div aria-live="polite" className="flex flex-col gap-3" style={{ flex: "1 1 300px", minWidth: 0 }}>
+          <div style={{ fontSize: 16, color: "var(--text-2)" }}>Estado de la mesa</div>
+          <div style={{ fontFamily: "var(--display)", fontSize: 40, lineHeight: 1.1, color: temblando ? "var(--accent)" : "var(--text)" }}>{situacion}</div>
+          {temblando && (
+            <>
+              <p className="num m-0" style={{ fontSize: 24, fontWeight: 600, color: "var(--text)" }}>
+                Nivel {estado.intensidad ?? "sin dato"} de 10
+                <span style={{ fontWeight: 400, color: "var(--text-2)" }}>
+                  {" · "}
+                  {estado.transcurrido_s === null || estado.segundos === null ? "tiempo no reportado" : `${estado.transcurrido_s.toFixed(1)} de ${estado.segundos} s`}
+                </span>
+              </p>
+              <div
+                role="progressbar"
+                aria-label="Avance del sismo"
+                aria-valuemin={0}
+                aria-valuemax={estado.segundos ?? 0}
+                aria-valuenow={estado.transcurrido_s ?? 0}
+                style={{ height: 12, borderRadius: 999, background: "var(--tint)", overflow: "hidden" }}
+              >
+                <div style={{ height: "100%", width: `${avance}%`, background: "var(--accent)" }} />
+              </div>
+              {estado.fases !== null && estado.fase !== null && (
+                <p className="m-0" style={{ fontSize: 16, color: "var(--text-2)" }}>Secuencia en curso: parte {estado.fase} de {estado.fases}.</p>
+              )}
+              <p className="m-0" style={{ fontSize: 14, color: "var(--text-2)" }}>Datos reportados por la mesa.</p>
+            </>
           )}
-          <div
-            role="progressbar"
-            aria-label="Avance del sismo"
-            aria-valuemin={0}
-            aria-valuemax={estado.segundos ?? 0}
-            aria-valuenow={estado.transcurrido_s ?? 0}
-            style={{ height: 8, borderRadius: 999, background: "var(--tint)", overflow: "hidden" }}
-          >
-            <div style={{ height: "100%", width: `${Math.min(100, (100 * (estado.transcurrido_s ?? 0)) / (estado.segundos || 1))}%`, background: "var(--accent)" }} />
-          </div>
-          <div>
-            <Boton variante="primario" disabled={ocupado} onClick={() => ordenar(pararMesa)}>Parar</Boton>
-          </div>
-          <p className="m-0" style={{ fontSize: 14, color: "var(--text-2)" }}>Datos reportados por la mesa.</p>
+          {lista && !temblando && (
+            <p className="m-0" style={{ fontSize: 18, color: "var(--text)" }}>Arduino conectado, sin sismo en curso.</p>
+          )}
+          {disponible && !lista && (
+            <p className="m-0" style={{ fontSize: 18, color: "var(--text)" }}>
+              La mesa responde, pero su Arduino no está conectado: revise el cable USB de la mesa.
+            </p>
+          )}
+          {!disponible && !buscando && (
+            <>
+              <p className="m-0" style={{ fontSize: 18, color: "var(--text)" }}>
+                No se puede lanzar el sismo desde aquí. Avise a quien arma la demo; la mesa también se controla desde su propia página.
+              </p>
+              <p className="m-0" style={{ fontSize: 16, color: "var(--text-2)" }}>
+                Detalle: <span>{estado?.motivo ?? fallo}</span>
+              </p>
+            </>
+          )}
         </div>
-      )}
-      {lista && !temblando && (
-        <div className="flex flex-col gap-4">
-          <Deslizador rotulo="Nivel de la mesa" nombre="Nivel de la mesa, de 1 a 10" valor={nivel} unidad="de 10" min={1} max={10} onChange={setNivel} />
-          <Deslizador rotulo="Duración" nombre="Duración en segundos" valor={segundos} unidad="s" min={3} max={60} onChange={setSegundos} />
-          <div>
-            <Boton variante={primario ? "primario" : "secundario"} disabled={ocupado} onClick={() => ordenar(() => iniciarSismo(nivel, segundos))}>
-              Iniciar sismo
-            </Boton>
+        {lista && (
+          <div className="flex flex-col gap-4" style={{ flex: "1 1 300px", minWidth: 0 }}>
+            {temblando ? (
+              <div>
+                <Boton variante="primario" disabled={ocupado} onClick={() => ordenar(pararMesa)}>Parar</Boton>
+              </div>
+            ) : (
+              <>
+                <Deslizador rotulo="Nivel de la mesa" nombre="Nivel de la mesa, de 1 a 10" valor={nivel} unidad="de 10" min={1} max={10} onChange={setNivel} />
+                <Deslizador rotulo="Duración" nombre="Duración en segundos" valor={segundos} unidad="s" min={3} max={60} onChange={setSegundos} />
+                <div>
+                  <Boton variante={primario ? "primario" : "secundario"} disabled={ocupado} onClick={() => ordenar(() => iniciarSismo(nivel, segundos))}>
+                    Iniciar sismo
+                  </Boton>
+                </div>
+                <p className="m-0" style={{ fontSize: 14, color: "var(--text-2)" }}>
+                  Nivel {nivel}: {REFERENCIA[nivel - 1]}. El nivel dice cuánto empuja el motor de esta mesa. No es magnitud ni escala de Richter.
+                </p>
+              </>
+            )}
           </div>
-          <p className="m-0" style={{ fontSize: 14, color: "var(--text-2)" }}>
-            Nivel {nivel}: {REFERENCIA[nivel - 1]}. El nivel dice cuánto empuja el motor de esta mesa. No es magnitud ni escala de Richter.
-          </p>
-        </div>
-      )}
+        )}
+      </div>
       {aviso && (
         <p role="alert" className="m-0" style={{ marginTop: 12, fontSize: 16, color: "var(--text)" }}>{aviso}</p>
       )}
