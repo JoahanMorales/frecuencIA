@@ -16,3 +16,18 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** amortiguamiento_de_8_por_ciento_se_acepta_en_19_de_20, amortiguamiento_de_2_por_ciento_sigue_dando_error_menor_a_0_05, senoide_estable_de_camara_nunca_se_acepta, ruido_y_caminata_aleatoria_nunca_se_aceptan, la_incertidumbre_cubre_el_error_real
 - **Verify:** `uv run --no-project --with numpy --with scipy --with opencv-python-headless --with pytest python -m pytest -q pulso/tests/`
 - **Next step:** reproduce la tabla de la revisión con ζ = 0.06 y 0.08 antes de cambiar nada (scripts de referencia fuera del repo; escribe la prueba `amortiguamiento_de_8_por_ciento_se_acepta_en_19_de_20`)
+## PU-042 · Panel «Mesa sísmica» en el centro de mando
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 1.5 h
+- **Rubric / Spec:** C1, C2 · el sismo de la demo se lanza desde la misma pantalla donde se registra
+- **Depends on:** PU-041
+- **Related:** PU-034, PU-032
+- **Paths:** web/src/features/mesa/
+- **Reads:** web/src/lib/ui/, web/DESIGN.md, docs/mesa.md, web/src/features/mapa/PantallaMapa.tsx
+- **Freeze-Allowed:** yes
+- **Acceptance:** Recipe: flow · Un panel «Mesa sísmica»: intensidad, duración, iniciar, parar y el estado en vivo (conectada, temblando, quieta), leído de las rutas de la mesa del servidor., «Parar» siempre está a la vista mientras tiembla. Si la mesa no está disponible el panel lo dice con el motivo y no muestra controles muertos., La intensidad se rotula «nivel de la mesa, de 1 a 10»; no se llama Richter ni magnitud., El panel tiene su propio cliente dentro de su carpeta y se exporta listo para montarse junto a «Registrar sismo». La pantalla del mapa la tiene reservada PU-032: el montaje (una importación y una línea) va en una tarea de seguimiento cuando PU-032 se integre; esta tarea no edita la pantalla del mapa., `design-lint`, capturas en `.uak-shots/PU-042/` y `design-critic` SHIP. Las pruebas existentes del mapa siguen pasando sin cambiar sus aserciones.
+- **Tests:** sin_mesa_el_panel_dice_no_disponible, iniciar_manda_intensidad_y_duracion, parar_esta_a_la_vista_mientras_tiembla, el_nivel_no_se_llama_richter
+- **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/mesa`
+- **Next step:** dibuja el panel con un doble del estado de la mesa antes de conectar la API
