@@ -1,9 +1,9 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797153426
-AVAILABLE: PU-035 PU-038 
-CLAIMED: PU-033 PU-036 PU-037 PU-039 
+Updated: 1797153433
+AVAILABLE: PU-038 
+CLAIMED: PU-033 PU-035 PU-036 PU-037 PU-039 
 BLOCKED: -
 REVIEW: PU-028 PU-031 PU-032 PU-034 
 INTEGRATED: (29; last 12) ... PU-018 PU-019 PU-020 PU-021 PU-022 PU-023 PU-024 PU-025 PU-026 PU-027 PU-029 PU-030 
@@ -15,6 +15,7 @@ PU-031 | REVIEW | devmoraless-2 | until 1797143067
 PU-032 | REVIEW | cris-devin | until 1797109019
 PU-033 | CLAIMED | joahan-3 | until 1797155068
 PU-034 | REVIEW | joahan-6 | until 1797167774
+PU-035 | CLAIMED | joahan-1 | until 1797156133
 PU-036 | CLAIMED | joahan-2 | until 1797156108
 PU-037 | CLAIMED | joahan-5 | until 1797156115
 PU-039 | CLAIMED | joahan-7 | until 1797156126
