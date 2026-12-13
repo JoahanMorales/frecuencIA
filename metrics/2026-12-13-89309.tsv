@@ -1,5 +1,6 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797114251	status	-	0	-	10000	joahan-plan	claude-code
 1797152312	next	-	0	-	6000	joahan-3	claude-code
 1797152323	followup	PU-024	0	-	4000	joahan-3	claude-code
@@ -20,3 +21,45 @@
 1797153044	design	-	-	-	-	joahan-3	claude-code
 1797153044	design	-	-	-	-	joahan-3	claude-code
 1797153044	design	-	-	-	-	joahan-3	claude-code
+1797153966	design	-	-	-	-	joahan-3	claude-code
+1797153966	design	-	-	-	-	joahan-3	claude-code
+1797153966	design	-	-	-	-	joahan-3	claude-code
+1797153212	inbox	-	0	-	3000	joahan-6	claude-code
+1797153210	plan	PU-039	2	-	7000	joahan-plan	claude-code
+1797153966	design	-	-	-	-	joahan-3	claude-code
+1797153221	lint	-	0	-	7000	joahan-6	claude-code
+1797153225	plan	PU-039	0	-	5000	joahan-plan	claude-code
+1797153234	plan	PU-039	0	-	4000	joahan-plan	claude-code
+1797153279	msg	-	0	-	5000	joahan-6	claude-code
+1797153290	checkpoint	PU-034	0	-	7000	joahan-6	claude-code
+1797153330	plan	-	0	-	6000	joahan	claude-code
+1797153337	allow	-	0	-	6000	joahan	claude-code
+1797153354	done	PU-034	3	red-missing	10000	joahan-6	claude-code
+1797153374	done	PU-034	0	-	12000	joahan-6	claude-code
+1797153392	status	PU-036	0	-	4000	joahan-2	claude-code
+1797153394	status	PU-037	0	-	7000	joahan-5	claude-code
+1797153392	status	PU-035	0	-	14000	joahan-1	claude-code
+1797153400	status	PU-036	0	-	7000	joahan-2	claude-code
+1797153406	status	PU-037	0	-	3000	joahan-5	claude-code
+1797153395	status	PU-039	0	-	15000	joahan-7	claude-code
+1797153408	claim	PU-036	0	-	7000	joahan-2	claude-code
+1797153415	inbox	-	0	-	2000	joahan-2	claude-code
+1797153415	claim	PU-037	0	-	12000	joahan-5	claude-code
+1797153423	inbox	-	0	-	4000	joahan-5	claude-code
+1797153426	claim	PU-039	0	-	21000	joahan-7	claude-code
+1797153433	inbox	-	0	-	4000	joahan-7	claude-code
+1797153441	status	PU-034	0	-	1000	joahan-4	claude-code
+1797153442	status	-	0	-	2000	joahan-4	claude-code
+1797153433	claim	PU-035	0	-	39000	joahan-1	claude-code
+1797153447	inbox	-	0	-	2000	joahan-1	claude-code
+1797153447	review	PU-034	0	-	11000	joahan-4	claude-code
+1797153462	status	PU-034	0	-	4000	joahan-4	claude-code
+1797153495	lint	-	0	-	8000	joahan-4	claude-code
+1797153543	status	PU-036	0	-	5000	joahan-2	claude-code
+1797153966	design	-	-	-	-	joahan-3	claude-code
+1797153966	design	-	-	-	-	joahan-3	claude-code
+1797153966	red	PU-036	0	-	90000	joahan-2	claude-code
+1797153868	review	PU-034	0	-	9000	joahan-4	claude-code
+1797153885	merge	PU-034	3	-	12000	joahan-4	claude-code
+1797153966	design	-	-	-	-	joahan-3	claude-code
+1797153915	done	PU-039	0	-	15000	joahan-7	claude-code
