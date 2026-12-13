@@ -1,6 +1,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797114251	status	-	0	-	10000	joahan-plan	claude-code
 1797152312	next	-	0	-	6000	joahan-3	claude-code
 1797152323	followup	PU-024	0	-	4000	joahan-3	claude-code
@@ -63,3 +64,48 @@
 1797153885	merge	PU-034	3	-	12000	joahan-4	claude-code
 1797153966	design	-	-	-	-	joahan-3	claude-code
 1797153915	done	PU-039	0	-	15000	joahan-7	claude-code
+1797153966	done	PU-036	0	-	13000	joahan-2	claude-code
+1797153999	status	PU-035	0	-	5000	joahan-1	claude-code
+1797154006	status	PU-037	0	-	2000	joahan-5	claude-code
+1797154750	red	PU-037	0	-	12000	joahan-5	claude-code
+1797154018	status	PU-036	0	-	1000	joahan-7	claude-code
+1797154019	status	PU-039	0	-	3000	joahan-6	claude-code
+1797154022	review	PU-036	0	-	9000	joahan-7	claude-code
+1797154031	status	PU-036	0	-	3000	joahan-7	claude-code
+1797154032	review	PU-039	0	-	14000	joahan-6	claude-code
+1797154039	status	PU-039	0	-	7000	joahan-6	claude-code
+1797154750	red	PU-035	0	-	57000	joahan-1	claude-code
+1797154185	review	PU-036	0	-	10000	joahan-7	claude-code
+1797154195	merge	PU-036	3	-	11000	joahan-7	claude-code
+1797154212	status	PU-036	0	-	5000	joahan-7	claude-code
+1797154204	wait	PU-034	130	-	317000	joahan-4	claude-code
+1797154750
+1797154229	status	PU-034	1	-	1000	joahan-4	claude-code
+1797154230	review	PU-039	0	-	9000	joahan-6	claude-code
+1797154750
+1797154242	status	PU-039	1	-	1000	joahan-6	claude-code
+1797154316	inbox	-	0	-	4000	joahan-7	claude-code
+1797154391	msg	-	0	-	7000	joahan-1	claude-code
+1797154398	msg	-	0	-	11000	joahan-1	claude-code
+1797154409	done	PU-039	0	-	23000	joahan-7	claude-code
+1797154414	inbox	-	0	-	7000	joahan-7	claude-code
+1797154750	design	-	-	-	-	joahan-3	claude-code
+1797154440	merge	PU-034	3	-	206000	joahan-4	claude-code
+1797154450	status	PU-034	0	-	3000	joahan-4	claude-code
+1797154485	merge	PU-036	0	-	258000	joahan-2	claude-code
+1797154496	merge	PU-034	0	-	34000	joahan-4	claude-code
+1797154500	status	PU-039	0	-	3000	joahan-6	claude-code
+1797154503	review	PU-039	0	-	9000	joahan-6	claude-code
+1797154513	status	PU-039	0	-	4000	joahan-6	claude-code
+1797154546	review	PU-039	0	-	10000	joahan-6	claude-code
+1797154556	merge	PU-039	3	-	10000	joahan-6	claude-code
+1797154601	checkpoint	PU-037	0	-	15000	joahan-5	claude-code
+1797154750
+1797154607	status	PU-035	1	-	2000	joahan-5	claude-code
+1797154750
+1797154609	status	PU-038	1	-	1000	joahan-5	claude-code
+1797154676	inbox	-	0	-	3000	joahan-1	claude-code
+1797154690	inbox	-	0	-	7000	joahan-1	claude-code
+1797154713	inbox	-	0	-	3000	joahan-1	claude-code
+1797154733	log	PU-035	0	-	5000	joahan-1	claude-code
+1797154744	checkpoint	PU-035	0	-	5000	joahan-1	claude-code
