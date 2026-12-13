@@ -174,6 +174,11 @@ export function paletaDeTokens(): Paleta {
   };
 }
 
+/** La paleta del mapa: los tokens de la app, salvo el techo, que se aclara con blanco en cualquier tema. */
+export function paletaDelMapa(): Paleta {
+  return { ...paletaDeTokens(), superficie: "#ffffff" }; // design-lint: ok
+}
+
 // Altura real en metros. Un edificio sin dato en ninguna fuente se dibuja como una losa baja: no se le supone altura.
 const ALTURA = ["coalesce", ["get", "h"], 3];
 const GROSOR_TECHO_M = 0.8;

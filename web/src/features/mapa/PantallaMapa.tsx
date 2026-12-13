@@ -51,6 +51,14 @@ export default function PantallaMapa({
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
 
+  // El centro de mando es oscuro de punta a punta, como su mapa; las demás pantallas siguen en claro.
+  useEffect(() => {
+    document.documentElement.dataset.tema = "oscuro";
+    return () => {
+      delete document.documentElement.dataset.tema;
+    };
+  }, []);
+
   useEffect(() => {
     let vivo = true;
     probarTeselas().then((ok) => vivo && setTeselas(ok ? "osm" : "local"));

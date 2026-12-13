@@ -63,6 +63,37 @@
   --body: "Fira Sans", system-ui, sans-serif;
 }
 
+/* Tema oscuro del centro de mando (lo pone la pantalla del mapa en <html data-tema="oscuro">): paneles en grafito,
+   dorado como acento (texto oscuro encima), guinda aclarado en la marca y el foco, y un semáforo más luminoso
+   para que se lea sobre fondo oscuro. Contrastes WCAG medidos sobre --surface: texto 14.9, secundario 7.0, acento 7.2. */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --bg: #0d0f13;
+  --surface: #171a20;
+  --tint: #20242c;
+  --line: #2c313b;
+  --text: #f2ede4;
+  --text-2: #aaa49b;
+  --accent: #c9a063;
+  --accent-ink: #14100a;
+  --accent-hover: #d9b57c;
+  --coral: #e0567c;
+  --coral-ink: #0d0f13;
+  --disabled: #2c313b;
+  --disabled-ink: #9a968f;
+
+  --estado-gris: #9aa0aa;
+  --estado-verde: #35c47a;
+  --estado-amarillo: #f5c518;
+  --estado-rojo: #ff5a52;
+  --estado-gris-ink: #0d0f13;
+  --estado-verde-ink: #0d0f13;
+  --estado-amarillo-ink: #0d0f13;
+  --estado-rojo-ink: #0d0f13;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
 @theme {
   --font-sans: "Fira Sans", system-ui, sans-serif;
   --font-display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
