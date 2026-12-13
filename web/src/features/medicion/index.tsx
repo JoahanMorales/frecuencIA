@@ -11,9 +11,10 @@ import {
   type NodoEstado,
   type NodoProgreso,
 } from "../../lib/datos";
-import { Boton, Grafica, InsigniaDato, PageHeader, PageLayout, Pasos, Stat, Superficie, ir } from "../../lib/ui";
-import { CurvasEspectro } from "./CurvasEspectro";
+import { Boton, Grafica, InsigniaDato, PageHeader, PageLayout, Pasos, Superficie, ir } from "../../lib/ui";
 import { PasoZonas } from "./PasoZonas";
+import { Pulso } from "./pulso/Pulso";
+import "./pulso/pulso.css";
 import { VibracionEnVivo } from "./VibracionEnVivo";
 import { avisosDelNodo, loQueFalta } from "./zonas";
 
@@ -22,6 +23,7 @@ export const ruta = "/medicion";
 const DURACION_S = 20;
 const MAX_PUNTOS = 900;
 const PASOS = ["Zonas", "Medir", "Resultado"];
+const ID_GUARDAR = "guardar-linea-base";
 
 const CORREGIR = [
   "Dale cinco golpecitos firmes y deja que oscile sola entre uno y otro.",
@@ -53,22 +55,19 @@ function FilaPaso({ actual, acciones }: { actual: number; acciones?: ReactNode }
   );
 }
 
+// Avisos del nodo y errores de una acción: un solo bloque, un renglón por aviso, para que no se encimen.
 function Avisos({ avisos, error }: { avisos: string[]; error: string | null }) {
   if (avisos.length === 0 && !error) return null;
   return (
-    <div className="flex flex-col gap-1" style={{ fontWeight: 600 }}>
+    <div className="pulso-avisos">
       {avisos.length > 0 && (
-        <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="Avisos del nodo">
+        <ul className="m-0 flex list-none flex-col gap-1" aria-label="Avisos del nodo">
           {avisos.map((a) => (
             <li key={a}>{a}</li>
           ))}
         </ul>
       )}
-      {error && (
-        <p role="alert" style={{ margin: 0 }}>
-          {error}
-        </p>
-      )}
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 }
@@ -302,32 +301,51 @@ function PasoMedir({
     <PageLayout
       receta="flujo"
       heroe={
-        <Superficie>
-          <Grafica
-            titulo="Vibración de cada piso"
-            ejes="Tiempo (s) · desplazamiento horizontal (px)"
-            origen={midiendo ? "Seguimiento de puntos por cámara, en vivo" : "Aparece al tomar el pulso"}
-            series={[
-              { nombre: "Piso más alto", estilo: "accent" },
-              { nombre: "Pisos de abajo", estilo: "texto" },
-            ]}
-            alto={200}
-          >
-            {historia.length > 0 ? (
-              <VibracionEnVivo historia={historia} duracionS={DURACION_S} />
-            ) : (
-              <p style={{ margin: 0, color: "var(--text-2)" }}>
-                {midiendo ? "Esperando los primeros cuadros de la cámara…" : "Elige el edificio y toma el pulso: aquí se ve cómo oscila cada piso."}
-              </p>
-            )}
-          </Grafica>
-        </Superficie>
+        midiendo || edificioId === "" ? (
+          <Superficie>
+            <Grafica
+              titulo="Vibración de cada piso"
+              ejes="Tiempo (s) · desplazamiento horizontal (px)"
+              origen="Seguimiento de puntos por cámara, en vivo"
+              series={[
+                { nombre: "Piso más alto", estilo: "accent" },
+                { nombre: "Pisos de abajo", estilo: "texto" },
+              ]}
+              alto={200}
+            >
+              {historia.length > 0 ? (
+                <VibracionEnVivo historia={historia} duracionS={DURACION_S} />
+              ) : (
+                <p style={{ margin: 0, color: "var(--text-2)" }}>
+                  {midiendo ? "Esperando los primeros cuadros de la cámara…" : "Todavía no hay edificios: registra uno en el centro de mando para tomarle el pulso."}
+                </p>
+              )}
+            </Grafica>
+          </Superficie>
+        ) : (
+          <Pulso edificioId={edificioId} />
+        )
       }
     >
       <FilaPaso
         actual={1}
         acciones={
           <>
+            <label className="flex flex-wrap items-center gap-x-3 gap-y-1" style={{ fontSize: 16, minWidth: 0 }}>
+              Edificio
+              <select
+                value={edificioId}
+                disabled={midiendo}
+                onChange={(e) => alElegir(e.target.value)}
+                className="pulso-select"
+              >
+                {edificios.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
             <Boton variante="fantasma" disabled={midiendo} onClick={alCambiarZonas}>
               Cambiar zonas
             </Boton>
@@ -338,44 +356,27 @@ function PasoMedir({
         }
       />
       {avisos}
-      <Superficie tam="sm">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-          <label className="flex items-center gap-3" style={{ fontSize: 16 }}>
-            Edificio
-            <select
-              value={edificioId}
-              disabled={midiendo}
-              onChange={(e) => alElegir(e.target.value)}
-              style={{ height: 44, minWidth: 240, fontSize: 17, fontFamily: "var(--body)", padding: "0 12px", borderRadius: "var(--radius-sm)", border: "1px solid var(--line)", background: "var(--surface)", color: "var(--text)" }}
-            >
-              {edificios.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-          {midiendo ? (
-            <>
-              <p role="status" style={{ margin: 0, fontWeight: 600 }}>
-                Midiendo · {nombre}
-              </p>
-              <span className="num" style={{ fontSize: 32, fontWeight: 600, lineHeight: 1 }}>
-                Quedan {Math.ceil(progreso?.restante_s ?? DURACION_S)} s
-              </span>
-              <span className="num" style={{ fontSize: 20 }}>
-                {golpes === 1 ? "1 golpe detectado" : `${golpes} golpes detectados`}
-              </span>
-            </>
-          ) : (
-            <p style={{ margin: 0, maxWidth: 620 }}>
-              {falta
-                ? `${falta}: vuelve al paso de zonas.`
-                : `Dale cinco golpecitos y deja que oscile sola entre uno y otro (vibración libre). La ventana dura ${DURACION_S} s.`}
+      {midiendo ? (
+        <Superficie tam="sm">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <p role="status" style={{ margin: 0, fontWeight: 600 }}>
+              Midiendo · {nombre}
             </p>
-          )}
-        </div>
-      </Superficie>
+            <span className="num" style={{ fontSize: 32, fontWeight: 600, lineHeight: 1 }}>
+              Quedan {Math.ceil(progreso?.restante_s ?? DURACION_S)} s
+            </span>
+            <span className="num" style={{ fontSize: 20 }}>
+              {golpes === 1 ? "1 golpe detectado" : `${golpes} golpes detectados`}
+            </span>
+          </div>
+        </Superficie>
+      ) : (
+        <p style={{ margin: 0, fontWeight: falta ? 600 : 400 }}>
+          {falta
+            ? `${falta}: vuelve al paso de zonas.`
+            : `Dale cinco golpecitos y deja que oscile sola entre uno y otro (vibración libre). La ventana dura ${DURACION_S} s.`}
+        </p>
+      )}
     </PageLayout>
   );
 }
@@ -396,18 +397,54 @@ function PasoResultado({
   const [errorGuardar, setErrorGuardar] = useState<string | null>(null);
   const f0 = medicion.f0_hz;
   const inc = medicion.incertidumbre_hz;
+  // Al cerrar la confirmación el foco vuelve al botón que la abrió: no se queda en el vacío.
+  const cerrarConfirmacion = () => {
+    setConfirmar(false);
+    document.getElementById(ID_GUARDAR)?.focus();
+  };
+  // Escape la cierra también si el foco salió de ella.
+  useEffect(() => {
+    if (!confirmar) return;
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setConfirmar(false);
+      document.getElementById(ID_GUARDAR)?.focus();
+    };
+    document.addEventListener("keydown", alTeclear);
+    return () => document.removeEventListener("keydown", alTeclear);
+  }, [confirmar]);
   const guardarBase = async () => {
     setErrorGuardar(null);
     try {
       await fijarLineaBase(medicion.edificio_id, medicion.id);
       setGuardada(true);
       setConfirmar(false);
+      document.getElementById(ID_GUARDAR)?.focus();
     } catch (error) {
       setErrorGuardar(error instanceof Error ? error.message : "No se pudo guardar como línea base.");
     }
   };
   return (
-    <PageLayout receta="flujo" heroe={<EspectroDe medicion={medicion} />}>
+    <PageLayout
+      receta="flujo"
+      heroe={
+        <>
+          <Pulso edificioId={medicion.edificio_id} medicionId={medicion.id} />
+          <Superficie tam="sm" aria-label="Datos de la medición">
+            <dl className="pulso-medidas pulso-medidas-4">
+              <Dato
+                etiqueta="Frecuencia natural"
+                valor={f0 === null || inc === null ? null : `${f0.toFixed(2)} ± ${inc.toFixed(2)} Hz`}
+                origen="Mediana entre golpes; ± 1 sigma"
+              />
+              <Dato etiqueta="Calidad" valor={medicion.calidad === null ? null : medicion.calidad.toFixed(2)} origen="Prominencia del pico y puntos seguidos" />
+              <Dato etiqueta="Golpes válidos" valor={String(medicion.golpes_validos)} origen="Detectados por umbral de amplitud" />
+              <Dato etiqueta="Cuadros por segundo" valor={medicion.fps_real.toFixed(1)} origen="Medidos, no nominales" />
+            </dl>
+          </Superficie>
+        </>
+      }
+    >
       <FilaPaso
         actual={2}
         acciones={
@@ -420,7 +457,7 @@ function PasoResultado({
                 <Boton variante="fantasma" onClick={alMedirOtra}>
                   Medir otra vez
                 </Boton>
-                <Boton variante="fantasma" disabled={guardada || confirmar} onClick={() => setConfirmar(true)}>
+                <Boton id={ID_GUARDAR} variante="fantasma" disabled={guardada} aria-expanded={confirmar} onClick={() => setConfirmar(true)}>
                   {guardada ? "Guardada como línea base" : "Guardar como línea base"}
                 </Boton>
               </>
@@ -449,7 +486,7 @@ function PasoResultado({
               su estado sano.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Boton variante="fantasma" onClick={() => setConfirmar(false)}>
+              <Boton variante="fantasma" autoFocus onClick={cerrarConfirmacion}>
                 Cancelar
               </Boton>
               <Boton variante="secundario" onClick={guardarBase}>
@@ -460,59 +497,25 @@ function PasoResultado({
         </Superficie>
       )}
       <Avisos avisos={[]} error={errorGuardar} />
-      <Superficie tam="sm" aria-label={medicion.aceptada ? undefined : "Medición rechazada"}>
-        {!medicion.aceptada && (
-          <div style={{ marginBottom: 12, paddingBottom: 12, borderBottom: "1px solid var(--line)" }}>
-            <h2 style={{ margin: 0, fontSize: 20 }}>Medición rechazada</h2>
-            <p style={{ margin: "2px 0 0" }}>{medicion.motivo_rechazo}</p>
-            <p style={{ margin: "2px 0 0", color: "var(--text-2)" }}>
-              <strong style={{ color: "var(--text)" }}>Cómo corregirla:</strong> {CORREGIR.join(" ")}
-            </p>
-          </div>
-        )}
-        <div className="grid gap-4 sm:grid-cols-4">
-          <Stat
-            etiqueta="Frecuencia natural"
-            valor={f0 === null || inc === null ? null : `${f0.toFixed(2)} ± ${inc.toFixed(2)}`}
-            unidad="Hz"
-            origen="Mediana entre golpes; ± 1 sigma"
-            tam={medicion.aceptada ? "md" : "sm"}
-          />
-          <Stat etiqueta="Calidad" valor={medicion.calidad === null ? null : medicion.calidad.toFixed(2)} origen="Prominencia del pico y puntos seguidos" tam={medicion.aceptada ? "md" : "sm"} />
-          <Stat etiqueta="Golpes válidos" valor={String(medicion.golpes_validos)} origen="Detectados por umbral de amplitud" tam={medicion.aceptada ? "md" : "sm"} />
-          <Stat etiqueta="Cuadros por segundo" valor={medicion.fps_real.toFixed(1)} origen="Medidos, no nominales" tam={medicion.aceptada ? "md" : "sm"} />
-        </div>
-      </Superficie>
+      {!medicion.aceptada && (
+        <Superficie tam="sm" aria-label="Medición rechazada">
+          <h2 style={{ margin: 0, fontSize: 20 }}>Medición rechazada</h2>
+          <p style={{ margin: "2px 0 0" }}>{medicion.motivo_rechazo}</p>
+          <p style={{ margin: "2px 0 0", color: "var(--text-2)" }}>
+            <strong style={{ color: "var(--text)" }}>Cómo corregirla:</strong> {CORREGIR.join(" ")}
+          </p>
+        </Superficie>
+      )}
     </PageLayout>
   );
 }
 
-function EspectroDe({ medicion }: { medicion: MedicionDatos }) {
-  const espectro = medicion.espectro;
-  const picos: { f: number; rotulo: string; estilo: "accent" | "texto"; fila: 0 | 1 }[] = [];
-  if (medicion.f0_hz !== null) picos.push({ f: medicion.f0_hz, rotulo: `${medicion.f0_hz.toFixed(2)} Hz`, estilo: "accent", fila: 0 });
-  const cruda = medicion.f0_cruda_hz;
-  if (cruda !== null && (medicion.f0_hz === null || Math.abs(cruda - medicion.f0_hz) > 0.3)) {
-    picos.push({ f: cruda, rotulo: `${cruda.toFixed(1)} Hz · cámara`, estilo: "texto", fila: medicion.f0_hz === null ? 0 : 1 });
-  }
+function Dato({ etiqueta, valor, origen }: { etiqueta: string; valor: string | null; origen: string }) {
   return (
-    <Superficie>
-      <Grafica
-        titulo="Espectro de vibración"
-        ejes="Frecuencia (Hz) · potencia normalizada"
-        origen={`Seguimiento de puntos por cámara, ${medicion.golpes_validos} golpes, ventana de ${Math.round(medicion.duracion_s)} s`}
-        series={[
-          { nombre: "Compensada (movimiento del edificio)", estilo: "accent" },
-          { nombre: "Cruda (incluye el movimiento de la cámara)", estilo: "punteada" },
-        ]}
-        alto={medicion.aceptada ? 212 : 150}
-      >
-        {espectro ? (
-          <CurvasEspectro espectro={espectro} picos={picos} />
-        ) : (
-          <p style={{ margin: 0, color: "var(--text-2)" }}>Esta medición no trae espectro: no hubo señal suficiente para calcularlo.</p>
-        )}
-      </Grafica>
-    </Superficie>
+    <div className="pulso-medida">
+      <dt>{etiqueta}</dt>
+      <dd className="num">{valor ?? "no medido"}</dd>
+      <dd className="pulso-nota">{origen}</dd>
+    </div>
   );
 }
