@@ -1,8 +1,8 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797153330
-AVAILABLE: -
+Updated: 1797153337
+AVAILABLE: PU-035 PU-036 PU-037 PU-038 PU-039 
 CLAIMED: PU-033 PU-034 
 BLOCKED: -
 REVIEW: PU-028 PU-031 PU-032 
@@ -18,11 +18,11 @@ PU-034 | CLAIMED | joahan-6 | until 1797155990
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797152355 | allow | joahan | freeze exception: PU-033 | Why: landing nueva despues del freeze
 - 1797152482 | PU-034 | follow-up of PU-009 by joahan-3: Rediseño de toda la app: tipografía, tamaños y componentes sobre la dirección nueva | Why: same Paths, no scope change
 - 1797152502 | allow | joahan | freeze exception: PU-034 | Why: rediseno de toda la app despues del freeze
 - 1797153290 | PU-034 | Plex Serif+Sans; chips e insignias rectos; pestañas de texto; tokens --line-strong, --serie-2, --focus | Why: Bebas en mayúsculas y todo en 600 hacían ve
 - 1797153330 | plan | joahan/joahan | tasks added: PU-035 PU-036 PU-037 PU-038 PU-039 | Why: backlog without PR (Plan-Channel: claims)
+- 1797153337 | allow | joahan | freeze exception: PU-035 PU-036 PU-037 PU-038 PU-039 | Why: mejora de camara e historial del dia
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
