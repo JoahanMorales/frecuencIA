@@ -1,4 +1,4 @@
-"""Contrato de datos de Pulso Urbano (IDEA.md §6; detalle en docs/CONTRATO.md).
+"""Contrato de datos de FrecuencIA (IDEA.md §6; detalle en docs/CONTRATO.md).
 
 Antes de empujar un cambio aquí: `uak msg impact:PU-002 --kind contract "…"`.
 """

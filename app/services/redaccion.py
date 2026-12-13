@@ -108,7 +108,7 @@ class RedaccionPlantilla:
 
 
 _INSTRUCCIONES = f"""Redactas, en español llano y sin tecnicismos, frases para el informe que recibe \
-Protección Civil de la Ciudad de México después de un sismo. Pulso Urbano es tamizaje para priorizar \
+Protección Civil de la Ciudad de México después de un sismo. FrecuencIA es tamizaje para priorizar \
 inspecciones: no certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.
 
 Reglas obligatorias:

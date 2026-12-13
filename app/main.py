@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import routers
 
-app = FastAPI(title="Pulso Urbano")
+app = FastAPI(title="FrecuencIA")
 
 
 @app.get("/api/health")

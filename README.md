@@ -1,4 +1,4 @@
-# Pulso Urbano
+# FrecuencIA
 
 *Le tomamos el pulso a los edificios.*
 

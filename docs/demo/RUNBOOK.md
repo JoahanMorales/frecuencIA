@@ -1,6 +1,6 @@
 # Guía de operación de la demo
 
-Pulso Urbano es **tamizaje para priorizar inspecciones**: no certifica que un edificio sea seguro ni sustituye a un ingeniero estructural. La pantalla lo dice siempre; quien presenta también.
+FrecuencIA es **tamizaje para priorizar inspecciones**: no certifica que un edificio sea seguro ni sustituye a un ingeniero estructural. La pantalla lo dice siempre; quien presenta también.
 
 El color que salga es el medido y no se fuerza: el guion dice «cambia de color», no «se pone en rojo».
 

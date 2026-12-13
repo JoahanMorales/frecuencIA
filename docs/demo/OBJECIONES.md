@@ -1,11 +1,11 @@
-# Respuestas a objeciones · Pulso Urbano
+# Respuestas a objeciones · FrecuencIA
 
 Para la ronda de preguntas. Cada respuesta cabe en unos 20 segundos. Primero va lo que se dice; debajo, lo que hay detrás, por si repreguntan.
 
 Tres reglas:
 - Si no lo sabemos, se dice «no lo sabemos» o «no lo hemos medido».
 - Ninguna cifra fuera de «Se puede decir en el pitch» de `docs/HECHOS.md`.
-- Pulso Urbano es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.
+- FrecuencIA es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.
 
 ## 1. ¿Y si la cámara tiembla?
 

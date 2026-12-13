@@ -1,4 +1,4 @@
-"""Arranca la demo de Pulso Urbano con un solo comando (igual en macOS, Linux y Windows).
+"""Arranca la demo de FrecuencIA con un solo comando (igual en macOS, Linux y Windows).
 
     uv run python scripts/demo.py                      # cámara 0, abre el navegador en #/mapa
     uv run python scripts/demo.py --archivo RUTA       # plan B: un video grabado
@@ -259,7 +259,7 @@ def arrancar(args) -> int:
 
 
 def _parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="Arranca la demo de Pulso Urbano.")
+    p = argparse.ArgumentParser(description="Arranca la demo de FrecuencIA.")
     p.add_argument("--archivo", type=Path, help="plan B: medir con un video grabado en vez de la cámara")
     p.add_argument("--reiniciar", action="store_true", help="deja la base limpia, solo con las maquetas")
     p.add_argument("--comprobar", action="store_true", help="revisa dependencias, cámara, cuadros por segundo y luz, y sale")
@@ -272,7 +272,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = _parser().parse_args(argv)
-    print("Pulso Urbano · demo")
+    print("FrecuencIA · demo")
     if args.comprobar:
         bien = comprobar_dependencias(con_web=False) and comprobar_motor()
         if args.archivo:
