@@ -1,7 +1,7 @@
 # STATE
 
 Phase: feature freeze; authorized fixes, rehearsal and submission only
-Updated: 1797158197
+Updated: 1797158220
 AVAILABLE: PU-038 PU-042 
 CLAIMED: PU-033 
 BLOCKED: -
@@ -12,7 +12,7 @@ CANCELLED: -
 Claims (first 24; status --task ID shows detail):
 PU-028 | REVIEW | cris-devin | until 1797108307
 PU-031 | REVIEW | devmoraless-2 | until 1797143067
-PU-033 | CLAIMED | joahan-3 | until 1797155068 (EXPIRED: release --expired --read-summary TOKEN)
+PU-033 | CLAIMED | joahan-3 | until 1797160920
 PU-040 | REVIEW | joahan-jetson | until 1797172499
 PU-041 | REVIEW | joahan-jetson | until 1797172490
 
