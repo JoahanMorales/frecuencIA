@@ -1,0 +1,20 @@
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+1797153686	next	-	0	-	5819	joahan-1	claude-code
+1797153690	status	-	0	-	366	-	claude-code
+1797153693	status	PU-033	0	-	309	-	claude-code
+1797153694	status	PU-034	1	-	377	-	claude-code
+1797153695	status	PU-036	1	-	806	-	claude-code
+1797153695	status	PU-038	0	-	331	-	claude-code
+1797153695	status	PU-039	1	-	305	-	claude-code
+1797153823	status	PU-037	0	-	3784	-	claude-code
+1797153871	plan	-	2	no-identity	139	-	claude-code
+1797153881	plan	PU-041	0	-	7897	joahan-jetson	claude-code
+1797154010	plan	PU-042	0	-	3994	joahan	claude-code
+1797154027	plan	PU-042	0	-	4922	joahan	claude-code
+1797154049	plan	-	0	-	21792	joahan	claude-code
+1797154078	status	PU-041	0	-	6123	joahan-jetson	claude-code
+1797154085	claim	PU-041	0	-	6424	joahan-jetson	claude-code
+1797154091	inbox	-	0	-	5759	joahan-jetson	claude-code
+1797154132	status	PU-041	0	-	3626	joahan-jetson	claude-code
+1797154146	red	PU-041	0	-	17881	joahan-jetson	claude-code
+1797154280	done	PU-041	0	-	12456	joahan-jetson	claude-code
