@@ -9,6 +9,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797114251	status	-	0	-	10000	joahan-plan	claude-code
 1797152312	next	-	0	-	6000	joahan-3	claude-code
 1797152323	followup	PU-024	0	-	4000	joahan-3	claude-code
@@ -246,3 +247,13 @@
 1797180994	status	PU-038	0	-	50000	joahan-4	claude-code
 1797181048	next	-	0	-	7000	joahan-4	claude-code
 1797181055	status	-	0	-	1000	joahan-4	claude-code
+1797181773	status	-	0	-	65000	joahan-4	claude-code
+1797181838	review	PU-038	3	conflict	39000	joahan-4	claude-code
+1797181879	status	-	0	-	34000	joahan-4	claude-code
+1797181929	claim	PU-042	0	-	83000	joahan-4	claude-code
+1797182012	inbox	-	0	-	58000	joahan-4	claude-code
+1797182070	review	PU-038	0	-	57000	joahan-4	claude-code
+1797182138	review	PU-038	0	-	60000	joahan-4	claude-code
+1797182208	merge	PU-038	3	-	169000	joahan-4	claude-code
+1797182384	release	PU-042	0	-	44000	joahan-4	claude-code
+1797182429	status	PU-038	0	-	54000	joahan-4	claude-code
