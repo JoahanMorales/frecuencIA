@@ -1,5 +1,6 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797092593	status	PU-024	0	-	22016	devmoraless-1	claude-code
 1797092703	status	-	0	-	19126	devmoraless-1	claude-code
 1797092724	status	PU-024	0	-	19892	devmoraless-1	claude-code
@@ -22,3 +23,16 @@
 1797129054	status	-	0	-	57660	devmoraless-1	claude-code
 1797129106	status	PU-028	0	-	51654	devmoraless-1	claude-code
 1797129149	status	PU-031	0	-	42208	devmoraless-1	claude-code
+1797129210	tick	-	130	-	59753	devmoraless-1	claude-code
+1797129269	status	-	0	-	64101	devmoraless-1	claude-code
+1797129270	tick	-	130	-	59659	devmoraless-1	claude-code
+1797129332	status	PU-028	0	-	58314	devmoraless-1	claude-code
+1797129392	tick	-	130	-	59689	devmoraless-1	claude-code
+1797129420	tick	-	130	-	59663	devmoraless-1	claude-code
+1797129480	tick	-	130	-	59650	devmoraless-1	claude-code
+1797129496	tick	-	130	-	99690	devmoraless-1	claude-code
+1797129610	tick	-	130	-	109706	devmoraless-1	claude-code
+1797129631	tick	-	130	-	59617	devmoraless-1	claude-code
+1797129686	status	PU-031	0	-	54321	devmoraless-1	claude-code
+1797129708	status	PU-032	0	-	94186	devmoraless-1	claude-code
+1797129832	status	-	0	-	55557	devmoraless-1	claude-code
