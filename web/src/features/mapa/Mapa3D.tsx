@@ -7,7 +7,6 @@ import {
   ZOCALO,
   cargarEdificios,
   estiloCiudad,
-  paletaDelMapa,
   paletaDeTokens,
   type MapLibre,
   type Mapa,
@@ -50,7 +49,7 @@ export function Mapa3D({
         if (!vivo || !caja.current) return;
         mapa = new gl.Map({
           container: caja.current,
-          style: estiloCiudad(paletaDelMapa()),
+          style: estiloCiudad(paletaDeTokens()),
           center: ZOCALO,
           ...CAMARA,
           maxPitch: 70,
