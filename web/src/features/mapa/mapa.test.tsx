@@ -163,8 +163,8 @@ test("elementos_simulados_llevan_la_palabra_simulado", async () => {
 
   render(<PantallaMapa probarTeselas={sinTeselas} />);
 
-  const interruptor = await screen.findByRole("switch", { name: "Simulacro de ciudad" });
-  await waitFor(() => expect(interruptor.getAttribute("aria-checked")).toBe("true"));
+  // El centro de mando ya no ofrece encender el simulacro de ciudad (lo pidió el equipo el 12 dic).
+  expect(screen.queryByRole("switch", { name: "Simulacro de ciudad" })).toBeNull();
   const lista = await screen.findByRole("list", { name: "Orden de inspección" });
   await waitFor(() => expect(within(lista).getAllByRole("listitem")).toHaveLength(2));
   expect(within(lista).getAllByRole("listitem")[1].textContent).toContain("simulado");

@@ -3,9 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   abrirEvento,
-  apagarSimulacro,
   cerrarEvento,
-  encenderSimulacro,
   useEdificios,
   useEventoAbierto,
   usePrioridad,
@@ -66,7 +64,6 @@ export default function PantallaMapa({
   const alAbrir = useCallback((id: string) => ir(`/edificio/${id}`), []);
 
   const lista: Edificio[] = edificios.estado === "datos" ? edificios.datos : [];
-  const simulacroEncendido = lista.some((e) => e.demo_data);
   const marcadores = useMemo(() => lista.map(aMarcador), [lista]);
   const conteos = useMemo(() => {
     const c: Record<ColorEstado, number> = { rojo: 0, amarillo: 0, verde: 0, gris: 0 };
@@ -90,7 +87,7 @@ export default function PantallaMapa({
 
   const subtitulo =
     evento.estado === "datos"
-      ? `${evento.datos.nombre} · registrado a las ${hora(evento.datos.iniciado_en)} · la lista se reordena con cada medición`
+      ? `${evento.datos.nombre} · registrado a las ${hora(evento.datos.iniciado_en)}`
       : "Sin sismo registrado · los edificios muestran su último estado medido";
 
   // El mapa va limpio: la leyenda vive en el panel. Solo la atribución flota (en pantalla angosta va debajo).
@@ -139,24 +136,6 @@ export default function PantallaMapa({
         subtitulo={subtitulo}
         acciones={
           <>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={simulacroEncendido}
-              aria-label="Simulacro de ciudad"
-              disabled={ocupado}
-              onClick={() => accion(simulacroEncendido ? apagarSimulacro : encenderSimulacro, edificios.recargar)}
-              className="flex items-center gap-2"
-              style={{ background: "none", border: 0, cursor: "pointer", fontFamily: "var(--body)", fontSize: 16, color: "var(--text)", padding: 0 }}
-            >
-              <span
-                aria-hidden="true"
-                style={{ width: 40, height: 22, borderRadius: 999, background: simulacroEncendido ? "var(--accent)" : "var(--disabled)", position: "relative", transition: "background-color 150ms" }}
-              >
-                <span style={{ position: "absolute", top: 3, left: simulacroEncendido ? 21 : 3, width: 16, height: 16, borderRadius: 999, background: "var(--surface)", transition: "left 150ms" }} />
-              </span>
-              Simulacro de ciudad
-            </button>
             {eventoId ? (
               <>
                 <Boton variante="secundario" disabled={ocupado} onClick={() => accion(() => cerrarEvento(eventoId))}>
