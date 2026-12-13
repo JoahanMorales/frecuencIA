@@ -1,0 +1,6 @@
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+1797133398	status	-	0	-	30738	-	other
+1797133425	status	PU-032	0	-	17188	devmoraless-devin	other
+1797133428	status	PU-031	0	-	2529	devmoraless-devin	other
+1797133443	next	-	0	-	15008	devmoraless-devin	other
+1797133610	merge	PU-032	3	-	48127	devmoraless-devin	devin
