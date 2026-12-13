@@ -136,3 +136,48 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:** Busca video público de una cámara fija de la CDMX que muestre los mismos edificios antes y durante o después del sismo del 19 de septiembre de 2017. Por cada candidato: enlace, quién lo publicó, licencia o condiciones de uso, resolución, cuadros por segundo, duración, si la cámara es fija, y qué edificios se ven., Para cada uno responde con criterio técnico si el método se le puede aplicar: se necesita al menos 25 cuadros por segundo reales, movimiento de varios pixeles o subpixel medible sobre el ruido de compresión, referencias fijas a la misma distancia, y un «antes» comparable. Un edificio de 5 pisos vibra a pocos Hz y su movimiento ambiental a cientos de metros es de milésimas de pixel: el documento dice sin rodeos si eso es medible con ese video., Conclusión en tres líneas: sirve, no sirve, o sirve solo como ilustración del movimiento durante el sismo (no como medición de daño)., No se descarga, guarda ni añade al repositorio ningún video. No se nombra ningún edificio real como dañado a partir de un análisis propio. Si no hay nada que sirva, la alternativa honesta se propone por escrito (por ejemplo, un video propio de un edificio real medido dos veces, o los estudios publicados que sí midieron frecuencia antes y después, con su cita).
 - **Verify:** `test -s docs/spikes/video-19s.md && grep -q "Conclusión" docs/spikes/video-19s.md`
 - **Next step:** busca primero los videos de webcams públicas de la ciudad de ese día y anota cuadros por segundo y resolución
+## PU-040 · Nodo de campo en la Jetson: grabar con marcas de tiempo reales y medir con pulso
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 1.5 h
+- **Rubric / Spec:** C1, C3 · IDEA.md §4 y §5; nadie ha probado el motor con una cámara real
+- **Depends on:** PU-011
+- **Related:** PU-035, PU-037
+- **Paths:** jetson/
+- **Reads:** pulso/captura.py, pulso/medir.py, pulso/nodo.py
+- **Freeze-Allowed:** yes
+- **Acceptance:** `jetson/grabar.py` graba la ventana de medición con la cámara de la Jetson y deja, junto al video, el archivo de marcas de tiempo por cuadro (reloj monotónico tomado en el hilo de captura) en el formato que ya lee el módulo de captura de pulso (solo se lee, no se edita). No reescribe el método: la medición la hace `pulso` tal como está., Antes de grabar toma la foto de referencia de la escena quieta y la guarda solo en la Jetson, en una carpeta ignorada por git., Reporta cuadros por segundo reales y el hueco más largo entre cuadros; con menos de 25 cuadros por segundo o un hueco mayor de 100 ms lo dice con el número medido y no entrega medición., `jetson/README.md` dice cómo instalar en la Jetson (`jetson/requirements.txt`, aparte de las dependencias del proyecto), cómo grabar y cómo medir y enviar con `python -m pulso.nodo --archivo`, y lleva el informe de la primera medición real: modelo de Jetson, cámara, resolución, distancia, iluminación, cuadros por segundo, jitter, golpes detectados, frecuencia con incertidumbre o el motivo exacto de rechazo. Lo que no se corrió dice «no se corrió» con el error exacto., Ningún video, foto ni peso de modelo entra al repositorio.
+- **Tests:** las_marcas_de_tiempo_salen_del_reloj_monotonico, un_hueco_de_mas_de_100_ms_se_reporta_y_no_se_mide, menos_de_25_cuadros_por_segundo_se_rechaza_con_el_numero, el_archivo_de_tiempos_lo_lee_pulso_captura
+- **Verify:** `uv run pytest -q jetson/tests/`
+- **Next step:** lee `pulso/captura.py` para el formato del archivo de tiempos y escribe `el_archivo_de_tiempos_lo_lee_pulso_captura`
+
+## PU-041 · El servidor reenvía las órdenes a la mesa sísmica
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 1 h
+- **Rubric / Spec:** C1 · el sismo de la demo se lanza desde la misma pantalla donde se registra
+- **Depends on:** PU-012
+- **Paths:** app/routers/mesa.py, app/services/mesa.py, app/tests/test_mesa.py, docs/mesa.md, .env.example
+- **Freeze-Allowed:** yes
+- **Acceptance:** El servidor reenvía a la mesa (servidor aparte en la Jetson, dirección en `MESA_URL` y clave en `MESA_TOKEN`, ambas solo en `.env`): `GET /api/mesa/estado`, `POST /api/mesa/sismo` (intensidad 1 a 10, segundos 3 a 120), `POST /api/mesa/escenario` y `POST /api/mesa/parar`. La clave nunca llega al navegador ni a una respuesta., Sin `MESA_URL`, o si la mesa no responde en 3 s, `estado` devuelve `disponible: false` con el motivo y las órdenes responden 503 con un texto en español; nada se inventa: no hay estado simulado de la mesa., La página propia de la mesa en la Jetson sigue funcionando sin la app: esta tarea no la toca., `docs/mesa.md` documenta las rutas, las dos variables y la forma del estado.
+- **Tests:** sin_mesa_configurada_dice_no_disponible, la_clave_no_sale_en_ninguna_respuesta, la_intensidad_fuera_de_rango_se_rechaza, mesa_que_no_responde_da_503_con_motivo, parar_se_reenvia_a_la_mesa
+- **Verify:** `uv run pytest -q app/tests/test_mesa.py`
+- **Next step:** escribe `sin_mesa_configurada_dice_no_disponible` con un transporte falso de httpx
+
+## PU-042 · Panel «Mesa sísmica» en el centro de mando
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 1.5 h
+- **Rubric / Spec:** C1, C2 · el sismo de la demo se lanza desde la misma pantalla donde se registra
+- **Depends on:** PU-041
+- **Related:** PU-034, PU-032
+- **Paths:** web/src/features/mesa/, web/src/features/mapa/PantallaMapa.tsx
+- **Reads:** web/src/lib/ui/, web/DESIGN.md, docs/mesa.md
+- **Freeze-Allowed:** yes
+- **Acceptance:** Recipe: flow · En el centro de mando, junto a «Registrar sismo», un panel «Mesa sísmica»: intensidad, duración, iniciar, parar y el estado en vivo (conectada, temblando, quieta), leído de las rutas de la mesa del servidor., «Parar» siempre está a la vista mientras tiembla. Si la mesa no está disponible el panel lo dice con el motivo y no muestra controles muertos., La intensidad se rotula «nivel de la mesa, de 1 a 10»; no se llama Richter ni magnitud., El panel tiene su propio cliente dentro de su carpeta; en la pantalla del mapa solo se monta., `design-lint`, capturas en `.uak-shots/PU-042/` y `design-critic` SHIP. Las pruebas existentes del mapa siguen pasando sin cambiar sus aserciones.
+- **Tests:** sin_mesa_el_panel_dice_no_disponible, iniciar_manda_intensidad_y_duracion, parar_esta_a_la_vista_mientras_tiembla, el_nivel_no_se_llama_richter
+- **Verify:** `npm --prefix web run build && bash .uak/bin/design-lint && npx --prefix web vitest run --root web src/features/mesa src/features/mapa`
+- **Next step:** dibuja el panel con un doble del estado de la mesa antes de conectar la API

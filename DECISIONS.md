@@ -40,3 +40,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797153290 | PU-034 | Plex Serif+Sans; chips e insignias rectos; pestañas de texto; tokens --line-strong, --serie-2, --focus | Why: Bebas en mayúsculas y todo en 600 hacían ver la app como cartel; el dorado da 2.8:1 y no sirve de foco ni de serie
 - 1797153330 | plan | joahan/joahan | tasks added: PU-035 PU-036 PU-037 PU-038 PU-039 | Why: backlog without PR (Plan-Channel: claims)
 - 1797153337 | allow | joahan | freeze exception: PU-035 PU-036 PU-037 PU-038 PU-039 | Why: mejora de camara e historial del dia
+- 1797154041 | plan | joahan/joahan | tasks added: PU-040 PU-041 PU-042 | Why: backlog without PR (Plan-Channel: claims)
