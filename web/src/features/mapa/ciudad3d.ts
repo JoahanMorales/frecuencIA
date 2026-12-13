@@ -1,5 +1,5 @@
-// Vista 3D de la ciudad: los edificios reales del centro extruidos a su altura, muros en violeta que
-// llega al morado de la marca en las torres, techos blancos, suelo blanco, parques y agua.
+// Vista 3D de la ciudad: los edificios reales del centro extruidos a su altura, muros en dorado que
+// tira al guinda de la marca en las torres, techos blancos, suelo blanco, parques y agua.
 // Los edificios reales nunca llevan color de semáforo: ese es solo de los marcadores.
 // Las huellas y alturas son locales (`web/public/mapa/edificios-centro.json`, de `scripts/alturas_centro.py`).
 // MapLibre GL se carga en tiempo de ejecución (versión fija, con integridad) y calles, parques y agua
@@ -179,17 +179,17 @@ const GROSOR_TECHO_M = 0.8;
 // Con toda la ciudad en cuadro los edificios serían ruido de pixeles: se dibujan desde la vista de colonia.
 const ZOOM_EDIFICIOS = 13.2;
 // Colores del terreno: no son tokens de la app porque solo existen dentro del mapa.
-const SUELO = "#f1effb"; // design-lint: ok
-const MURO = "#6a5cf0"; // design-lint: ok
-const HUELLA_LEJANA = "#dcd9f6"; // design-lint: ok
+const SUELO = "#f8f4ec"; // design-lint: ok
+const MURO = "#cfae78"; // design-lint: ok
+const HUELLA_LEJANA = "#ece2d0"; // design-lint: ok
 const CALLE = "#ffffff"; // design-lint: ok
-const BORDE_CALLE = "#d5d1ea"; // design-lint: ok
-const SOMBRA = "#c3bdea"; // design-lint: ok // design-lint: ok
-const VEGETACION = "#a9d95f"; // design-lint: ok
+const BORDE_CALLE = "#e3d9c6"; // design-lint: ok
+const SOMBRA = "#dccdb1"; // design-lint: ok // design-lint: ok
+const VEGETACION = "#b9d98a"; // design-lint: ok
 const AGUA = "#9bd3f2"; // design-lint: ok
 const anchoCalle = (k: number) => ["interpolate", ["exponential", 1.6], ["zoom"], 11, 0.5 * k, 14, 2.5 * k, 16, 9 * k, 18, 26 * k];
 
-/** Estilo de MapLibre: suelo blanco, muros violeta con caras en sombra, techos blancos, parques y agua. */
+/** Estilo de MapLibre: suelo claro, muros dorados con caras en sombra, techos blancos, parques y agua. */
 export function estiloCiudad(p: Paleta) {
   const teselas = (capa: string) => ({ source: "ciudad", "source-layer": capa });
   const calles = { type: "line", ...teselas("transportation"), filter: ["!=", ["get", "class"], "rail"], layout: { "line-cap": "round", "line-join": "round" } };
@@ -229,7 +229,7 @@ export function estiloCiudad(p: Paleta) {
         source: "edificios",
         minzoom: ZOOM_EDIFICIOS,
         paint: {
-          "fill-extrusion-color": ["interpolate", ["linear"], ALTURA, 0, MURO, 60, MURO, 220, p.marca],
+          "fill-extrusion-color": ["interpolate", ["linear"], ALTURA, 0, MURO, 80, MURO, 400, p.marca],
           "fill-extrusion-height": ALTURA,
           "fill-extrusion-vertical-gradient": false,
         },
