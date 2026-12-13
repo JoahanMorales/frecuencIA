@@ -5,7 +5,7 @@ export { PanelMesa } from "./PanelMesa";
 export const ruta = "/mesa";
 
 /** Pantalla propia de la mesa (`#/mesa`). El mismo panel se puede montar junto a «Registrar sismo». */
-export default function PantallaMesa(_: { params: Record<string, string> }) {
+export default function PantallaMesa() {
   return (
     <>
       <PageHeader
