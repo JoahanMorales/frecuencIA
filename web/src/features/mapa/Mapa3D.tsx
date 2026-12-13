@@ -5,6 +5,7 @@ import {
   CAMARA,
   ESPERA_CARGA_MS,
   ZOCALO,
+  cargarEdificios,
   estiloCiudad,
   paletaDeTokens,
   type MapLibre,
@@ -50,15 +51,15 @@ export function Mapa3D({
           style: estiloCiudad(paletaDeTokens()),
           center: ZOCALO,
           ...CAMARA,
-          maxPitch: 60,
+          maxPitch: 70,
           canvasContextAttributes: { antialias: true },
           attributionControl: false,
         });
         mapa.addControl(new gl.NavigationControl({ visualizePitch: true }), "top-left");
         mapa.addControl(
           new gl.AttributionControl({
-            // En pantalla angosta la atribución completa taparía el mapa: queda plegada tras su botón.
-            compact: caja.current.clientWidth < 640,
+            // La atribución completa ocupa tres renglones sobre el mapa: queda plegada tras su botón.
+            compact: true,
             customAttribution: `${ATRIBUCION_3D} · <a href="${URL_ATRIBUCION_LOCAL}">${ATRIBUCION_LOCAL}</a>`,
           }),
           "bottom-right",
@@ -104,6 +105,18 @@ export function Mapa3D({
     );
   }, [listo, geo]);
 
+  // Los edificios con su altura llegan aparte; si el archivo falta, quedan las huellas planas de las teselas.
+  useEffect(() => {
+    if (!listo) return;
+    let vivo = true;
+    cargarEdificios()
+      .then((edificios) => vivo && listo.mapa.getSource("edificios")?.setData(edificios))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [listo]);
+
   // Encuadre: las maquetas juntas se ven a nivel de calle; con el simulacro de ciudad, todas a la vez.
   const tramo = marcadores.length
     ? [
@@ -119,7 +132,7 @@ export function Mapa3D({
     if (este - oeste < TRAMO_CERCANO && norte - sur < TRAMO_CERCANO) {
       listo.mapa.jumpTo({ center: [(oeste + este) / 2, (sur + norte) / 2], ...CAMARA });
     } else {
-      listo.mapa.fitBounds([[oeste, sur], [este, norte]], { padding: 48, pitch: 30, bearing: CAMARA.bearing, animate: false });
+      listo.mapa.fitBounds([[oeste, sur], [este, norte]], { padding: 48, pitch: 45, bearing: CAMARA.bearing, animate: false });
     }
   }, [listo, tramo]);
 
@@ -153,7 +166,7 @@ export function Mapa3D({
     <div
       ref={caja}
       role="region"
-      aria-label="Mapa 3D de la Ciudad de México con edificios de OpenStreetMap"
+      aria-label="Mapa 3D de la Ciudad de México con los edificios a su altura"
       aria-busy={listo === null}
       style={{ height: "100%", width: "100%" }}
     />

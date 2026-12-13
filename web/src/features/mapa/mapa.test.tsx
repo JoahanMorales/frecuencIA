@@ -12,7 +12,7 @@ import {
   StreamDoble,
 } from "../../lib/datos/dobles";
 import type { Edificio, Estado, Prioridad } from "../../lib/datos/tipos";
-import { estiloCiudad, mezclar, soportaWebGL, type MapLibre } from "./ciudad3d";
+import { decodificarEdificios, estiloCiudad, mezclar, soportaWebGL, type MapLibre } from "./ciudad3d";
 import PantallaMapa from "./PantallaMapa";
 
 const CONTORNO = {
@@ -312,4 +312,39 @@ test("los_edificios_reales_van_en_el_color_de_la_marca_nunca_en_colores_del_sema
   expect(capa("techos").paint["fill-extrusion-base"]).toEqual(capa("muros").paint["fill-extrusion-height"]);
   expect(JSON.stringify(estilo)).not.toMatch(/estado|green|red|yellow/);
   expect(mezclar("#000000", "#ffffff", 0.5)).toBe("rgb(128, 128, 128)"); // design-lint: ok
+});
+
+test("los_edificios_locales_se_decodifican_con_su_altura_y_sin_dato_quedan_en_null", () => {
+  const coleccion = decodificarEdificios({
+    zona: [-99.18, 19.41, -99.118, 19.452],
+    edificios: [
+      [47.2, "ob", [[1000, 2000, 100, 0, 0, 100, -100, -100]]],
+      [null, null, [[0, 0, 10, 0, 0, 10, -10, -10]]],
+    ],
+  });
+
+  expect(coleccion.features).toHaveLength(2);
+  expect(coleccion.features[0].properties.h).toBe(47.2);
+  expect(coleccion.features[1].properties.h).toBeNull();
+  const anillo = coleccion.features[0].geometry.coordinates[0];
+  expect(anillo).toHaveLength(4);
+  expect(anillo[0][0]).toBeCloseTo(-99.179, 6);
+  expect(anillo[0][1]).toBeCloseTo(19.412, 6);
+  expect(anillo[1][0]).toBeCloseTo(-99.1789, 6);
+  // El anillo cierra: el último punto es el primero.
+  expect(anillo[3][0]).toBeCloseTo(anillo[0][0], 9);
+  expect(anillo[3][1]).toBeCloseTo(anillo[0][1], 9);
+});
+
+test("la_altura_de_los_muros_sale_del_dato_del_edificio_y_no_se_supone_cuando_falta", () => {
+  const paleta = { marca: "#3e108a", superficie: "#ffffff", fondo: "#f8f6fc", tinte: "#e4dbf5", linea: "#d6cbeb", texto: "#1d1033" }; // design-lint: ok
+  const estilo = estiloCiudad(paleta);
+  const muros = estilo.layers.find((c) => c.id === "muros") as { source: string; minzoom: number; paint: Record<string, unknown> };
+
+  expect(muros.source).toBe("edificios");
+  expect(estilo.sources.edificios.type).toBe("geojson");
+  // Altura en metros del dato `h`; sin dato, una losa baja de 3 m.
+  expect(muros.paint["fill-extrusion-height"]).toEqual(["coalesce", ["get", "h"], 3]);
+  // Con toda la ciudad en cuadro no se dibujan edificios (serían ruido de pixeles).
+  expect(muros.minzoom).toBeGreaterThan(13);
 });
