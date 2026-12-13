@@ -336,7 +336,7 @@ export function Escenario({
         {duracion <= 0 ? "Estas formas no traen trayectoria: se dibuja solo la posición inicial. " : ""}
         {faltante ? `${faltante}: sin formas guardadas; se dibuja solo la otra prueba. ` : ""}
         Contornos de {frente.formas.modelo}
-        {frente.formas.demo_data ? " sobre video sintético" : ""}; sirven para dibujar, la frecuencia no sale de ellos. Trayectoria guardada a 10 puntos por segundo como máximo.
+        {frente.formas.demo_data ? " sobre video sintético" : ""}: sirven para dibujar; la frecuencia no sale de ellos.
       </p>
     </div>
   );

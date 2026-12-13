@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { Espectro } from "../../../lib/datos";
 import { ChipEstado } from "../../../lib/ui";
 import { useTamano } from "../lienzo";
+import { Conmutador } from "./Conmutador";
 import type { EstadoDeEntrada } from "./datos";
 import { hz, pct } from "./formato";
 
@@ -72,7 +73,7 @@ function Lectura({ nombre, lado, vacio = "Sin prueba que mostrar" }: { nombre: "
   );
 }
 
-function Curvas({ antes, ahora, mezcla }: { antes: Lado | null; ahora: Lado | null; mezcla: number }) {
+function Curvas({ antes, ahora, mezcla, caida, cerca }: { antes: Lado | null; ahora: Lado | null; mezcla: number; caida: Caida; cerca: boolean }) {
   const { caja, W, H } = useTamano<HTMLDivElement>({ W: 720, H: 220 });
   const lados = [
     { clave: "antes" as const, lado: antes, color: "var(--serie-2)", punteada: true, fila: 1 as const },
@@ -87,12 +88,18 @@ function Curvas({ antes, ahora, mezcla }: { antes: Lado | null; ahora: Lado | nu
     );
   }
   const todas = lados.flatMap((l) => l.lado.espectro.frecuencias_hz);
-  const fMin = Math.min(...todas);
-  const fMax = Math.max(...todas);
+  const picosHz = lados.map((l) => l.lado.f0_hz).filter((f): f is number => f !== null);
+  // De cerca: la banda alrededor de los picos, para que la distancia entre antes y ahora se vea sin leer.
+  const acercar = cerca && picosHz.length > 0;
+  const fMin = acercar ? Math.max(Math.min(...todas), Math.floor(Math.min(...picosHz) - 1.2)) : Math.min(...todas);
+  const fMax = acercar ? Math.min(Math.max(...todas), Math.ceil(Math.max(...picosHz) + 1.2)) : Math.max(...todas);
   const angosto = W < 480;
-  const m = { l: 12, r: 12, t: lados.length > 1 ? 56 : 34, b: 34 };
+  const dos = lados.length > 1 && lados.every((l) => l.lado.f0_hz !== null);
+  const conCorchete = dos && caida.pct !== null && op.antes === 1 && op.ahora === 1;
+  const m = { l: 12, r: 12, t: lados.length > 1 ? 80 : 34, b: 34 };
   const x = (f: number) => m.l + ((f - fMin) / Math.max(1e-9, fMax - fMin)) * (W - m.l - m.r);
-  const ticks = (angosto ? [1, 2, 4, 6, 8, 10, 12] : [1, 2, 3, 4, 5, 6, 8, 10, 12]).filter((t) => t >= fMin && t <= fMax);
+  const ticks = (acercar ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : angosto ? [1, 2, 4, 6, 8, 10, 12] : [1, 2, 3, 4, 5, 6, 8, 10, 12]).filter((t) => t >= fMin && t <= fMax);
+  const dentro = (f: number) => f >= fMin && f <= fMax;
   return (
     <div ref={caja} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Espectros superpuestos: antes contra ahora" style={{ display: "block", fontFamily: "var(--body)" }}>
@@ -110,7 +117,10 @@ function Curvas({ antes, ahora, mezcla }: { antes: Lado | null; ahora: Lado | nu
           // Cada curva se dibuja contra su propio máximo: lo que se compara es dónde está el pico, no su altura.
           const tope = Math.max(1e-9, ...e.compensada) * 1.08;
           const y = (v: number) => H - m.b - (v / tope) * (H - m.t - m.b);
-          const puntos = e.frecuencias_hz.map((f, i) => `${x(f).toFixed(1)},${y(e.compensada[i] ?? 0).toFixed(1)}`).join(" ");
+          const puntos = e.frecuencias_hz
+            .map((f, i) => (dentro(f) ? `${x(f).toFixed(1)},${y(e.compensada[i] ?? 0).toFixed(1)}` : null))
+            .filter((p) => p !== null)
+            .join(" ");
           const f0 = lado.f0_hz;
           const inc = lado.incertidumbre_hz ?? 0;
           const alFinal = f0 !== null && x(f0) > W - 170;
@@ -125,7 +135,7 @@ function Curvas({ antes, ahora, mezcla }: { antes: Lado | null; ahora: Lado | nu
                   <line x1={x(f0)} y1={m.t - 4} x2={x(f0)} y2={H - m.b} stroke={color} strokeWidth="1.5" strokeDasharray="3 3" />
                   <text
                     x={alFinal ? x(f0) - 6 : x(f0) + 6}
-                    y={m.t - 10 - (lados.length > 1 && fila === 0 ? 22 : 0)}
+                    y={m.t - 10 - (lados.length > 1 ? (fila === 0 ? 46 : 24) : 0)}
                     textAnchor={alFinal ? "end" : "start"}
                     fontSize="18"
                     fontWeight="600"
@@ -139,6 +149,19 @@ function Curvas({ antes, ahora, mezcla }: { antes: Lado | null; ahora: Lado | nu
             </g>
           );
         })}
+        {conCorchete && Math.abs(x(picosHz[0]) - x(picosHz[1])) >= 64 && (
+          <g data-marca="caida">
+            <path
+              d={`M${x(picosHz[0]).toFixed(1)} ${m.t - 2} v-8 H${x(picosHz[1]).toFixed(1)} v8`}
+              fill="none"
+              stroke="var(--text)"
+              strokeWidth="1.5"
+            />
+            <text x={(x(picosHz[0]) + x(picosHz[1])) / 2} y={m.t + 14} textAnchor="middle" fontSize="16" fontWeight="600" fill="var(--text)" className="num" stroke="var(--surface)" strokeWidth="4" paintOrder="stroke">
+              {pct(caida.pct as number)} %
+            </text>
+          </g>
+        )}
       </svg>
     </div>
   );
@@ -167,6 +190,9 @@ export function Comparacion({
   const misma = antes !== null && ahora !== null && antes.medicionId === ahora.medicionId;
   const comparable = antes !== null && ahora !== null && !misma;
   const texto = textoDeMezcla(mezcla, antes, ahora);
+  const [cerca, setCerca] = useState(true);
+  // El semáforo solo acompaña a una caída medida; en gris dice por qué no la hay («Sin línea base»…).
+  const conChip = estado !== null && (caida.pct !== null || estado.color === "gris");
   return (
     <div className="pulso-comparacion" role="region" aria-label="Antes y después">
       <div className="pulso-lecturas">
@@ -183,7 +209,7 @@ export function Comparacion({
             </p>
           )}
           <div className="pulso-estado">
-            {estado && <ChipEstado color={estado.color} texto={estado.texto} />}
+            {conChip && estado && <ChipEstado color={estado.color} texto={estado.texto} />}
             {caida.pct === null && caida.sinCaida && <span className="pulso-nota">{caida.sinCaida}</span>}
           </div>
         </div>
@@ -192,7 +218,7 @@ export function Comparacion({
       {estado?.nota && <p className="pulso-aviso">{estado.nota}</p>}
 
       <div className="pulso-grafica">
-        <Curvas antes={misma ? null : antes} ahora={ahora} mezcla={comparable ? mezcla : 100} />
+        <Curvas antes={misma ? null : antes} ahora={ahora} mezcla={comparable ? mezcla : 100} caida={caida} cerca={cerca} />
       </div>
 
       <div className="pulso-deslizador">
@@ -217,14 +243,21 @@ export function Comparacion({
         </span>
       </div>
       <div className="pulso-pie">
-        <span>
-          {comparable ? `${texto}.` : misma ? "Es la misma prueba: falta una segunda para comparar." : "Falta una prueba de referencia para comparar."} Eje: frecuencia (Hz); cada
-          curva, contra su propio máximo.
-        </span>
+        <span>{comparable ? `${texto}.` : misma ? "Es la misma prueba: falta una segunda para comparar." : "Falta una prueba de referencia para comparar."}</span>
+        <Conmutador
+          etiqueta="Banda del espectro"
+          valor={cerca ? "cerca" : "toda"}
+          alCambiar={(v) => setCerca(v === "cerca")}
+          opciones={[
+            { valor: "cerca", texto: "De cerca" },
+            { valor: "toda", texto: "Toda la banda" },
+          ]}
+        />
         {selector}
       </div>
       <p className="pulso-nota">
-        Semáforo tras la prueba elegida, contra la línea base. Umbrales de demostración, sin calibrar. La banda de cada pico es su incertidumbre (± 1 sigma entre golpes).
+        Eje: frecuencia (Hz); cada curva, contra su propio máximo; la banda de cada pico es su incertidumbre (± 1 sigma). Semáforo contra la línea base, con umbrales de
+        demostración, sin calibrar.
       </p>
     </div>
   );

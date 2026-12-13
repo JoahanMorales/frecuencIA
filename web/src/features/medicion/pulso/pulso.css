@@ -75,7 +75,7 @@
   line-height: 1.05;
 }
 .pulso-cifra {
-  font-size: 52px;
+  font-size: clamp(48px, 3.4vw, 72px);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -116,9 +116,6 @@
   .pulso-lecturas {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pulso-cifra {
-    font-size: 48px;
-  }
 }
 
 /* ---------- Comparación ---------- */
@@ -130,7 +127,7 @@
 }
 .pulso-grafica {
   position: relative;
-  height: clamp(190px, calc(100vh - 530px), 420px);
+  height: clamp(200px, calc(100vh - 520px), 520px);
 }
 .pulso-curva {
   transition: opacity 180ms ease;
@@ -421,9 +418,30 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.pulso-linea-marco {
+  position: relative;
+}
 .pulso-linea-caja {
   overflow-x: auto;
   max-width: 100%;
+}
+/* El eje de frecuencia queda fijo mientras la línea se desplaza a lo ancho. */
+.pulso-linea-eje {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  pointer-events: none;
+}
+.pulso-linea-eje span {
+  position: absolute;
+  right: 10px;
+  transform: translateY(-50%);
+  font-size: var(--fs-ui);
+  color: var(--text-2);
+  white-space: nowrap;
 }
 .pulso-punto {
   position: absolute;

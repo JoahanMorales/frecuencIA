@@ -119,7 +119,7 @@ export function LineaDelDia({
         ) : (
           <span>Rechazada: {actual.motivo_rechazo ?? "sin motivo registrado"}</span>
         )}
-        <ChipEstado color={actual.estado.color} texto={actual.estado.texto} />
+        {(actual.aceptada || actual.estado.color === "gris") && <ChipEstado color={actual.estado.color} texto={actual.estado.texto} />}
         {actual.evento_id && <span>Durante el sismo «{nombreSismo.get(actual.evento_id) ?? "registrado"}»</span>}
         {actual.demo_data && <InsigniaDato texto={actual.origen === "sintetico" ? "Dato sintético" : "Dato del simulacro"} tam="md" />}
         {alVerComparacion && (
@@ -194,7 +194,15 @@ export function LineaDelDia({
           </p>
           {resumen.nota && <p className="pulso-aviso">{resumen.nota}</p>}
 
-          <div role="group" aria-label="Pruebas del edificio">
+          <div role="group" aria-label="Pruebas del edificio" className="pulso-linea-marco">
+          <div className="pulso-linea-eje" style={{ width: M.l, height: ALTO }} aria-hidden="true">
+            {marcas(lo, hi).map((v) => (
+              <span key={v} className="num" style={{ top: y(v) }}>
+                {v.toFixed(2)} Hz
+              </span>
+            ))}
+            <span style={{ top: yRechazadas }}>Rechazadas</span>
+          </div>
           <div ref={caja} className="pulso-linea-caja" tabIndex={total > W ? 0 : undefined} aria-label={total > W ? "Línea de pruebas: se desplaza a lo ancho" : undefined}>
             <div style={{ position: "relative", width: total, height: ALTO }}>
               <svg viewBox={`0 0 ${total} ${ALTO}`} width={total} height={ALTO} aria-hidden="true" style={{ display: "block", fontFamily: "var(--body)" }}>
@@ -202,15 +210,9 @@ export function LineaDelDia({
                 {marcas(lo, hi).map((v) => (
                   <g key={v}>
                     <line x1={M.l} y1={y(v)} x2={total - M.r} y2={y(v)} stroke="var(--line)" strokeWidth="1" />
-                    <text x={M.l - 10} y={y(v) + 5} textAnchor="end" fontSize="16" fill="var(--text-2)" className="num">
-                      {v.toFixed(2)} Hz
-                    </text>
                   </g>
                 ))}
                 <line x1={M.l} y1={yRechazadas} x2={total - M.r} y2={yRechazadas} stroke="var(--line)" strokeWidth="1" strokeDasharray="2 4" />
-                <text x={M.l - 10} y={yRechazadas + 5} textAnchor="end" fontSize="16" fill="var(--text-2)">
-                  Rechazadas
-                </text>
 
                 {columnas.map((c) =>
                   c.tipo === "sismo" ? (
@@ -279,11 +281,9 @@ export function LineaDelDia({
                       <text x={c.x} y={ALTO - 26} textAnchor="middle" fontSize="16" fontWeight={esElegida ? 600 : 400} fill="var(--text)" className="num">
                         {hora(e.tomada_en)}
                       </text>
-                      {(esPrimera || esElegida) && (
-                        <text x={c.x} y={ALTO - 6} textAnchor="middle" fontSize="16" fontWeight="600" fill="var(--text)">
-                          {esPrimera ? "primera" : "elegida"}
-                        </text>
-                      )}
+                      <text x={c.x} y={ALTO - 6} textAnchor="middle" fontSize="16" fontWeight={esPrimera || esElegida ? 600 : 400} fill={esPrimera || esElegida ? "var(--text)" : "var(--text-2)"}>
+                        {esPrimera ? "primera" : esElegida ? "elegida" : `n.º ${c.n}`}
+                      </text>
                     </g>
                   );
                 })}
