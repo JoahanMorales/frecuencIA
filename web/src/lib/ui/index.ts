@@ -1,4 +1,4 @@
-// Kit de interfaz de Pulso Urbano (dueño: el design lock, PU-009). Toda pantalla se arma con esto.
+// Kit de interfaz de FrecuencIA (dueño: el design lock, PU-009). Toda pantalla se arma con esto.
 export { AppShell, Marca, NavBar, PageHeader, PageLayout, Pasos } from "./armazon";
 export type { EntradaNav, Receta } from "./armazon";
 export { AvisoTamizaje, TEXTO_TAMIZAJE } from "./AvisoTamizaje";

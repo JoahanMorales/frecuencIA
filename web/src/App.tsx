@@ -62,7 +62,7 @@ export default function App() {
     const m = MUESTRAS.find((x) => coincide(x.ruta, hash));
     if (m) vista = <m.Comp />;
   }
-  if (!vista) vista = <EnConstruccion titulo={hash === "/" ? "Pulso Urbano" : "Pantalla no encontrada"} />;
+  if (!vista) vista = <EnConstruccion titulo={hash === "/" ? "FrecuencIA" : "Pantalla no encontrada"} />;
 
   const entradas: EntradaNav[] = NAV.map((n) => ({ href: n.href, texto: n.texto, activo: hash.startsWith(n.prefijo) }));
   return <AppShell nav={<NavBar entradas={entradas} />}>{vista}</AppShell>;

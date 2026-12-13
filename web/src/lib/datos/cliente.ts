@@ -20,7 +20,7 @@ import type {
   Zonas,
 } from "./tipos";
 
-export const MENSAJE_SIN_CONEXION = "No se pudo conectar con el servidor de Pulso Urbano.";
+export const MENSAJE_SIN_CONEXION = "No se pudo conectar con el servidor de FrecuencIA.";
 
 /** Error de una petición. `status` es 0 cuando no hubo respuesta (sin red o servidor apagado). */
 export class ErrorApi extends Error {

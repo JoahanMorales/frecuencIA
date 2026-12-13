@@ -1,4 +1,4 @@
-# Guion de la demo · Pulso Urbano
+# Guion de la demo · FrecuencIA
 
 Para quien presenta el domingo 13 de diciembre de 2026. Hay dos versiones: 5 minutos y 3 minutos. Las dos siguen los pasos de `IDEA.md` §4. La operación de la laptop (qué se pulsa, cómo pasar al plan B) está en `docs/demo/RUNBOOK.md`.
 
@@ -55,7 +55,7 @@ Confirmar antes de presentar:
 | 2:50 a 3:15 | 4 · Informe | «Esto es lo que recibe Protección Civil: el orden de inspección y el porqué de cada edificio, en lenguaje llano. Cada cifra dice de dónde sale. Y arriba, el aviso: es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.» | Se abre «Informe para Protección Civil». Orden de inspección, cifras con su origen y el aviso de tamizaje. Listo para imprimir |
 | 3:15 a 3:55 | 5 · La cámara también se mueve | «La primera duda de cualquiera: ¿y si la cámara tiembla? Vamos a moverla a propósito.» Mientras mide: «Además de la torre, seguimos puntos que no deberían moverse. Si se mueven en la imagen, es la cámara, y ese movimiento se resta. También comparamos cada piso con el de abajo.» Al resultado: «Dos curvas. Sin corregir, el pulso se pierde. Corregida, se conserva.» | Una persona mueve suavemente el tripié. Otra pulsa «Tomar pulso» y da los golpecitos. En pantalla: la curva cruda sin pico claro o con un pico ajeno, y la compensada con el pico del edificio |
 | 3:55 a 4:15 | 6 · Validación (solo si hay lectura de referencia) | «Comparamos la cámara contra un acelerómetro puesto en la torre. Esta es la diferencia entre los dos.» Se lee la diferencia que muestre la pantalla | Ficha del edificio: cámara contra acelerómetro, con la diferencia en Hz y en %. Si no se midió, la ficha dice «no medido» y este paso se salta |
-| 4:15 a 5:00 | Límites y lo que pedimos | «Lo que vieron es el principio, en una estructura a escala que movimos a mano. Un edificio real vibra mucho menos, con el viento y el tráfico. Medir eso con cámaras que ya existen no está demostrado aquí. La nota de un edificio también cambia con la temperatura y con el peso que carga, y en estructuras grandes un daño importante puede moverla poco. Por eso pedimos un piloto: unos cuantos edificios públicos, acceso controlado a las cámaras que los ven y especialistas que comparen contra instrumentos. El C5 reportó 119,653 cámaras en junio de 2026. No sabemos todavía cuántas sirven para esto. El piloto lo diría. Pulso Urbano no decide si un edificio es seguro. Ayuda a decidir a cuál mandar primero al ingeniero.» | Vuelve al mapa, con el aviso de tamizaje visible |
+| 4:15 a 5:00 | Límites y lo que pedimos | «Lo que vieron es el principio, en una estructura a escala que movimos a mano. Un edificio real vibra mucho menos, con el viento y el tráfico. Medir eso con cámaras que ya existen no está demostrado aquí. La nota de un edificio también cambia con la temperatura y con el peso que carga, y en estructuras grandes un daño importante puede moverla poco. Por eso pedimos un piloto: unos cuantos edificios públicos, acceso controlado a las cámaras que los ven y especialistas que comparen contra instrumentos. El C5 reportó 119,653 cámaras en junio de 2026. No sabemos todavía cuántas sirven para esto. El piloto lo diría. FrecuencIA no decide si un edificio es seguro. Ayuda a decidir a cuál mandar primero al ingeniero.» | Vuelve al mapa, con el aviso de tamizaje visible |
 
 Si el paso 6 se salta, sus 20 segundos se dan al cierre.
 
@@ -98,4 +98,4 @@ Con el plan B se sigue diciendo «cambia de color» y se lee el color que muestr
 
 ## Cierre de una frase, por si cortan el tiempo
 
-«Pulso Urbano le toma el pulso a un edificio con una cámara y ordena la lista de inspección. Es tamizaje, no certifica nada, y pedimos un piloto para probarlo en edificios reales.»
+«FrecuencIA le toma el pulso a un edificio con una cámara y ordena la lista de inspección. Es tamizaje, no certifica nada, y pedimos un piloto para probarlo en edificios reales.»

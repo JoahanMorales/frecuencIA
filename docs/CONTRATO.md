@@ -1,4 +1,4 @@
-# Contrato de datos · Pulso Urbano
+# Contrato de datos · FrecuencIA
 
 Fuente de verdad: `IDEA.md` §6. Los esquemas pydantic viven en `app/schemas/` y este documento describe cada ruta y cada evento de tiempo real con un ejemplo JSON. Los ejemplos marcados con `<!-- esquema: … -->` se validan contra su esquema en `app/tests/test_contrato.py`: si el documento y los esquemas se separan, la prueba falla.
 
@@ -341,7 +341,7 @@ Al leer se añaden `f0_camara_hz`, `diferencia_hz` (cámara menos referencia, co
 | `demo_data` | booleano | Verdadero si algún renglón sale de datos sintéticos o del simulacro |
 | `orden[]` | lista | Renglones del orden de inspección (los de `GET /api/eventos/{id}/prioridad`) más `porque`, la razón en lenguaje llano. Todas las cifras salen del cálculo |
 | `texto` | cadena | Redacción en lenguaje llano. Nunca dice que un edificio es seguro, habitable o que va a colapsar |
-| `aviso_tamizaje` | cadena | Texto fijo: «Pulso Urbano es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.» (`app.schemas.AVISO_TAMIZAJE`) |
+| `aviso_tamizaje` | cadena | Texto fijo: «FrecuencIA es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural.» (`app.schemas.AVISO_TAMIZAJE`) |
 
 Renglón del orden de inspección: `prioridad`, `edificio_id`, `nombre`, `tipo_uso`, `demo_data`, `color` (`rojo` o `amarillo`), `texto`, `caida_pct`, `u_pct`, `f_base_hz`, `incertidumbre_base_hz`, `f_actual_hz`, `incertidumbre_actual_hz`. Orden: rojo antes que amarillo; dentro del mismo color, mayor caída primero; en empate, `hospital`, `escuela`, `vivienda`, `otro`.
 
@@ -918,7 +918,7 @@ El último informe generado para el evento. 404 si el evento no existe o si aún
     }
   ],
   "texto": "Orden de inspección sugerido tras «Sismo de prueba»: 1 edificio por revisar primero. Los umbrales de 5 % y 15 % son umbrales de demostración, sin calibrar. Datos sintéticos de prueba.",
-  "aviso_tamizaje": "Pulso Urbano es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural."
+  "aviso_tamizaje": "FrecuencIA es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural."
 }
 ```
 
@@ -935,7 +935,7 @@ Sin cuerpo. Genera el informe con el orden de inspección del cálculo y respond
   "demo_data": false,
   "orden": [],
   "texto": "Todavía no hay mediciones aceptadas posteriores a «Sismo de prueba». No hay orden de inspección que proponer: falta tomar el pulso de los edificios.",
-  "aviso_tamizaje": "Pulso Urbano es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural."
+  "aviso_tamizaje": "FrecuencIA es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural."
 }
 ```
 

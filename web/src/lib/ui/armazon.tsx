@@ -6,13 +6,13 @@ import { AvisoTamizaje } from "./AvisoTamizaje";
 export function Marca({ tam = "md" }: { tam?: "sm" | "md" }) {
   const alto = tam === "sm" ? 20 : 24;
   return (
-    <a href="#/" className={`marca marca-${tam}`} aria-label="Pulso Urbano, inicio">
+    <a href="#/" className={`marca marca-${tam}`} aria-label="FrecuencIA, inicio">
       <svg width={alto * 1.4} height={alto} viewBox="0 0 40 28" aria-hidden="true">
         <rect x="3" y="3" width="11" height="22" fill="none" stroke="var(--accent)" strokeWidth="2.5" />
         <path d="M6.5 9h4M6.5 14h4M6.5 19h4" stroke="var(--accent)" strokeWidth="2" />
         <path d="M17 14h4l2.5-7 4 14 2.5-7h7" fill="none" stroke="var(--coral)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
-      <span className="marca-nombre">Pulso Urbano</span>
+      <span className="marca-nombre">FrecuencIA</span>
     </a>
   );
 }

@@ -669,7 +669,7 @@ export const INFORME: Informe = {
     }
   ],
   "texto": "Orden de inspección sugerido tras «Sismo de prueba»: 1 edificio por revisar primero. Los umbrales de 5 % y 15 % son umbrales de demostración, sin calibrar. Datos sintéticos de prueba.",
-  "aviso_tamizaje": "Pulso Urbano es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural."
+  "aviso_tamizaje": "FrecuencIA es tamizaje para priorizar inspecciones. No certifica que un edificio sea seguro ni sustituye a un ingeniero estructural."
 };
 
 /** app/fixtures/referencia.json */
