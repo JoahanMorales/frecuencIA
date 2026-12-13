@@ -41,3 +41,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797153330 | plan | joahan/joahan | tasks added: PU-035 PU-036 PU-037 PU-038 PU-039 | Why: backlog without PR (Plan-Channel: claims)
 - 1797153337 | allow | joahan | freeze exception: PU-035 PU-036 PU-037 PU-038 PU-039 | Why: mejora de camara e historial del dia
 - 1797154041 | plan | joahan/joahan | tasks added: PU-040 PU-041 PU-042 | Why: backlog without PR (Plan-Channel: claims)
+- 1797154601 | PU-037 | esquemas en app/services/formas.py (app/schemas tiene dueño); foto solo desde loopback y solo maquetas; almacen en datos/formas/<id>.json | Why: no tocar CONTRATO.md ni schemas ni almacen
