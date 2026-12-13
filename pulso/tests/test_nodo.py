@@ -12,7 +12,7 @@ from pulso.zonas import guardar
 CAMPOS_DEL_CONTRATO = {
     "edificio_id", "tomada_en", "origen", "demo_data", "fps_real", "jitter_ms", "duracion_s",
     "golpes_validos", "f0_hz", "incertidumbre_hz", "calidad", "aceptada", "motivo_rechazo",
-    "f0_cruda_hz", "por_piso", "espectro",
+    "f0_cruda_hz", "por_piso", "espectro", "camara",
 }
 
 MEDICION_FALSA = {

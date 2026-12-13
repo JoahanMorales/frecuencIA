@@ -49,3 +49,32 @@ PROMINENCIA_MINIMA_DB = 12.0
 PROMINENCIA_REFERENCIA_DB = 30.0
 # Factor sobre la calidad cuando el pico dominante global cae fuera del rango de la línea base.
 FACTOR_PICO_FUERA_DE_RANGO = 0.85
+
+# ---------------------------------------------------------------- veredicto de la cámara
+# Medidos sobre el video sintético (PU-035; la tabla está en docs/CONTRATO.md, «Veredicto
+# de la cámara»). Son umbrales de demostración: falta calibrarlos con video real.
+#
+# Cámara quieta: con la cámara fija, las referencias «se mueven» solo por el ruido del
+# seguimiento. En 31 videos de cámara fija (10 de ellos con el doble de ruido de sensor) el
+# RMS horizontal de las referencias fue de 0.0012 a 0.0053 px y el pico de rotación de
+# 0.0020 a 0.0089 grados; los umbrales quedan unas 4 veces por encima del máximo medido.
+# Por debajo de los dos no se corrige nada.
+CAMARA_QUIETA_PX = 0.02
+CAMARA_QUIETA_GRADOS = 0.03
+# Residuo mediano del ajuste de las referencias (pixeles) por encima del cual no se confía
+# en la compensación. Con el video sintético queda entre 0.02 y 0.05 px, se mueva o no la
+# cámara; 0.5 px es diez veces eso. Sin calibrar con video real (venía de PU-011).
+RESIDUO_MAXIMO_PX = 0.5
+# La cámara y la torre no se pueden separar cuando la cámara se mueve con amplitud
+# comparable dentro de la banda de la torre. La banda es la frecuencia de la torre más o
+# menos la resolución del tramo analizado (frecuencia / ciclos útiles por golpe: dos picos
+# más juntos que eso salen como uno solo), y nunca menos de SEPARACION_MINIMA_CAMARA_HZ.
+SEPARACION_MINIMA_CAMARA_HZ = 0.3
+# «Comparable»: el movimiento que la cámara le mete al último piso, dentro de esa banda, es
+# al menos esta fracción del movimiento de la torre que queda tras compensar. Medido: con la
+# cámara lejos de la torre en frecuencia (1.3 Hz, aleatoria, o a 0.6 Hz o más) la razón fue
+# de 0.001 a 0.03; con la cámara a 0.3 Hz o menos, de 1.0 a 13. El umbral queda en el hueco.
+# Las dos amplitudes son RMS de toda la ventana, y la torre solo suena un rato tras cada
+# golpe: 0.3 equivale a una cámara de unos 0.12 px contra golpes de 1.5 px, que es lo que
+# mide la torre al final del tramo analizado (TRAMO_BAJO).
+RAZON_CAMARA_COMPARABLE = 0.3

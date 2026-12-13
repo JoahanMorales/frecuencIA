@@ -179,6 +179,7 @@
       0.01
     ]
   },
+  "camara": null,
   "id": "med-rechazada",
   "evento_id": "evt-prueba"
 }
